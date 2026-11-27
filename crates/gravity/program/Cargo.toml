@@ -26,6 +26,7 @@ allocator-api2 = { workspace = true }
 libc = { workspace = true }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 # tests/pool_arena_bit.rs: PoolAlloc as the global allocator (the server's pagepool-global build)
 pagepool = { path = "../../_support/pagepool", features = ["global"] }
 

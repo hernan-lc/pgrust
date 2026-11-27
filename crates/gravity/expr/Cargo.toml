@@ -74,6 +74,7 @@ wasmtime = { workspace = true, optional = true }
 wasmtime-oracle = ["dep:wasmtime"]
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 types_rel = { path = "../../_support/types/rel" }
 relation_seams = { path = "../../backend/access/common/relation_seams" }
 gravity_backend = { path = "../backend" }

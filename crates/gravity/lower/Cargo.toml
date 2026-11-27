@@ -38,6 +38,7 @@ fmgr_core = { path = "../../backend/utils/fmgr/fmgr_core" }
 types_portal = { path = "../../_support/types/portal" }
 types_tuple = { path = "../../_support/types/types_tuple" }
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 gravity_dict = { path = "../dict" }
 gravity_lint = { path = "../lint" }
 miscinit_seams = { path = "../../backend/utils/init/miscinit_seams" }

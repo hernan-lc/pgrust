@@ -7743,6 +7743,7 @@ name = "gravity_abi"
 version = "0.0.0"
 dependencies = [
  "cost_profile",
+ "test_registry",
  "types_error",
 ]
 
@@ -7769,6 +7770,7 @@ dependencies = [
  "pagegive",
  "pgsync",
  "postgres_seams",
+ "test_registry",
  "types_error",
 ]
 
@@ -7790,6 +7792,7 @@ dependencies = [
  "pgsync",
  "readfuncs",
  "stack_depth_core",
+ "test_registry",
  "types_core",
  "types_error",
  "types_nodes",
@@ -7821,6 +7824,7 @@ dependencies = [
  "regex",
  "regex_core",
  "regexp_alt",
+ "test_registry",
  "types_core",
  "wchar",
 ]
@@ -7962,6 +7966,7 @@ dependencies = [
  "tableam",
  "tableam_vocab",
  "tcop_dest",
+ "test_registry",
  "timeout_seams",
  "trigger",
  "tupdesc",
@@ -8043,6 +8048,7 @@ dependencies = [
  "sequence_seams",
  "stack_depth_core",
  "syscache_seams",
+ "test_registry",
  "tupdesc",
  "typcache",
  "typcache_seams",
@@ -8161,6 +8167,7 @@ dependencies = [
  "seams_init",
  "stringinfo",
  "syscache_seams",
+ "test_registry",
  "to_tsany",
  "tupdesc",
  "tuplestore",
@@ -8311,6 +8318,7 @@ dependencies = [
  "tableam_vocab",
  "tablesample",
  "test_boot",
+ "test_registry",
  "tidbitmap",
  "transam_seams",
  "transam_xlog",
@@ -8550,6 +8558,7 @@ version = "0.0.0"
 dependencies = [
  "gravity_abi",
  "gravity_ir",
+ "test_registry",
 ]
 
 [[package]]
@@ -8559,6 +8568,7 @@ dependencies = [
  "allocator-api2",
  "mcx",
  "memledger",
+ "test_registry",
 ]
 
 [[package]]
@@ -8572,6 +8582,7 @@ dependencies = [
  "gravity_kernels_rig",
  "gravity_program",
  "pg_locale_seams",
+ "test_registry",
 ]
 
 [[package]]
@@ -8590,6 +8601,9 @@ dependencies = [
 [[package]]
 name = "gravity_lint"
 version = "0.0.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "gravity_lower"
@@ -8617,6 +8631,7 @@ dependencies = [
  "pgsync",
  "postgres_seams",
  "syscache_seams",
+ "test_registry",
  "types_core",
  "types_error",
  "types_nodes",
@@ -8718,6 +8733,7 @@ dependencies = [
  "memledger",
  "pgsync",
  "stack_depth_core",
+ "test_registry",
 ]
 
 [[package]]
@@ -8774,6 +8790,7 @@ dependencies = [
  "tableam",
  "tableam_vocab",
  "test_boot",
+ "test_registry",
  "transam_seams",
  "transam_xlog",
  "transam_xlog_seams",
@@ -8842,6 +8859,7 @@ dependencies = [
  "pagegive",
  "pagepool",
  "pgsync",
+ "test_registry",
  "types_error",
 ]
 
@@ -8853,6 +8871,7 @@ dependencies = [
  "gravity_interp",
  "gravity_ir",
  "mcx",
+ "test_registry",
  "tpde_assembler",
  "tpde_base",
  "tpde_compiler",
@@ -8887,6 +8906,7 @@ dependencies = [
  "gravity_ir",
  "gravity_program",
  "stack_depth_core",
+ "test_registry",
  "wasm-encoder",
  "wasmtime",
 ]
@@ -11348,6 +11368,7 @@ dependencies = [
  "mimalloc",
  "pagepool",
  "rustc-hash",
+ "test_registry",
  "types_error",
 ]
 

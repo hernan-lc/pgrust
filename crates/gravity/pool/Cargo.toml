@@ -39,6 +39,7 @@ types_storage = { path = "../../_support/types/types_storage" }
 smgr = { path = "../../backend/storage/smgr/smgr" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 tableam_vocab = { path = "../../backend/access/table/tableam_vocab" }
 types_scan = { path = "../../_support/types/types_scan" }
 bufmgr_seams = { path = "../../backend/storage/buffer/bufmgr_seams" }

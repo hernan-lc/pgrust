@@ -14,6 +14,7 @@ gravity_abi = { path = "../../abi" }
 gravity_ir = { path = "../../ir" }
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 gravity_ir = { path = "../../ir", features = ["text-loader"] }
 
 # The integration tests that can share one process are modules of ONE test binary, gravity_interp_suite; ct keys each

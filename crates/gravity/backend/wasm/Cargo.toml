@@ -24,6 +24,7 @@ wasmtime = { workspace = true, optional = true }
 wasmtime-oracle = ["dep:wasmtime"]
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 wasm-encoder = { workspace = true }
 gravity_ir = { path = "../../ir", features = ["text-loader"] }
 gravity_interp = { path = "../interp" }

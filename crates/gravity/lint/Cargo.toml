@@ -12,6 +12,9 @@ doctest = false
 
 [dependencies]
 
+[dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
+
 # The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,
 # gravity_lint_suite (tests/gravity_lint_suite.rs: `#[path = "<stem>.rs"]` and `mod t_<stem>;` per file); ct runs it
 # once per module and keys the results as the former targets <stem>. A NEW test file goes there, unless it cannot share

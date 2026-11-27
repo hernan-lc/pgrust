@@ -119,6 +119,7 @@ postgres_seams = { path = "../../backend/tcop/postgres_seams" }
 xact = { path = "../../backend/access/transam/xact" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 seams_init = { path = "../../_support/seams_init" }
 regex_core = { path = "../../backend/regex/regex_core" }
 fmgr_seams = { path = "../../backend/utils/fmgr/fmgr_seams" }

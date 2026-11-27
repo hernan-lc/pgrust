@@ -34,6 +34,7 @@ hashbrown = { workspace = true, features = ["default-hasher"] }
 rustc-hash = { workspace = true }
 
 [dev-dependencies]
+test_registry = { path = "../test_registry" }
 mimalloc = { workspace = true }
 # tests/pool_source.rs: the page pool as the block source; pool_global_source.rs: and PoolAlloc as the global allocator
 pagepool = { path = "../pagepool", features = ["global"] }

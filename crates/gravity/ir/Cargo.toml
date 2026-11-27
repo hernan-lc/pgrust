@@ -20,6 +20,9 @@ memledger = { path = "../../_support/memledger" }
 # The text loader (text.rs: read_sexp, parse_program): test input only, out of the product build.
 text-loader = []
 
+[dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
+
 # The integration tests are modules of ONE test binary, gravity_ir_suite. The text-loader modules carry an inner
 # cfg(feature = "text-loader"), preserving the former required-features gate while leaving verify.rs ungated.
 [[test]]

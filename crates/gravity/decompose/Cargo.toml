@@ -32,6 +32,7 @@ copyfuncs = { path = "../../backend/nodes/copyfuncs" }
 stack_depth_core = { path = "../../backend/utils/misc/stack_depth_core" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 gravity_lint = { path = "../lint" }
 
 # The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,

@@ -123,6 +123,7 @@ crc32c = { path = "../../port/crc32c" }
 libc = { workspace = true }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 pgrc_read = { path = "../../backend/access/pgrcolumnar/pgrc_read" } # m3_fetch.rs test: FetchRecipe::for_test's registry
 gravity_parallel = { path = "../parallel", features = ["fixture-pool"] }
 gravity_program = { path = "../program", features = ["hand", "rig"] }

@@ -16,6 +16,7 @@ gravity_dict = { path = "../dict" }
 gravity_fn = { path = "../fn" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 # the integration-test rig, compiled once as a lib (BD-12): the test files say `use gravity_kernels_rig as common;`
 gravity_kernels_rig = { path = "../kernels_rig" }
 # the walks' fit test (dict/strategies/front_light.rs `fit`): the cost home's least squares

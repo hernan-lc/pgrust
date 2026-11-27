@@ -154,6 +154,7 @@ procarray_seams = { path = "../../backend/storage/ipc/procarray_seams" }
 procarray = { path = "../../backend/storage/ipc/procarray" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 pgrc_read = { path = "../../backend/access/pgrcolumnar/pgrc_read", features = ["fault-log"] }
 # D4487: the tests read an open part's fault log (OpenPart::faults), kept only under this feature
 # the integration-test rig, compiled once as a lib (BD-12): the test files say `use gravity_hosts_rig as common;`

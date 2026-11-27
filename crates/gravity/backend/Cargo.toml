@@ -45,6 +45,7 @@ types_error = { path = "../../_support/types/types_error" }
 gravity_wasm = { path = "wasm" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 gravity_ir = { path = "../ir", features = ["text-loader"] }
 gravity_program = { path = "../program", features = ["hand"] }
 # C6 (d): the interrupt tests install PostgreSQL's interrupt seams, which the facade reads
