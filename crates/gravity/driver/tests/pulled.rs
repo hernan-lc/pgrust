@@ -194,6 +194,9 @@ fn begin(
 
 #[test]
 fn budgets_1_7_and_10k_pull_one_whole_run_the_producer_once_and_the_end_is_sticky() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     for budget in [1u64, 7, 10_000] {
         reset();
@@ -276,6 +279,9 @@ fn budgets_1_7_and_10k_pull_one_whole_run_the_producer_once_and_the_end_is_stick
 /// parked call's open site is out of the open's sweep (L8), and every reader of the set may open over its store.
 #[test]
 fn a_parked_pull_survives_a_readers_hold_and_a_second_readers_open() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let program = Arc::new(program());
     let mut derive = FakeDerive::ranges(RangeTable::new(BLOCKS, PER_BLOCK));
@@ -342,6 +348,9 @@ fn a_parked_pull_survives_a_readers_hold_and_a_second_readers_open() {
 /// the next pull re-read the table from its first block.
 #[test]
 fn pulls_inside_a_readers_hold_keep_the_site_parked_over_a_later_readers_open() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let program = Arc::new(program());
     let mut derive = FakeDerive::ranges(RangeTable::new(BLOCKS, PER_BLOCK));
@@ -417,6 +426,9 @@ fn pulls_inside_a_readers_hold_keep_the_site_parked_over_a_later_readers_open() 
 /// reader 2's call, reader 3 opens and reads the store as it stands; the drain then lands the rest of the rows once.
 #[test]
 fn the_drain_after_a_later_readers_open_lands_each_row_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let program = Arc::new(program());
     let mut derive = FakeDerive::ranges(RangeTable::new(BLOCKS, PER_BLOCK));
@@ -489,6 +501,9 @@ fn the_drain_after_a_later_readers_open_lands_each_row_once() {
 /// pull of the set is an error by name.
 #[test]
 fn an_error_past_the_first_budget_raises_at_the_pull_that_reaches_it_and_every_later_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     ERR_AT.store(3, Relaxed);
     let program = Arc::new(program());
@@ -529,6 +544,9 @@ fn an_error_past_the_first_budget_raises_at_the_pull_that_reaches_it_and_every_l
 /// main 18:18Z condition 4: a cancel mid-pull drops the parked call, and no slot or region outlives the statement.
 #[test]
 fn a_cancel_mid_pull_drops_the_parked_call_and_nothing_outlives_the_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     REGIONS.trim();
     DEPOT.trim();
@@ -573,6 +591,9 @@ fn a_cancel_mid_pull_drops_the_parked_call_and_nothing_outlives_the_statement() 
 /// drained to its end lands its rows exactly once; a second drain runs nothing.
 #[test]
 fn a_never_pulled_sets_drain_lands_its_rows_exactly_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     BUDGET.store(7, Relaxed);
     let program = Arc::new(program());

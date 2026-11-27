@@ -53,6 +53,9 @@ impl Sink for Watch {
 
 #[test]
 fn ledger2_a_breakers_region_is_held_by_its_slot_owner_under_the_statement_and_leaves_with_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     gravity_driver::DEPOT.trim();

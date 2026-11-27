@@ -69,22 +69,6 @@ name = "d4709_parked_set_regions"
 path = "tests/d4709_parked_set_regions.rs"
 
 [[test]]
-name = "exact_draw_statement_cap"
-path = "tests/exact_draw_statement_cap.rs"
-
-[[test]]
-name = "free_schedule"
-path = "tests/free_schedule.rs"
-
-[[test]]
-name = "grant_pool"
-path = "tests/grant_pool.rs"
-
-[[test]]
-name = "grow_mode"
-path = "tests/grow_mode.rs"
-
-[[test]]
 name = "h3s4_spill_give_service"
 path = "tests/h3s4_spill_give_service.rs"
 
@@ -105,140 +89,16 @@ name = "tb4_spill_overdraft"
 path = "tests/tb4_spill_overdraft.rs"
 
 [[test]]
-name = "held_error"
-path = "tests/held_error.rs"
-
-[[test]]
-name = "ladderview_stats"
-path = "tests/ladderview_stats.rs"
-
-[[test]]
-name = "ledger2_arena_chunk"
-path = "tests/ledger2_arena_chunk.rs"
-
-[[test]]
-name = "ledger2_slot_owner"
-path = "tests/ledger2_slot_owner.rs"
-
-[[test]]
-name = "ledger_default"
-path = "tests/ledger_default.rs"
-
-[[test]]
-name = "ledger_s0"
-path = "tests/ledger_s0.rs"
-
-[[test]]
-name = "narrow_section_shares"
-path = "tests/narrow_section_shares.rs"
-
-[[test]]
-name = "new53_hand_off"
-path = "tests/new53_hand_off.rs"
-
-[[test]]
-name = "nr3_pin_named"
-path = "tests/nr3_pin_named.rs"
-
-[[test]]
-name = "nr3_pin_raised"
-path = "tests/nr3_pin_raised.rs"
-
-[[test]]
-name = "one_divisor"
-path = "tests/one_divisor.rs"
-
-[[test]]
-name = "park_index"
-path = "tests/park_index.rs"
-
-[[test]]
-name = "pulled"
-path = "tests/pulled.rs"
-
-[[test]]
-name = "rearm_d3196_warm_sections"
-path = "tests/rearm_d3196_warm_sections.rs"
-
-[[test]]
-name = "reclaim_order_over_setting"
-path = "tests/reclaim_order_over_setting.rs"
-
-[[test]]
-name = "region_grow"
-path = "tests/region_grow.rs"
-
-[[test]]
-name = "rerun"
-path = "tests/rerun.rs"
-
-[[test]]
-name = "rerun_kept_footprint"
-path = "tests/rerun_kept_footprint.rs"
-
-[[test]]
 name = "residue_slot_depot"
 path = "tests/residue_slot_depot.rs"
-
-[[test]]
-name = "revoke_debt_homes"
-path = "tests/revoke_debt_homes.rs"
 
 [[test]]
 name = "section"
 path = "tests/section.rs"
 
 [[test]]
-name = "sort_runs"
-path = "tests/sort_runs.rs"
-
-[[test]]
 name = "spill"
 path = "tests/spill.rs"
-
-[[test]]
-name = "spill_race"
-path = "tests/spill_race.rs"
-
-[[test]]
-name = "step11_gate_now"
-path = "tests/step11_gate_now.rs"
-
-[[test]]
-name = "step11_wake"
-path = "tests/step11_wake.rs"
-
-[[test]]
-name = "timeout_d3214_stall_progress"
-path = "tests/timeout_d3214_stall_progress.rs"
-
-[[test]]
-name = "unadmitted_draws"
-path = "tests/unadmitted_draws.rs"
-
-[[test]]
-name = "unadmitted_strict"
-path = "tests/unadmitted_strict.rs"
-
-[[test]]
-name = "wave2_own_owner"
-path = "tests/wave2_own_owner.rs"
-
-[[test]]
-name = "wave2_owner_handles"
-path = "tests/wave2_owner_handles.rs"
-
-[[test]]
-name = "work_mem_ceiling"
-path = "tests/work_mem_ceiling.rs"
-
-[[test]]
-name = "worker_arena"
-path = "tests/worker_arena.rs"
-
-[[test]]
-name = "worker_images"
-path = "tests/worker_images.rs"
 
 [[test]]
 name = "zero_alloc"

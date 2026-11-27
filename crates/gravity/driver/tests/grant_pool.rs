@@ -65,6 +65,9 @@ fn armed(capacity: u64) -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn a_region_over_the_capacity_is_an_error_not_an_abort() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(4 * MIB);
     let small = try_region(MIB as usize).expect("1 MiB of 4 fits");
     assert_eq!(POOL.held(), small.capacity() as u64);
@@ -95,6 +98,9 @@ fn a_region_over_the_capacity_is_an_error_not_an_abort() {
 /// and holds it until the reservation drops.
 #[test]
 fn hosted_bytes_are_charged_past_the_grant_never_refused_and_given_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(16 * MIB);
     let a = POOL
         .admit(Grant::of(8 * MIB), 1, 2, Duration::from_millis(10))
@@ -133,6 +139,9 @@ fn hosted_bytes_are_charged_past_the_grant_never_refused_and_given_back() {
 /// statement holds bytes (the holds come back only when their sessions end), and a second one beside it is refused.
 #[test]
 fn a_kept_hold_is_never_refused_and_admission_sees_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(16 * MIB);
     let kept = POOL.keep(12 * MIB);
     let more = POOL.keep(8 * MIB);
@@ -167,6 +176,9 @@ fn a_kept_hold_is_never_refused_and_admission_sees_it() {
 /// waits the short wait first (D3242: beside its own caller's grant, a nested ask, it halves at once: d3242_nested_alone.rs).
 #[test]
 fn a_lone_ask_beside_kept_holds_halves_at_once_and_waits_beside_a_grant() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(256 * MIB);
     POOL.set_reserve(0);
     let wait = Duration::from_millis(400);
@@ -223,6 +235,9 @@ fn a_lone_ask_beside_kept_holds_halves_at_once_and_waits_beside_a_grant() {
 /// comes back, and queued again with no interrupt the same ask waits for the whole grant.
 #[test]
 fn an_interrupt_ends_the_queue_wait_without_halving_the_grant() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(256 * MIB);
     POOL.set_reserve(0);
     // another statement's grant (this thread's): the waiters below run on their own threads, as other backends do
@@ -292,6 +307,9 @@ fn an_interrupt_ends_the_queue_wait_without_halving_the_grant() {
 
 #[test]
 fn unarmed_pool_bounds_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(0);
     let r = try_region(16 * MIB as usize).expect("unarmed: the allocator decides");
     assert_eq!(
@@ -305,6 +323,9 @@ fn unarmed_pool_bounds_nothing() {
 
 #[test]
 fn admission_reserves_and_the_statement_draws_it_down() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     let want = Grant::of(8 * MIB);
     let a = POOL.admit(want, 1, 2, Duration::from_millis(10)).unwrap();
@@ -350,6 +371,9 @@ fn admission_reserves_and_the_statement_draws_it_down() {
 #[test]
 fn a_panic_out_of_a_life_holding_a_free_list_region_releases_its_charge_and_the_grant_ends_at_zero()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     REGIONS.put(try_region(MIB as usize).expect("capacity"));
     assert_eq!(POOL.held(), MIB, "a parked region: the pool holds it");
@@ -391,6 +415,9 @@ fn a_panic_out_of_a_life_holding_a_free_list_region_releases_its_charge_and_the_
 
 #[test]
 fn admission_under_pressure_shrinks_to_what_fits_after_the_wait() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     let hog = try_region(200 * MIB as usize).expect("200 of 400");
     // 200 MiB left: a 256 MiB grant maps 512 (leader + one worker), 128 maps 256, 64 maps 128 — the floor fits
@@ -459,6 +486,9 @@ fn admission_under_pressure_shrinks_to_what_fits_after_the_wait() {
 
 #[test]
 fn the_depot_drops_instead_of_parking_over_the_budget() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(16 * MIB);
     let a = try_region(6 * MIB as usize).expect("6 of 16");
     let b = try_region(6 * MIB as usize).expect("12 of 16");
@@ -488,6 +518,9 @@ fn the_depot_drops_instead_of_parking_over_the_budget() {
 /// parks the regions it drew instead of dropping them (CB9 W8 under DR-12's parallel-owner reservation dropped 8 of 11).
 #[test]
 fn a_statement_reserved_past_half_the_pool_parks_its_regions_at_its_end() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     let a = POOL
         .admit(Grant::of(20 * MIB), 1, 1, Duration::from_millis(10))
@@ -592,6 +625,9 @@ fn holders(
 
 #[test]
 fn a_waiter_takes_its_whole_ask_while_grants_keep_coming_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     let go = Go::new();
     let h = holders(4, 100 * MIB, Duration::from_millis(900), go.clone());
@@ -618,6 +654,9 @@ fn a_waiter_takes_its_whole_ask_while_grants_keep_coming_back() {
 /// beside its statement's unspent reservation, which now holds the region's bytes twice over (CB9 W8's slot-0 share).
 #[test]
 fn a_region_freed_mid_statement_parks_beside_its_statements_room() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     let a = POOL
         .admit(Grant::of(20 * MIB), 1, 1, Duration::from_millis(10))
@@ -648,6 +687,9 @@ fn a_region_freed_mid_statement_parks_beside_its_statements_room() {
 
 #[test]
 fn a_later_admission_leaves_the_waiters_need_free() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     let go = Go::new();
     let h = holders(1, 300 * MIB, Duration::from_millis(400), go.clone());
@@ -689,6 +731,9 @@ fn a_later_admission_leaves_the_waiters_need_free() {
 /// the next test arms the pool once their bytes are back instead of failing on them (one failure cascaded into 34 more).
 #[test]
 fn a_failed_test_leaves_no_bytes_for_the_next_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let failed = std::thread::spawn(|| {
         let _g = armed(400 * MIB);
         let go = Go::new();
@@ -705,6 +750,9 @@ fn a_failed_test_leaves_no_bytes_for_the_next_one() {
 
 #[test]
 fn a_turn_holder_blocks_no_running_draw_and_takes_its_whole_ask_when_the_drawer_ends() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     let go = Go::new();
     let (tx, rx) = std::sync::mpsc::channel();
@@ -758,6 +806,9 @@ fn a_turn_holder_blocks_no_running_draw_and_takes_its_whole_ask_when_the_drawer_
 
 #[test]
 fn queued_waiters_take_their_whole_asks_oldest_first() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     let go = Go::new();
     let h = holders(1, 300 * MIB, Duration::from_millis(200), go.clone());
@@ -803,6 +854,9 @@ fn queued_waiters_take_their_whole_asks_oldest_first() {
 
 #[test]
 fn a_nested_waiter_takes_no_turn_and_halves_after_the_short_wait_while_others_end() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(420 * MIB);
     // a statement on this thread holds 300 MiB; its nested statement here asks 200 MiB, which can never fit beside its
     // caller's grant (that comes back only after it)
@@ -849,6 +903,9 @@ fn a_nested_waiter_takes_no_turn_and_halves_after_the_short_wait_while_others_en
 /// takes no turn and halves at once, with neither the short wait nor the queue's stall (bar's TH18 / CB W8 2 s wait).
 #[test]
 fn a_lone_need_that_fits_only_without_the_kept_holds_halves_at_once_however_long_its_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     POOL.set_reserve(0);
     let kept = POOL.keep(150 * MIB);
@@ -875,6 +932,9 @@ fn a_lone_need_that_fits_only_without_the_kept_holds_halves_at_once_however_long
 /// never fit beside them does, not after the queue's stall: no turnover can make room for it while the holds stay.
 #[test]
 fn a_queued_need_the_kept_holds_outgrow_gives_the_turn_up_and_halves_after_the_short_wait() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(400 * MIB);
     POOL.set_reserve(0);
     let go = Go::new();
@@ -912,6 +972,9 @@ fn a_queued_need_the_kept_holds_outgrow_gives_the_turn_up_and_halves_after_the_s
 /// statement holds bytes that could come back.
 #[test]
 fn a_floor_inside_the_kept_holds_runs_alone_at_once_instead_of_waiting_its_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     // two sessions' admission arenas: 2 x 16 MiB here (64 MiB each in a server)
     let kept = [POOL.keep(16 * MIB), POOL.keep(16 * MIB)];
@@ -963,6 +1026,9 @@ fn a_floor_inside_the_kept_holds_runs_alone_at_once_instead_of_waiting_its_bound
 /// bar with room, the same want runs alone past the pool.
 #[test]
 fn a_floor_need_past_the_governors_bar_refuses_at_once_and_takes_no_turn() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(16 * MIB);
     let want = Grant::of(256 * MIB);
     let need = |g: Grant| g.bytes;
@@ -1025,6 +1091,9 @@ fn a_floor_need_past_the_governors_bar_refuses_at_once_and_takes_no_turn() {
 /// both wait (here to their bound); once it ends the next one runs alone in turn and the pool is empty after it.
 #[test]
 fn a_want_no_capacity_could_ever_hold_runs_alone_past_the_pool() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(16 * MIB);
     let want = Grant::of(256 * MIB);
     let t0 = std::time::Instant::now();
@@ -1077,6 +1146,9 @@ fn a_want_no_capacity_could_ever_hold_runs_alone_past_the_pool() {
 
 #[test]
 fn the_gate_bounds_statements_in_flight_and_a_slot_frees_at_the_statement_end() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(1 << 30);
     POOL.gate(1);
     let want = Grant::of(8 * MIB);
@@ -1122,6 +1194,9 @@ fn the_gate_bounds_statements_in_flight_and_a_slot_frees_at_the_statement_end() 
 
 #[test]
 fn gated_the_depot_keeps_regions_for_admission_to_trim() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the depot parks under the budget; admission's trim frees it — the path a gated park's regions take
     let _g = armed(64 * MIB);
     POOL.gate(2);
@@ -1147,6 +1222,9 @@ fn gated_the_depot_keeps_regions_for_admission_to_trim() {
 /// refused mid-statement beside 8 GiB of parked worker slots (`UNSUPPORTED_SCRATCH` on one server).
 #[test]
 fn an_allocation_past_the_reservation_trims_the_depots_before_a_refusal() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(16 * MIB);
     let a = try_region(6 * MIB as usize).expect("6 of 16");
     REGIONS.put(a); // held 6 <= 8: parked
@@ -1191,6 +1269,9 @@ fn drain(open: &Open<'_>, cursor: &AtomicU64, ordinal: u16) -> Result<u64, Error
 /// allocation the capacity cannot hold beside the parked slots trims them, oldest set first, and succeeds.
 #[test]
 fn parked_slots_hold_images_only_and_their_regions_park_in_the_free_list() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_count(4));
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table);
@@ -1253,6 +1334,9 @@ fn parked_slots_hold_images_only_and_their_regions_park_in_the_free_list() {
 
 #[test]
 fn two_statements_on_a_thread_own_their_reservations_and_end_in_any_order() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     POOL.gate(1);
     let want = Grant::of(8 * MIB);
@@ -1318,6 +1402,9 @@ fn unlaned() {
 
 #[test]
 fn the_small_lane_admits_at_once_beside_a_full_big_lane_and_gives_its_slice_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = laned();
     let big = try_region(480 * MIB as usize).expect("480 of the big lane's 512 fits");
     assert!(
@@ -1383,6 +1470,9 @@ fn the_small_lane_admits_at_once_beside_a_full_big_lane_and_gives_its_slice_back
 
 #[test]
 fn a_small_statement_past_its_reservation_is_refused_and_counted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = laned();
     let a = POOL
         .admit_small(Grant::of(GRANT_FLOOR), 1, 1, false)
@@ -1414,6 +1504,9 @@ fn a_small_statement_past_its_reservation_is_refused_and_counted() {
 
 #[test]
 fn a_big_admission_trims_to_the_big_lane_while_the_slice_stays_free() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = laned();
     // 152 MiB of the big lane left: a 256 MiB grant maps 512, 128 maps 256, the floor 128 fits
     let big = try_region(360 * MIB as usize).expect("fits the big lane");
@@ -1448,6 +1541,9 @@ fn a_big_admission_trims_to_the_big_lane_while_the_slice_stays_free() {
 
 #[test]
 fn set_reserve_never_takes_more_than_half_the_capacity_and_zero_means_no_lane() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     POOL.set_reserve(60 * MIB);
     assert_eq!(POOL.reserve(), 32 * MIB);
@@ -1470,6 +1566,9 @@ fn set_reserve_never_takes_more_than_half_the_capacity_and_zero_means_no_lane() 
 
 #[test]
 fn a_share_just_over_a_power_of_two_draws_its_bytes_not_its_class() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB);
     let share = 9 * MIB as usize + 1;
     let r = REGIONS.take(share, None).expect("9 MiB of 64");
@@ -1506,6 +1605,9 @@ fn a_share_just_over_a_power_of_two_draws_its_bytes_not_its_class() {
 
 #[test]
 fn the_leader_regions_of_a_grant_fit_its_reservation() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(256 * MIB);
     // 3 live breakers over 100 MiB: a 33.3 MiB share each, 64 MiB each at the power-of-two class (D157 drew 2x its grant)
     let want = Grant::of(100 * MIB);
@@ -1582,6 +1684,9 @@ fn serial_run(
 
 #[test]
 fn a_slot_region_of_4_gib_and_past_it_is_reused_at_every_reopen() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::{Generation, Handle, PlanKey};
     let _g = armed(0);
     let program = Arc::new(p_group_share(64));
@@ -1656,6 +1761,9 @@ fn a_slot_region_of_4_gib_and_past_it_is_reused_at_every_reopen() {
 #[test]
 fn a_statement_draws_its_reservation_and_no_more_when_a_dead_slot_gives_its_region_to_the_next_breaker(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(1 << 30);
     let program = Arc::new(p_group_chain(64));
     assert_eq!(
@@ -1713,6 +1821,9 @@ fn a_statement_draws_its_reservation_and_no_more_when_a_dead_slot_gives_its_regi
 /// at the pool's room left, armed at it, and the breaker runs there; the refusal was the statement's 53200.
 #[test]
 fn a_shared_region_the_full_pool_refuses_opens_at_the_room_left() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use std::sync::atomic::Ordering::Relaxed;
     let _g = armed(256 * MIB);
     let program = Arc::new(p_group_share(64));
@@ -1770,6 +1881,9 @@ fn a_shared_region_the_full_pool_refuses_opens_at_the_room_left() {
 #[test]
 fn two_statements_whose_grants_fit_but_whose_reservations_do_not_never_both_hold_their_reservation()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     // admission takes the reservation (`regions_for`: the leader's live shares + the workers'), never the bare grant,
     // so the pool's capacity bounds what statements in flight can draw (the D157 bound: drawn <= reserved)
     let want = Grant::of(256 * MIB);
@@ -1806,6 +1920,9 @@ fn two_statements_whose_grants_fit_but_whose_reservations_do_not_never_both_hold
 
 #[test]
 fn unequal_peaks_draw_their_footprint_and_admission_reserves_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_peaks(64));
     assert_eq!(
         (
@@ -1898,6 +2015,9 @@ fn unequal_peaks_draw_their_footprint_and_admission_reserves_it() {
 /// past a pool-exact reservation: ERROR out of memory where PG answers).
 #[test]
 fn an_owner_merges_pinned_region_is_in_the_footprint() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::breaker::{KeyKind, RecordLayout, SlotKind, ORDER_NONE};
     let plain = p_group_share(64);
     let d = gravity_program::OwnerDesc::generic(
@@ -1923,6 +2043,9 @@ fn an_owner_merges_pinned_region_is_in_the_footprint() {
 /// (kind 2)"). A scratch refusal in a statement the pool refused nothing stays kind 2.
 #[test]
 fn a_scratch_refusal_after_the_pool_refused_an_arena_grow_is_the_named_out_of_memory() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::status::{unsupported, DONE, UNSUPPORTED_SCRATCH};
     use gravity_program::Code;
     unsafe extern "C-unwind" fn k_grow(ctx: *mut gravity_abi::Ctx) -> i64 {
@@ -1991,6 +2114,9 @@ fn a_scratch_refusal_after_the_pool_refused_an_arena_grow_is_the_named_out_of_me
 /// the leader region reserves nothing past it.
 #[test]
 fn a_parallel_owner_past_the_leader_region_reserves_its_records_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::breaker::{KeyKind, RecordLayout, SlotKind, ORDER_NONE};
     let d = gravity_program::OwnerDesc::generic(
         RecordLayout::new_nn(&[KeyKind::I64], &[SlotKind::Count]),
@@ -2032,6 +2158,9 @@ fn a_parallel_owner_past_the_leader_region_reserves_its_records_bound() {
 /// 4 MiB beside twice the slot's bytes (DR-11).
 #[test]
 fn a_serial_owner_pins_at_least_its_records_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::breaker::{KeyKind, RecordLayout, SlotKind, ORDER_NONE};
     let d = gravity_program::OwnerDesc::generic(
         RecordLayout::new_nn(&[KeyKind::I64], &[SlotKind::Count]),

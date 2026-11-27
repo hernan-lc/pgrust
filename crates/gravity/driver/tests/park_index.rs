@@ -283,6 +283,9 @@ fn walk(
 
 #[test]
 fn the_indexed_park_takes_puts_and_evicts_as_the_linear_park_over_random_steps() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial(true);
     let before = index_mismatches();
     let (probe, _) = node(0);
@@ -312,6 +315,9 @@ fn the_indexed_park_takes_puts_and_evicts_as_the_linear_park_over_random_steps()
 
 #[test]
 fn the_linear_park_matches_the_model_too() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial(false);
     let (hits, misses) = walk(64, 100, usize::MAX, 3000, 0x7777_0001, false);
     assert!(hits > 100 && misses > 100, "({hits} hits, {misses} misses)");
@@ -319,6 +325,9 @@ fn the_linear_park_matches_the_model_too() {
 
 #[test]
 fn a_park_rebuilds_its_index_when_the_switch_turns_on_and_drops_it_when_off() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial(true);
     let before = index_mismatches();
     let (hits, _) = walk(64, 90, usize::MAX, 4000, 0xf11b_0001, true);
@@ -328,6 +337,9 @@ fn a_park_rebuilds_its_index_when_the_switch_turns_on_and_drops_it_when_off() {
 
 #[test]
 fn a_full_park_evicts_its_least_recently_put_entry_and_refills_the_lowest_free_slot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial(true);
     let content = shape_program(0).key;
     const N: u64 = PARK_INDEX_FROM as u64;
@@ -389,6 +401,9 @@ fn a_full_park_evicts_its_least_recently_put_entry_and_refills_the_lowest_free_s
 
 #[test]
 fn shed_entries_keep_their_place_in_the_index() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial(true);
     let before = index_mismatches();
     let content = shape_program(0).key;
@@ -517,6 +532,9 @@ fn release_pass(on: bool) -> (u64, u64) {
 
 #[test]
 fn a_release_record_visits_only_the_parked_nodes_of_its_relations() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial(true);
     let before = index_mismatches();
     let (one, all) = release_pass(true);

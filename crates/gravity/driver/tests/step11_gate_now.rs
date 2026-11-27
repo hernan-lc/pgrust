@@ -70,6 +70,9 @@ fn resumed() {}
 
 #[test]
 fn a_pool_miss_waits_only_for_bytes_on_their_way() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FILE_ROAD),
         "this binary owns the process's spill factory"

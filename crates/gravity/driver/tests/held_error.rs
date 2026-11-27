@@ -26,6 +26,9 @@ fn restash(p: &(dyn std::any::Any + Send + Sync)) {
 
 #[test]
 fn the_first_held_error_is_raised_by_every_participant_and_dropped_unraised_at_the_clear() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(HELD_HOOKS.set(HeldHooks { take, restash }).is_ok());
     let mut t = SpillTable::with_slots(2);
     assert_eq!(
@@ -88,6 +91,9 @@ fn the_first_held_error_is_raised_by_every_participant_and_dropped_unraised_at_t
 /// the set stays the statement's, raised again once the calls end, while a call's own raise reads the call's error.
 #[test]
 fn a_rerun_call_raises_its_own_held_error_and_drops_an_earlier_calls() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let t = SpillTable::with_slots(2);
     let member = |b: usize| b == 3;
     t.call_begin(&member);

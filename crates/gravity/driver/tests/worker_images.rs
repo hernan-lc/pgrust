@@ -147,6 +147,9 @@ fn statement(
 
 #[test]
 fn the_image_cut_is_carved_from_the_share_and_the_reservation_is_unchanged() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let want = Grant::of(64 * MIB);
     let plain = want.split(1, WIDTH);
     let cut = want.split_for(1, WIDTH, true);
@@ -186,12 +189,18 @@ fn the_image_cut_is_carved_from_the_share_and_the_reservation_is_unchanged() {
 
 #[test]
 fn a_worker_pins_its_images_inside_the_grant_and_is_refused_only_past_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     pins_inside_the_cut();
 }
 
 /// D226: the refusal count is the process's; under load the other test's refusal landed first (left 2, right 1).
 #[test]
 fn a_refusal_before_is_not_counted_as_this_statements() {
+    if !crate::test_filter_present() {
+        return;
+    }
     first_pin_without_a_cut();
     pins_inside_the_cut();
 }
@@ -248,6 +257,9 @@ fn pins_inside_the_cut() {
 
 #[test]
 fn without_the_cut_a_worker_pins_inside_its_arena_only() {
+    if !crate::test_filter_present() {
+        return;
+    }
     first_pin_without_a_cut();
 }
 
@@ -271,6 +283,9 @@ fn first_pin_without_a_cut() {
 /// were refused at the 16 MiB chunk with the reservation untouched — the leader's 60 `arena_grow` chunks and its pins shared the cap.
 #[test]
 fn pins_are_bounded_by_the_cut_not_the_chunk_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let want = Grant::of(128 * MIB);
     let cut = want.split_for(1, WIDTH, true).images.bytes as u64;
     assert_eq!(cut, 8 * MIB);

@@ -66,6 +66,9 @@ fn resumed() {}
 
 #[test]
 fn a_statements_end_wakes_a_parked_draw() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FILE_ROAD),
         "this binary owns the process's spill factory"

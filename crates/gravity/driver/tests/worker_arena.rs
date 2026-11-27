@@ -48,6 +48,9 @@ fn grow_from_worker(open: &Open<'_>, ordinal: u16, bytes: u64) -> i64 {
 
 #[test]
 fn an_admitted_workers_arena_draws_its_w_is_counted_in_the_statement_and_is_refused_past_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_GRAVITY_LEDGER", "report");
     let arena = 4 * MIB;
     let program = Arc::new(p_group_share(4));

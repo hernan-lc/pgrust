@@ -82,6 +82,9 @@ fn execute(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive) -
 #[test]
 fn wave2_the_own_slot_ask_answers_an_emits_consumed_slot_owner_and_kind_and_none_without_an_own_slot(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (stmt, count, rows) = std::thread::spawn(|| {
         memledger::bind_backend(PROCNO, 9000 + PROCNO);
         memledger::statement_begin();

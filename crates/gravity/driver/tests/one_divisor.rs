@@ -86,6 +86,9 @@ fn opened_under(
 
 #[test]
 fn the_reservation_is_the_sum_of_the_opened_limits_for_every_breaker_kind_at_w1_and_w4() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let grant = Grant::of(64 * MIB);
     let cases: [(&str, Program, &dyn Merge); 6] = [
         ("plain agg, fixed", p_count(4), &CountMerge),
@@ -127,6 +130,9 @@ fn the_reservation_is_the_sum_of_the_opened_limits_for_every_breaker_kind_at_w1_
 /// reserves the grant's split, not three 4 GiB regions.
 #[test]
 fn d2894_a_floor_stops_at_the_modeled_need_and_the_reservation_sums_the_opened_limits() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(
         FALLBACK_RECORD, 64,
         "the chain's breakers have no owner layout: the fallback record"
@@ -176,6 +182,9 @@ fn d2894_a_floor_stops_at_the_modeled_need_and_the_reservation_sums_the_opened_l
 /// of live limits (every live slot's region is resident) at W1 and W4, from 0 on a fresh reservation.
 #[test]
 fn the_resident_peak_covers_the_live_limits_at_w1_and_w4() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_share(4));
     for width in [1u16, 4] {
         REGIONS.trim();

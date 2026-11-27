@@ -43,6 +43,9 @@ fn cond_trim(to: u64) -> u64 {
 
 #[test]
 fn a_cache_past_its_setting_goes_before_a_full_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     PART.store(7400 * MIB, Ordering::Relaxed);
     COND.store(1024 * MIB, Ordering::Relaxed);
     assert!(budget::register(

@@ -46,6 +46,9 @@ fn run(program: &Arc<gravity_program::Program>, stmt: std::rc::Rc<Reservation>) 
 
 #[test]
 fn a_spilling_breaker_grows_to_its_ceiling_and_spills_past_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let program = Arc::new(p_grow_in(4));
     let ceil = 2 * MIB;
@@ -91,6 +94,9 @@ fn a_spilling_breaker_grows_to_its_ceiling_and_spills_past_it() {
 /// is taken from the 4 MiB one's parked reservation, and its in-place grows stop at its ceiling, where it spills.
 #[test]
 fn a_larger_parked_mapping_never_grows_a_breaker_past_its_ceiling() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     REGIONS.trim();
     let program = Arc::new(p_grow_in(4));
@@ -124,6 +130,9 @@ fn a_larger_parked_mapping_never_grows_a_breaker_past_its_ceiling() {
 
 #[test]
 fn a_ceiling_reservation_the_full_pool_refuses_opens_its_share_at_the_room_left() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     POOL.gate(0);
     REGIONS.trim();
@@ -175,6 +184,9 @@ fn a_ceiling_reservation_the_full_pool_refuses_opens_its_share_at_the_room_left(
 /// the grants between the refusals still grow it.
 #[test]
 fn the_forced_spill_fault_refuses_every_nth_room_ask() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::mem::grow::FORCED;
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let program = Arc::new(p_grow_in(4));

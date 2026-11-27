@@ -245,6 +245,77 @@ mod t_d622_overdraw;
 #[path = "debt_refused.rs"]
 mod t_debt_refused;
 
+#[path = "exact_draw_statement_cap.rs"]
+mod t_exact_draw_statement_cap;
+#[path = "free_schedule.rs"]
+mod t_free_schedule;
+#[path = "grant_pool.rs"]
+mod t_grant_pool;
+#[path = "grow_mode.rs"]
+mod t_grow_mode;
+#[path = "held_error.rs"]
+mod t_held_error;
+#[path = "ladderview_stats.rs"]
+mod t_ladderview_stats;
+#[path = "ledger2_arena_chunk.rs"]
+mod t_ledger2_arena_chunk;
+#[path = "ledger2_slot_owner.rs"]
+mod t_ledger2_slot_owner;
+#[path = "ledger_default.rs"]
+mod t_ledger_default;
+#[path = "ledger_s0.rs"]
+mod t_ledger_s0;
+#[path = "narrow_section_shares.rs"]
+mod t_narrow_section_shares;
+#[path = "new53_hand_off.rs"]
+mod t_new53_hand_off;
+#[path = "nr3_pin_named.rs"]
+mod t_nr3_pin_named;
+#[path = "nr3_pin_raised.rs"]
+mod t_nr3_pin_raised;
+#[path = "one_divisor.rs"]
+mod t_one_divisor;
+#[path = "park_index.rs"]
+mod t_park_index;
+#[path = "pulled.rs"]
+mod t_pulled;
+#[path = "rearm_d3196_warm_sections.rs"]
+mod t_rearm_d3196_warm_sections;
+#[path = "reclaim_order_over_setting.rs"]
+mod t_reclaim_order_over_setting;
+#[path = "region_grow.rs"]
+mod t_region_grow;
+#[path = "rerun.rs"]
+mod t_rerun;
+#[path = "rerun_kept_footprint.rs"]
+mod t_rerun_kept_footprint;
+#[path = "revoke_debt_homes.rs"]
+mod t_revoke_debt_homes;
+#[path = "sort_runs.rs"]
+mod t_sort_runs;
+#[path = "spill_race.rs"]
+mod t_spill_race;
+#[path = "step11_gate_now.rs"]
+mod t_step11_gate_now;
+#[path = "step11_wake.rs"]
+mod t_step11_wake;
+#[path = "timeout_d3214_stall_progress.rs"]
+mod t_timeout_d3214_stall_progress;
+#[path = "unadmitted_draws.rs"]
+mod t_unadmitted_draws;
+#[path = "unadmitted_strict.rs"]
+mod t_unadmitted_strict;
+#[path = "wave2_own_owner.rs"]
+mod t_wave2_own_owner;
+#[path = "wave2_owner_handles.rs"]
+mod t_wave2_owner_handles;
+#[path = "work_mem_ceiling.rs"]
+mod t_work_mem_ceiling;
+#[path = "worker_arena.rs"]
+mod t_worker_arena;
+#[path = "worker_images.rs"]
+mod t_worker_images;
+
 pub(crate) fn test_filter_present() -> bool {
     if std::env::var_os("GRAVITY_DRIVER_ISO_CHILD").is_some() {
         return true;
@@ -339,6 +410,41 @@ const PROCESS_MODULES: &[&str] = &[
     "d601_park_slot",
     "d622_overdraw",
     "debt_refused",
+    "exact_draw_statement_cap",
+    "free_schedule",
+    "grant_pool",
+    "grow_mode",
+    "held_error",
+    "ladderview_stats",
+    "ledger2_arena_chunk",
+    "ledger2_slot_owner",
+    "ledger_default",
+    "ledger_s0",
+    "narrow_section_shares",
+    "new53_hand_off",
+    "nr3_pin_named",
+    "nr3_pin_raised",
+    "one_divisor",
+    "park_index",
+    "pulled",
+    "rearm_d3196_warm_sections",
+    "reclaim_order_over_setting",
+    "region_grow",
+    "rerun",
+    "rerun_kept_footprint",
+    "revoke_debt_homes",
+    "sort_runs",
+    "spill_race",
+    "step11_gate_now",
+    "step11_wake",
+    "timeout_d3214_stall_progress",
+    "unadmitted_draws",
+    "unadmitted_strict",
+    "wave2_own_owner",
+    "wave2_owner_handles",
+    "work_mem_ceiling",
+    "worker_arena",
+    "worker_images",
 ];
 
 #[test]

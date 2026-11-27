@@ -123,6 +123,9 @@ fn serial() -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn a_rerun_resets_the_sets_slot_in_place_and_draws_nothing_after_the_first_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
@@ -179,6 +182,9 @@ fn a_rerun_resets_the_sets_slot_in_place_and_draws_nothing_after_the_first_run()
 
 #[test]
 fn an_owner_no_row_reaches_reads_the_never_run_sets_empty_slot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
@@ -214,6 +220,9 @@ fn an_owner_no_row_reaches_reads_the_never_run_sets_empty_slot() {
     should_panic(expected = "of a rerun set that never ran")
 )]
 fn another_reader_of_a_never_run_set_is_a_bug_by_name_never_an_empty_table() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 2, false));
     let flag = AtomicU8::new(0);
@@ -251,6 +260,9 @@ fn another_reader_of_a_never_run_set_is_a_bug_by_name_never_an_empty_table() {
 /// rnd-2406 refused it as another reader).
 #[test]
 fn a_pass_of_the_owner_opens_over_a_never_run_set_as_the_owner_does() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 2, false);
     p.pipelines[2].pass_of = 1;
@@ -292,6 +304,9 @@ fn a_pass_of_the_owner_opens_over_a_never_run_set_as_the_owner_does() {
 /// stayed for the statement, so every later run's probe side ran empty (counts 0 after a NULL parameter's run).
 #[test]
 fn a_member_one_run_masked_empty_runs_with_its_claims_at_the_next_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
@@ -338,6 +353,9 @@ fn a_member_one_run_masked_empty_runs_with_its_claims_at_the_next_run() {
 /// `run_nested` alone would run an already-open member again with no reopen, folding the second run into the first's rows.
 #[test]
 fn a_second_run_without_the_reset_is_a_bug_by_name_never_folded_rows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
@@ -373,6 +391,9 @@ fn a_second_run_without_the_reset_is_a_bug_by_name_never_folded_rows() {
 /// anything is reset or run: the runtime never works out a reset for itself.
 #[test]
 fn an_undeclared_member_is_refused_before_anything_is_reset_or_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 1, false);
     p.v4 = None;
@@ -412,6 +433,9 @@ fn an_undeclared_member_is_refused_before_anything_is_reset_or_run() {
 /// its slot; a later run naming it is refused by name before the member runs, its kept rows untouched.
 #[test]
 fn a_kept_member_is_never_reset_after_its_fill() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 1, false);
     let kept = RunMember {
@@ -463,6 +487,9 @@ fn a_kept_member_is_never_reset_after_its_fill() {
 /// never folded into the first fill's rows. A plain run after it still keeps the member.
 #[test]
 fn a_refill_resets_a_kept_member_in_place_and_fills_it_again() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 1, false);
     let kept = RunMember {
@@ -521,6 +548,9 @@ fn a_refill_resets_a_kept_member_in_place_and_fills_it_again() {
 
 #[test]
 fn a_cancel_inside_a_rerun_fails_it_and_the_statement_ends_clean() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
@@ -559,6 +589,9 @@ fn a_cancel_inside_a_rerun_fails_it_and_the_statement_ends_clean() {
 /// arm; the second arm folds on into it (RT-1b's arms_of); each rerun holds both arms' rows of that run only.
 #[test]
 fn a_rerun_over_an_append_armed_member_range_holds_each_runs_arms_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(2, 1, true));
     let flag = AtomicU8::new(0);
@@ -623,6 +656,9 @@ fn count_in(exec: &Exec, slot: u8) -> i64 {
 /// life is pending' (L3).
 #[test]
 fn a_set_run_nested_inside_a_member_leaves_the_outer_sets_resets() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let st = Arena::new(1 << 14);
     let sites = [SiteDesc::range_source(st.handle(), 2001, &[1, 2])];

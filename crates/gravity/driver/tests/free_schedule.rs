@@ -247,6 +247,9 @@ fn assert_same(program: &Program, what: &str) {
 
 #[test]
 fn the_free_schedule_ends_and_frees_as_the_walk_did() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
     for k in 0..4000 {
         let program = random_program(&mut rng);
@@ -277,6 +280,9 @@ fn many_arms(arms: usize) -> Program {
 
 #[test]
 fn many_arms_free_at_their_consumer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = many_arms(4100);
     assert_same(&program, "4100 arms");
     let frees = FreeSchedule::of(
@@ -306,6 +312,9 @@ fn many_arms_free_at_their_consumer() {
 /// share slots only: a program with a fixed slot live beside a share slot gives that share the whole grant).
 #[test]
 fn the_footprint_is_unchanged() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let grants = [
         Grant::of(4 << 20),
         Grant::of(64 << 20).with_floors(4 << 20, 8 << 20),

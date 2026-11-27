@@ -34,6 +34,9 @@ fn run_of(n: u32) -> Vec<u64> {
 
 #[test]
 fn a_held_run_put_by_the_leader_is_one_more_run_of_the_slots_stream() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let program = Arc::new(p_group_spill(64));
     let table = RangeTable::new(4, 4);
@@ -78,6 +81,9 @@ fn a_held_run_put_by_the_leader_is_one_more_run_of_the_slots_stream() {
 /// a MergeAppend held run alike) and an adoption moves them with the runs; a new life starts at 0.
 #[test]
 fn a_stream_counts_its_runs_rows_across_owners_and_an_adoption_moves_them() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let mut t = gravity_driver::SpillTable::with_slots(2);
     t.begin_life(0);
@@ -108,6 +114,9 @@ fn a_stream_counts_its_runs_rows_across_owners_and_an_adoption_moves_them() {
 /// (runs put by two owners) and one in memory: the second life starts from no runs and no rows, never the first's.
 #[test]
 fn a_reused_slots_second_sort_counts_only_its_own_runs() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let mut t = gravity_driver::SpillTable::with_slots(1);
     t.begin_life(0);
@@ -145,6 +154,9 @@ fn a_reused_slots_second_sort_counts_only_its_own_runs() {
 /// count what one thread putting the same runs counts; an adoption moves the bytes, a new life starts at 0.
 #[test]
 fn d2572d_put_raw_bytes_count_every_owners_runs_put_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let lens = |owner: usize| (0..20u32).map(move |i| owner as u32 * 10 + i);
     let mut serial = gravity_driver::SpillTable::with_slots(1);

@@ -23,6 +23,9 @@ const NULLS: [u8; 1] = [0];
     should_panic(expected = "unadmitted program drew grant memory")
 )]
 fn a_program_that_opens_a_region_under_a_strict_reservation_fails_by_name() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_share(4));
     let mut derive = FakeDerive::ranges(RangeTable::new(24, 10));
     let mut entry = Entry::new(2);
@@ -48,6 +51,9 @@ fn a_program_that_opens_a_region_under_a_strict_reservation_fails_by_name() {
 /// statement's draw, and the statement completes with every row.
 #[test]
 fn a_breakerless_programs_arena_chunk_under_a_strict_reservation_is_drawn_and_completes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_rows(64));
     let table = RangeTable::new(24, 10);
     let mut derive = FakeDerive::ranges(table.clone());

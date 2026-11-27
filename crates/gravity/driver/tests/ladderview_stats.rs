@@ -162,11 +162,17 @@ fn admission_waits_then_refuses(mode: u8) {
 
 #[test]
 fn with_the_ladder_off_an_admissions_wait_and_refusal_are_counted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     admission_waits_then_refuses(mcx::ladder::OFF);
 }
 
 #[test]
 fn with_the_ladder_on_an_admissions_wait_and_refusal_are_counted_with_its_rungs() {
+    if !crate::test_filter_present() {
+        return;
+    }
     admission_waits_then_refuses(mcx::ladder::ON);
 }
 
@@ -174,6 +180,9 @@ fn with_the_ladder_on_an_admissions_wait_and_refusal_are_counted_with_its_rungs(
 /// statement holds the pool (kept bytes: no holder can give, `DrawWait::LastTry`).
 #[test]
 fn with_the_ladder_on_a_draws_wait_its_last_try_and_its_refusal_are_counted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(mcx::ladder::ON);
     let before = stats::site(Site::Scratch);
     let giver = full_until(Duration::from_millis(300));

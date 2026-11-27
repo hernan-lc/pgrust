@@ -73,6 +73,9 @@ fn run(program: &Arc<Program>, grant: Grant, widths: &[u16]) -> (Vec<Vec<Datum>>
 
 #[test]
 fn a_narrower_section_between_wider_ones_binds_its_workers_inside_the_reservation() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     gravity_driver::DEPOT.trim();

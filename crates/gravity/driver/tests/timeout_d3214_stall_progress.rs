@@ -128,6 +128,9 @@ fn admit_768() -> (gravity_driver::Reservation, Duration) {
 
 #[test]
 fn a_turn_beside_ends_that_never_free_its_need_halves_at_the_stall() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the governor refuses the 768 MiB need beside 512 MiB resident; the short statements fit and end every 20 ms. Before
     // D3214 each end restarted the clock and the waiter sat to its wait's bound (here 5 s; a server's ~forever)
     let _g = armed(512 << 20);
@@ -156,6 +159,9 @@ fn a_turn_beside_ends_that_never_free_its_need_halves_at_the_stall() {
 
 #[test]
 fn a_room_that_keeps_growing_keeps_the_turn_waiting_for_the_whole_need() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the resident bytes fall 80 MiB every 200 ms (a release the governor sees), the short statements still ending: the
     // 768 MiB need fits at 256 MiB resident, ~1 s in, past the 600 ms stall, and is admitted whole
     let _g = armed(640 << 20);
@@ -180,6 +186,9 @@ fn a_room_that_keeps_growing_keeps_the_turn_waiting_for_the_whole_need() {
 
 #[test]
 fn a_ticket_held_past_the_cap_halves_whatever_the_progress() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the resident bytes fall 80 MiB every 300 ms from 900 MiB (the 32 MiB statements fit under the 1 GiB bar): the
     // 768 MiB need would fit only ~2.7 s in; the stall never runs out, the 1.8 s cap does, and the ladder seats 384 MiB
     // under the bar by then (420 MiB resident)

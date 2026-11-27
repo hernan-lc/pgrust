@@ -170,6 +170,9 @@ fn noted(holds: Holds, lay: Lay, width: u16, grant: Grant) -> u64 {
 /// One test: the revoke switch and the statement are the process's.
 #[test]
 fn a_debt_home_notes_no_spillable_bytes_and_a_spilling_home_does() {
+    if !crate::test_filter_present() {
+        return;
+    }
     mcx::governor::register(47, 0);
     mcx::revoke::set_enabled(true);
     for width in [0u16, 2] {

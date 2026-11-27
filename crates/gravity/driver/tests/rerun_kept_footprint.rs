@@ -68,6 +68,9 @@ fn program(rerun: bool) -> Program {
 
 #[test]
 fn a_rerun_member_keeps_its_slots_through_the_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for (grant, width) in [
         (Grant::of(36 << 20), 1u16),
         (Grant::of(36 << 20), 8),

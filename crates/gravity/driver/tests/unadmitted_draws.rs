@@ -7,6 +7,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn an_unadmitted_pulls_draws_are_its_own_and_not_l1s() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_GRAVITY_LEDGER", "report");
     POOL.gate(0);
     REGIONS.trim();

@@ -146,6 +146,9 @@ fn serial() -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn a_rerun_sections_slots_stay_bound_across_rescans_and_unbind_at_the_statements_end() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());
@@ -264,6 +267,9 @@ fn a_rerun_sections_slots_stay_bound_across_rescans_and_unbind_at_the_statements
 
 #[test]
 fn a_failed_rescans_section_unbinds_its_slots() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());
@@ -314,6 +320,9 @@ fn a_failed_rescans_section_unbinds_its_slots() {
 
 #[test]
 fn two_members_of_each_rescan_share_the_warm_slots() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());

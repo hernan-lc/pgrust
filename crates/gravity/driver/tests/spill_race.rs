@@ -82,6 +82,9 @@ impl Shared {
 
 #[test]
 fn w_first_spills_at_once_make_one_set_under_its_lock() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FACTORY),
         "this binary owns the process's spill factory"

@@ -39,6 +39,9 @@ unsafe extern "C-unwind" fn k_chunk(ctx: *mut gravity_abi::Ctx) -> i64 {
 
 #[test]
 fn ledger2_an_arena_chunk_is_its_owners_once_and_leaves_with_its_give() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     gravity_driver::DEPOT.trim();

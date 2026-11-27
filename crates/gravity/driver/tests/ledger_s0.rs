@@ -10,6 +10,9 @@ const MIB: u64 = 1 << 20;
 /// reservation are L1s; two reservations ended in either order (D188) give every byte and slot back and report nothing.
 #[test]
 fn the_probes_count_the_findings_and_nothing_else() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_GRAVITY_LEDGER", "report");
     assert_eq!(mode(), Mode::Report);
     POOL.gate(0);

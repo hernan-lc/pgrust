@@ -148,6 +148,9 @@ fn refused_any(program: Program) -> Option<Error> {
 
 #[test]
 fn a_kernels_own_raise_after_a_refused_pin_keeps_its_debt_homes_row_for_exec() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the kernel's own raise: the raise stands, and the row is kept for exec's error (taken once)
     assert_eq!(gravity_driver::take_pin_debt(), None);
     let host = Error::Raised(gravity_abi::status::raise::bit(

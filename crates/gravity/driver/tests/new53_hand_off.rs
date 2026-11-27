@@ -71,6 +71,9 @@ fn part_bytes(f: &dyn SpillFile, part: u32) -> Vec<u8> {
 
 #[test]
 fn a_resident_hand_off_carries_every_record_in_memory_out_of_the_census() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::install_spill_factory(&common::MEM_SPILL);
     let layout = RecordLayout::new(&[KeyKind::I64, KeyKind::I64], &[SlotKind::Count]);
     let mut spill = SpillTable::with_slots(2);
@@ -143,6 +146,9 @@ fn a_resident_hand_off_carries_every_record_in_memory_out_of_the_census() {
 
 #[test]
 fn a_refused_hand_off_goes_to_a_disk_file() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::install_spill_factory(&common::MEM_SPILL);
     let layout = RecordLayout::new(&[KeyKind::I64, KeyKind::I64], &[SlotKind::Count]);
     let mut spill = SpillTable::with_slots(1);
@@ -179,6 +185,9 @@ fn a_refused_hand_off_goes_to_a_disk_file() {
 /// close) gives the charge back there: the owner ends at 0.
 #[test]
 fn wave2_a_memory_hand_off_is_charged_to_the_slot_owner_and_its_reader_shares_the_chunk() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const PROC: u32 = 4072;
     gravity_driver::install_spill_factory(&common::MEM_SPILL);
     let (bytes, charged, reading, after_life, read_back, after_reader, want_len) =

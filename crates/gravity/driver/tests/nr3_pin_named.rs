@@ -151,6 +151,9 @@ fn why(e: &Option<Error>) -> Option<NoSpill> {
 
 #[test]
 fn a_kernel_pin_refused_on_every_road_names_its_debt_home() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let none = NoMerge;
     assert_eq!(
         why(&refused(program(DEBT, k_pin), 0, &none, false)),

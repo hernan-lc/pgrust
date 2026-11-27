@@ -148,6 +148,9 @@ fn run(
 
 #[test]
 fn a_build_far_past_its_share_grows_and_completes_serial_and_at_w8_unadmitted_and_admitted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = BLOCKS * PER_BLOCK;
     let sum = rows * (rows - 1) / 2;
     let want = vec![vec![rows, sum, sum, sum]];

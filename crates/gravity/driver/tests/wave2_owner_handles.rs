@@ -135,6 +135,9 @@ fn one_slot_owner(seen: &[SeenOwners], stmt: Owner, what: &str) -> ([u64; 2], bo
 #[test]
 fn wave2_a_scan_window_answers_its_produced_slots_owner_and_the_statement_and_a_sinks_emit_arena_the_statement(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (serial, wide, sink_in, sink_out) = std::thread::spawn(|| {
         memledger::bind_backend(PROCNO, 9000 + PROCNO);
         memledger::statement_begin();

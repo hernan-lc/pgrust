@@ -38,6 +38,9 @@ fn grows(cap: Grant, estimate: u64) -> Grant {
 
 #[test]
 fn grow_mode_claims_less_and_grows_its_holds_past_g() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     gravity_driver::DEPOT.trim();
