@@ -19,6 +19,12 @@ for p in ROOT.glob("crates/**/*.rs"):
         text = p.read_text()
     except UnicodeDecodeError:
         continue
+    if (
+        rel.name == "registered.rs"
+        and rel.parent.name == "tests"
+        and "test_registry" not in text
+    ):
+        bad.append(f"{rel}: registration guard does not use test_registry")
     for needle, what in NEEDLES.items():
         if needle in text:
             bad.append(f"{rel}: private copy of {what}; use test_registry")

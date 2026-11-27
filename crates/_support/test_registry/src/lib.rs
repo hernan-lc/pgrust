@@ -214,8 +214,18 @@ fn standalone_reason(
     config: &RegistryConfig,
 ) -> Option<String> {
     let name = stem(file);
-    let serial = config.serial.iter().copied().find(|p| name.contains(*p));
-    let serial = serial.or(name.starts_with("runtime-").then_some("runtime-"));
+    // An empty serial list opts out of every serial-name heuristic. When a
+    // suite opts in, ct's standard `runtime-` serial prefix is included too.
+    let serial = if config.serial.is_empty() {
+        None
+    } else {
+        config
+            .serial
+            .iter()
+            .copied()
+            .find(|p| name.contains(*p))
+            .or(name.starts_with("runtime-").then_some("runtime-"))
+    };
     if let Some(p) = serial {
         return Some(format!(
             "is named like ct's serial tail (`{p}`: it runs alone, its bounds are wall-clock time)"
@@ -808,5 +818,16 @@ const PROCESS_MODULES: &[&str] = &["iso"];
             errors.iter().any(|e| e.contains("can share a process")),
             "{errors:#?}"
         );
+    }
+
+    #[test]
+    fn empty_serial_list_disables_runtime_prefix_heuristic() {
+        let statics = BTreeSet::new();
+        assert!(standalone_reason("runtime-x.rs", "", &statics, &LOWERV4_LIKE_CONFIG).is_none());
+
+        let mut standard = LOWERV4_LIKE_CONFIG;
+        standard.serial = STANDARD_SERIAL;
+        let why = standalone_reason("runtime-x.rs", "", &statics, &standard).unwrap();
+        assert!(why.contains("runtime-"), "{why}");
     }
 }
