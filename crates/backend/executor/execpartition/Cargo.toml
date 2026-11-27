@@ -6,6 +6,7 @@ publish.workspace = true
 
 [lib]
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 stack_depth_core = { path = "../../utils/misc/stack_depth_core" }

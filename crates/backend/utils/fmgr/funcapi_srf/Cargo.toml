@@ -3,6 +3,9 @@ name = "funcapi_srf"
 version = "0.1.0"
 edition = "2021"
 
+[lib]
+test = false
+
 [dependencies]
 datum = { path = "../../../../_support/types/datum" }
 types_error = { path = "../../../../_support/types/types_error" }

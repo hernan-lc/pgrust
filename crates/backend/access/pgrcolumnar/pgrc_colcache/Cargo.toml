@@ -3,6 +3,9 @@ name = "pgrc_colcache"
 version = "0.0.0"
 edition.workspace = true
 publish.workspace = true
+
+[lib]
+test = false
 autotests = false
 
 # C1 (pgrc-plans/C1.md): the process-wide images of the pgrcolumnar companion

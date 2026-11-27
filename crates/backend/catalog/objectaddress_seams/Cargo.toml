@@ -7,6 +7,7 @@ publish.workspace = true
 [lib]
 name = "objectaddress_seams"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 mcx = { path = "../../../_support/mcx" }

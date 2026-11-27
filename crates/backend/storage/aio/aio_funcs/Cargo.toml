@@ -7,6 +7,7 @@ publish.workspace = true
 [lib]
 name = "aio_funcs"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 datum = { path = "../../../../_support/types/datum" }

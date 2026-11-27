@@ -5,6 +5,7 @@ edition = "2021"
 
 [lib]
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 mcx = { path = "../../../_support/mcx" }

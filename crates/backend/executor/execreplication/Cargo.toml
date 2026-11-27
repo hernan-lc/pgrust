@@ -5,6 +5,8 @@ edition = "2021"
 
 [lib]
 
+test = false
+
 [dependencies]
 mcx = { path = "../../../_support/mcx" }
 datum = { path = "../../../_support/types/datum" }

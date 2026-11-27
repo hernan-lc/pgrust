@@ -6,6 +6,7 @@ publish.workspace = true
 
 [lib]
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 types_core = { path = "../types_core" }

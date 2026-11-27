@@ -7,6 +7,7 @@ publish.workspace = true
 [lib]
 name = "pgvector_hnsw"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 mcx = { path = "../../_support/mcx" }

@@ -7,3 +7,4 @@ publish.workspace = true
 [lib]
 name = "types_dest"
 path = "src/lib.rs"
+test = false

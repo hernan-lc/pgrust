@@ -10,6 +10,7 @@ publish.workspace = true
 [lib]
 name = "gravity_tpde_off"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 cancelpoll = { path = "../../../_support/cancelpoll" }

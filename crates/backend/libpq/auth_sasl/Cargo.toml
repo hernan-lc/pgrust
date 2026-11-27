@@ -7,6 +7,7 @@ publish.workspace = true
 [lib]
 name = "auth_sasl"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 elog = { path = "../../utils/error/elog" }

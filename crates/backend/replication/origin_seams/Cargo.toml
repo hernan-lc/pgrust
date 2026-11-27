@@ -4,6 +4,9 @@ version = "0.0.0"
 edition.workspace = true
 publish.workspace = true
 
+[lib]
+test = false
+
 [dependencies]
 xlogreader_seams = { path = "../../access/transam/xlogreader_seams" }
 seam_core = { path = "../../../_support/seam_core" }

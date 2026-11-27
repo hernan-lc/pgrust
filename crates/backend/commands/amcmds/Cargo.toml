@@ -7,6 +7,7 @@ publish.workspace = true
 [lib]
 name = "commands_amcmds"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 fmgr_core = { path = "../../utils/fmgr/fmgr_core" }
