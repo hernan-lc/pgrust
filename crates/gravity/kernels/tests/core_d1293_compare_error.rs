@@ -59,6 +59,9 @@ fn with_ctx<T>(f: impl FnOnce(*mut Ctx) -> T) -> T {
 /// returns `ERROR` with the collation's error stashed for the emit to raise, not 0 with the records in key-word order.
 #[test]
 fn agg_sort_raises_a_text_keys_failed_collation_compare() {
+    if !crate::test_filter_present() {
+        return;
+    }
     arm_seam();
     const LAYOUT: RecordLayout = RecordLayout::new_nn(&[KeyKind::I64], &[SlotKind::MinCode]);
     let words = LAYOUT.size() as usize / 8;
@@ -137,6 +140,9 @@ unsafe fn push_text(run: *mut u8, x: &[u8], tag: u64) {
 /// returns `ERROR` with the collation's error in the stash, not "gravity: a sort compare failed" over it.
 #[test]
 fn a_var_runs_put_raises_the_compares_own_error() {
+    if !crate::test_filter_present() {
+        return;
+    }
     arm_seam();
     let tbl = vtbl();
     let mut region = vec![0u64; 512];

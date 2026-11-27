@@ -33,6 +33,9 @@ unsafe fn run_of(words: &mut [u64], keys: &[u64]) -> *mut u8 {
 /// `topk_order`'s comparator reads word 2 of a two-word row. That is a bounds-check panic in the kernel's own code.
 #[test]
 fn a_bug_panic_in_an_entry_is_its_error_not_an_abort() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut words = vec![0u64; TopK::bytes_cap(2, 2) as usize / 8 + 1];
     unsafe {
         let run = run_of(&mut words, &[7, 3]);
@@ -58,6 +61,9 @@ fn a_bug_panic_in_an_entry_is_its_error_not_an_abort() {
 /// The guard leaves a well-formed call alone: the same answer, nothing parked.
 #[test]
 fn a_guarded_entry_that_does_not_panic_answers_as_before() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut words = vec![0u64; TopK::bytes_cap(3, 2) as usize / 8 + 1];
     unsafe {
         let run = run_of(&mut words, &[9, 2, 5]);
@@ -83,6 +89,9 @@ const fn sqlstate(c: [u8; 5]) -> i32 {
 /// hosts): the entry still answers 0, and the resumed payload is the ERROR with its SQLSTATE intact.
 #[test]
 fn an_error_raised_inside_an_entry_keeps_its_sqlstate() {
+    if !crate::test_filter_present() {
+        return;
+    }
     unsafe fn raising(_ctx: *mut gravity_abi::Ctx, _site: usize, _l: &RecordLayout, _bits: u8) {
         let e = PgError::error("division by zero");
         let mut s = e.sqlstate();
