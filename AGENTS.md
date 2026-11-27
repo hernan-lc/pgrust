@@ -29,6 +29,17 @@ python3 scripts/dev-build-matrix.py --inventory
 python3 scripts/dev-build-matrix.py --run main-fast --target-dir target/dev
 ```
 
+Termux's system Rust 1.99 has an unstable parallel rustc frontend. Direct measurement of the serial `gravity_lowerv4` metadata compile was 53.9s normally and 28.3s with four frontend jobs. It is opt-in because the pinned repository toolchain does not support the flag:
+
+```bash
+PGRUST_PARALLEL_FRONTEND=1 . scripts/termux-dev-env.sh
+# Optional: comma-separated crate names and thread count
+# export PGRUST_PARALLEL_FRONTEND_CRATES=gravity_lowerv4,gravity_exec
+# export PGRUST_JOBS_FRONTEND=4
+```
+
+Do not enable this when `RUSTC_WRAPPER` is already needed for another tool; `scripts/rustc-parallel-frontend.sh` does not implement wrapper chaining.
+
 Workspace hygiene check:
 
 ```bash

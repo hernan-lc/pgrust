@@ -28,6 +28,26 @@ export CARGO_INCREMENTAL
 : "${CARGO_BUILD_JOBS:=6}"
 export CARGO_BUILD_JOBS
 
+# Experimental opt-in: Rust 1.99's unstable parallel frontend almost halves
+# the measured metadata-compile time of gravity_lowerv4 on Termux (53.9s ->
+# 28.3s with four frontend jobs). The pinned repository toolchain is older, so
+# this is never enabled by default. Set PGRUST_PARALLEL_FRONTEND=1 before
+# sourcing this file to route rustc through scripts/rustc-parallel-frontend.sh.
+# The wrapper applies the unstable flag only to PGRUST_PARALLEL_FRONTEND_CRATES
+# (default: gravity_lowerv4); it is incompatible with an existing RUSTC_WRAPPER
+# because this script does not implement wrapper chaining.
+if [ "${PGRUST_PARALLEL_FRONTEND:-0}" = "1" ]; then
+    if [ -z "${RUSTC_WRAPPER:-}" ] && [ -n "${BASH_SOURCE:-}" ]; then
+        _pgrust_env_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+        export RUSTC_WRAPPER="$_pgrust_env_dir/rustc-parallel-frontend.sh"
+        unset _pgrust_env_dir
+    elif [ -z "${RUSTC_WRAPPER:-}" ]; then
+        echo "termux-dev-env: PGRUST_PARALLEL_FRONTEND needs bash source semantics" >&2
+    else
+        echo "termux-dev-env: RUSTC_WRAPPER already set; parallel frontend not enabled" >&2
+    fi
+fi
+
 # RE2 is optional in dev. Prefer installing it so regex behavior matches the
 # normal native build:
 #   pkg install libre2
