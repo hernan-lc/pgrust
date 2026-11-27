@@ -9,6 +9,7 @@ name = "be_secure_openssl"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 be_secure_common = { path = "../be_secure_common" }
 elog = { path = "../../utils/error/elog" }
 fd = { path = "../../storage/file/fd" }

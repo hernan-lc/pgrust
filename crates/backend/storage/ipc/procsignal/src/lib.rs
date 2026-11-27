@@ -1459,21 +1459,7 @@ fn timingsafe_bcmp(b1: &[u8], b2: &[u8]) -> i32 {
 }
 
 fn set_errno(value: i32) {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error() = value;
-    }
-    #[cfg(target_os = "android")]
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno() = value;
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location() = value;
-    }
+    pg_errno::set_errno(value);
 }
 
 fn log_never_raises(result: PgResult<()>) {
@@ -1481,21 +1467,7 @@ fn log_never_raises(result: PgResult<()>) {
 }
 
 fn errno() -> i32 {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error()
-    }
-    #[cfg(target_os = "android")]
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno()
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location()
-    }
+    pg_errno::errno()
 }
 
 fn send_thread_signal_errno(pid: i32, signo: i32) -> i32 {

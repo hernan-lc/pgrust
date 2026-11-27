@@ -40,30 +40,14 @@ pub const NB_WRITE_CAP: usize = libc::PIPE_BUF;
 #[cfg(target_family = "wasm")]
 pub const NB_WRITE_CAP: usize = 512;
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[inline]
 fn errno() -> i32 {
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
 
-#[cfg(target_os = "android")]
-fn errno() -> i32 {
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe { *libc::__errno() }
-}
 
-#[cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))]
-fn errno() -> i32 {
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe { *libc::__errno_location() }
-}
 
-#[cfg(target_family = "wasm")]
-fn errno() -> i32 {
-    // wasi-libc's errno is thread-local storage exposed as __errno_location.
-    // SAFETY: same contract as the unix arms.
-    unsafe { *libc::__errno_location() }
-}
+
 
 /// Zero-timeout readiness probe. On wasm32-wasip1, wasi-libc implements
 /// poll(2) over poll_oneoff.

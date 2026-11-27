@@ -8,6 +8,7 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 memledger = { path = "../../../_support/memledger" }
 fires = { path = "../../../_support/fires" }
 mempolicy = { path = "../../../_support/mempolicy" }

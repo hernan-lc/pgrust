@@ -12,6 +12,7 @@ path = "src/lib.rs"
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
 
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 walsender_seams = { path = "../../../replication/walsender_seams" }
 logical_worker_seams = { path = "../../../replication/logical_worker_seams" }
 slotsync_seams = { path = "../../../replication/slotsync_seams" }

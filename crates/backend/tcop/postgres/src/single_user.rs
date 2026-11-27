@@ -232,38 +232,10 @@ pub(crate) fn install_single_user_signal_bridge() {
 
 #[cfg(not(target_family = "wasm"))]
 fn get_errno() -> i32 {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error()
-    }
-    #[cfg(target_os = "android")]
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno()
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location()
-    }
+    pg_errno::errno()
 }
 
 #[cfg(not(target_family = "wasm"))]
 fn set_errno(value: i32) {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error() = value;
-    }
-    #[cfg(target_os = "android")]
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno() = value;
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location() = value;
-    }
+    pg_errno::set_errno(value);
 }

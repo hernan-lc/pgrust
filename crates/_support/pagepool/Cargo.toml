@@ -14,6 +14,7 @@ name = "pagepool"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../port/pg_errno" }
 pg_clock = { path = "../../port/pg_clock" }
 
 # Out of the loom build (their pgsync statics are not const under loom); the loom test models the central stack only.

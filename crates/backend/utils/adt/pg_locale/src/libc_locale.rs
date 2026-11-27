@@ -113,18 +113,10 @@ fn report_newlocale_failure(localename: &str) -> Box<PgError> {
     err.into()
 }
 
-#[cfg(target_os = "android")]
 unsafe fn errno_location() -> *mut c_int {
-    libc::__errno()
+    pg_errno::errno_location()
 }
-#[cfg(not(any(target_os = "macos", target_os = "android")))]
-unsafe fn errno_location() -> *mut c_int {
-    libc::__errno_location()
-}
-#[cfg(target_os = "macos")]
-unsafe fn errno_location() -> *mut c_int {
-    libc::__error()
-}
+
 
 fn set_errno(v: c_int) {
     // SAFETY: errno is thread-local per POSIX.

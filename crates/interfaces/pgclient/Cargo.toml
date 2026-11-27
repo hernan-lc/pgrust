@@ -9,6 +9,7 @@ name = "pgclient"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../port/pg_errno" }
 file_seams = { path = "../../backend/storage/file/file_seams" }
 init_small = { path = "../../backend/utils/init/init_small" }
 ip = { path = "../../common/ip" }

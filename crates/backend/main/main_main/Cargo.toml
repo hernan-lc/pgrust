@@ -66,6 +66,7 @@ pagepool-global = ["pagepool/global", "init_small/pool-global"]
 
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 # Feature carriers for oauth-test-validator (both already in the graph
 # transitively via seams_init / guc).
 oauth_validators = { path = "../../libpq/oauth_validators" }

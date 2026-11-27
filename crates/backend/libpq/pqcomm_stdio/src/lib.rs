@@ -17,29 +17,14 @@ fn loc(funcname: &'static str) -> ErrorLocation {
     ErrorLocation::new(site.file(), site.line() as i32, funcname)
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[inline]
 fn errno() -> i32 {
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
 
-#[cfg(target_os = "android")]
-fn errno() -> i32 {
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe { *libc::__errno() }
-}
 
-#[cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))]
-fn errno() -> i32 {
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe { *libc::__errno_location() }
-}
 
-#[cfg(target_family = "wasm")]
-fn errno() -> i32 {
-    // SAFETY: same contract as the unix arms.
-    unsafe { *libc::__errno_location() }
-}
+
 
 /// `Ok(0)` is EOF, `Err(errno)` is the C `-1`.
 fn ssize_result(n: isize, e: i32) -> Result<usize, i32> {

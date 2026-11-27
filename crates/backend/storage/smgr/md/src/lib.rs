@@ -37,21 +37,11 @@ const BLCKSZ_I64: i64 = BLCKSZ as i64;
 const ENOENT: i32 = libc::ENOENT;
 const ENOSPC: i32 = libc::ENOSPC;
 
-#[cfg(any(target_os = "macos", target_os = "ios", target_os = "freebsd"))]
+#[inline]
 fn errno_location() -> *mut libc::c_int {
-    // SAFETY: returns the thread-local errno lvalue.
-    unsafe { libc::__error() }
+    unsafe { pg_errno::errno_location() }
 }
-#[cfg(target_os = "android")]
-fn errno_location() -> *mut libc::c_int {
-    // SAFETY: returns the thread-local errno lvalue.
-    unsafe { libc::__errno() }
-}
-#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd", target_os = "android")))]
-fn errno_location() -> *mut libc::c_int {
-    // SAFETY: returns the thread-local errno lvalue.
-    unsafe { libc::__errno_location() }
-}
+
 
 pub fn last_errno() -> i32 {
     // SAFETY: reading the thread-local errno.

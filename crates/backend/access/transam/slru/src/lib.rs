@@ -182,20 +182,11 @@ struct SlruIoError {
     errno: i32,
 }
 
-#[cfg(target_os = "macos")]
+#[inline]
 fn errno_location() -> *mut libc::c_int {
-    // SAFETY: libc returns this thread's errno slot (all four fns below).
-    unsafe { libc::__error() }
+    unsafe { pg_errno::errno_location() }
 }
-#[cfg(target_os = "android")]
-fn errno_location() -> *mut libc::c_int {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { libc::__errno() }
-}
-#[cfg(not(any(target_os = "macos", target_os = "android")))]
-fn errno_location() -> *mut libc::c_int {
-    unsafe { libc::__errno_location() }
-}
+
 
 fn current_errno() -> i32 {
     unsafe { *errno_location() }

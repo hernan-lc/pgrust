@@ -342,8 +342,7 @@ pub(crate) unsafe fn populate(at: usize, len: usize) -> bool {
 
 #[cfg(target_os = "linux")]
 fn errno() -> c_int {
-    // SAFETY: the calling thread's errno.
-    unsafe { *libc::__errno_location() }
+    pg_errno::errno()
 }
 
 /// Give `[at, at + len)`'s pages back: a whole 2 MiB-aligned range is remapped, never MADV_DONTNEED'd. 0 = done.

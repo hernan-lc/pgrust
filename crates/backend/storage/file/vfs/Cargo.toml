@@ -12,6 +12,7 @@ path = "src/lib.rs"
 # ever — `fd` and `common/controldata_utils` take plain cargo deps on this
 # crate, so any backend dep added here would create a cycle.
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 libc = { workspace = true }
 
 # `pgrust_sim` is the non-default cfg selecting SimVfs (contract §1.2). It is

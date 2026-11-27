@@ -8,5 +8,6 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../pg_errno" }
 libc = { workspace = true }
 wait_error = { path = "../../common/wait_error" }

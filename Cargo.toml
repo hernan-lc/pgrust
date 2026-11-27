@@ -86,6 +86,7 @@ members = [
     "crates/_support/types/types_resowner",
     "crates/_support/types/types_slot",
     "crates/port/crc32c",
+    "crates/port/pg_errno",
     "crates/port/pg_path",
     "crates/backend/libpq/libpq_pqsignal",
     "crates/backend/storage/ipc/latch_seams",

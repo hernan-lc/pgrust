@@ -8,6 +8,7 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 libc = { workspace = true }
 
 # Loom lives ONLY under --cfg loom, dev-only: the duplex protocol models in

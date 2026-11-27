@@ -2332,6 +2332,7 @@ dependencies = [
  "libc",
  "mcx",
  "miscinit_seams",
+ "pg_errno",
  "pgstat_seams",
  "postgres_seams",
  "pqcomm",
@@ -2357,6 +2358,7 @@ dependencies = [
  "ipc_seams",
  "libc",
  "mcx",
+ "pg_errno",
  "pgstat_seams",
  "types_error",
  "waitevent_seams",
@@ -2379,6 +2381,7 @@ dependencies = [
  "openssl",
  "openssl-src",
  "openssl-sys",
+ "pg_errno",
  "pg_string",
  "postgres_seams",
  "pqcomm",
@@ -6703,6 +6706,7 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "loom",
+ "pg_errno",
 ]
 
 [[package]]
@@ -8967,6 +8971,7 @@ dependencies = [
  "scalar_seams",
  "stack_depth_core",
  "superuser_seams",
+ "test_registry",
  "timestamp_seams",
  "transam_xlog_seams",
  "types_core",
@@ -11263,6 +11268,7 @@ dependencies = [
  "oauth_validators",
  "pagepool",
  "parquet_read",
+ "pg_errno",
  "pg_locale",
  "pg_path",
  "pgsync",
@@ -11406,6 +11412,7 @@ dependencies = [
  "libc",
  "mcx",
  "memledger",
+ "pg_errno",
  "pgstat",
  "pgsync",
  "relpath_seams",
@@ -12495,6 +12502,7 @@ dependencies = [
  "mimalloc",
  "pagegive",
  "pg_clock",
+ "pg_errno",
  "shuttle",
 ]
 
@@ -13791,6 +13799,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pg_errno"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "pg_ffi_fgram"
 version = "0.0.0"
 dependencies = [
@@ -13891,6 +13906,7 @@ dependencies = [
  "mbutils",
  "mcx",
  "pg_database_seams",
+ "pg_errno",
  "pg_locale_seams",
  "pgstrcasecmp",
  "pgsync",
@@ -14027,6 +14043,7 @@ name = "pg_path"
 version = "0.1.0"
 dependencies = [
  "libc",
+ "pg_errno",
  "wait_error",
 ]
 
@@ -14623,6 +14640,7 @@ dependencies = [
  "openssl-sys",
  "pg_b64",
  "pg_clock",
+ "pg_errno",
  "pg_hmac",
  "pg_md5",
  "pg_prng",
@@ -16093,6 +16111,7 @@ dependencies = [
  "parser_analyze",
  "parser_seams",
  "pg_enum_seams",
+ "pg_errno",
  "pg_prng",
  "pg_sema_seams",
  "pg_string",
@@ -16484,6 +16503,7 @@ dependencies = [
  "libc",
  "mcx",
  "miscinit_seams",
+ "pg_errno",
  "pgstat_seams",
  "pqcomm_seams",
  "stringinfo",
@@ -16530,6 +16550,7 @@ dependencies = [
  "elog",
  "fdnb",
  "libc",
+ "pg_errno",
  "postgres_seams",
  "pqcomm",
  "pqcomm_seams",
@@ -16963,6 +16984,7 @@ dependencies = [
  "logical_worker_seams",
  "mcxt_seams",
  "parallel_seams",
+ "pg_errno",
  "pg_sema_seams",
  "pgsync",
  "postgres_seams",
@@ -18807,6 +18829,7 @@ dependencies = [
  "test_custom_types",
  "test_decoding",
  "test_oat_hooks",
+ "test_registry",
  "timeline",
  "timeout",
  "transam",
@@ -19533,6 +19556,7 @@ dependencies = [
  "libc",
  "lmgr_proc_seams",
  "lwlock",
+ "pg_errno",
  "pgstat_seams",
  "shmem_seams",
  "sync_seams",
@@ -19614,6 +19638,7 @@ dependencies = [
  "libc",
  "lmgr",
  "mcx",
+ "pg_errno",
  "procarray",
  "reorderbuffer",
  "resowner",
@@ -20631,6 +20656,7 @@ dependencies = [
  "libc",
  "localtime",
  "miscinit",
+ "pg_errno",
  "pgtz",
  "ps_status",
  "strftime",
@@ -23148,6 +23174,7 @@ name = "vfs"
 version = "0.0.0"
 dependencies = [
  "libc",
+ "pg_errno",
 ]
 
 [[package]]
@@ -23305,6 +23332,7 @@ dependencies = [
  "mcx",
  "miscinit",
  "numutils",
+ "pg_errno",
  "pgclient",
  "pgrc_spool",
  "pgstat",
@@ -23405,6 +23433,7 @@ dependencies = [
  "logical_decode",
  "lwlock",
  "mcx",
+ "pg_errno",
  "pgrc_format",
  "pgrc_spool",
  "pgstat",
@@ -24202,6 +24231,7 @@ dependencies = [
  "lz4_block",
  "lz4_flex",
  "mcx",
+ "pg_errno",
  "pglz",
  "pgstat_seams",
  "rmgr",
@@ -24416,6 +24446,7 @@ dependencies = [
  "init_small",
  "libc",
  "mcx",
+ "pg_errno",
  "postgres_seams",
  "relpath_seams",
  "smgr_seams",

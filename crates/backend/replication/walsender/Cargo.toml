@@ -9,6 +9,7 @@ name = "walsender"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 adt_timestamp = { path = "../../utils/adt/adt_timestamp" }
 basebackup_incremental = { path = "../../backup/basebackup_incremental" }
 backend_status_seams = { path = "../../utils/activity/backend_status_seams" }

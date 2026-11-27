@@ -30,20 +30,13 @@ fn loc(funcname: &'static str) -> ErrorLocation {
     ErrorLocation::new(site.file(), site.line() as i32, funcname)
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[inline]
 fn errno() -> i32 {
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
 
-#[cfg(target_os = "android")]
-fn errno() -> i32 {
-    unsafe { *libc::__errno() }
-}
 
-#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-fn errno() -> i32 {
-    unsafe { *libc::__errno_location() }
-}
+
 
 thread_local! {
     // WaitEventSet *FeBeWaitSet; never explicitly freed, as C (lives for the

@@ -2366,36 +2366,16 @@ fn zstd_decompress(_image: &[u8], _out: &mut [u8]) -> Result<(), RestoreErr> {
     Err(RestoreErr::NotSupportedByBuild("zstd"))
 }
 
-#[cfg(target_os = "macos")]
+#[inline]
 fn current_errno() -> i32 {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
-#[cfg(target_os = "android")]
-fn current_errno() -> i32 {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__errno() }
-}
-#[cfg(not(any(target_os = "macos", target_os = "android")))]
-fn current_errno() -> i32 {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__errno_location() }
-}
-#[cfg(target_os = "macos")]
+
+#[inline]
 fn clear_errno() {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__error() = 0 };
+    pg_errno::set_errno(0);
 }
-#[cfg(target_os = "android")]
-fn clear_errno() {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__errno() = 0 };
-}
-#[cfg(not(any(target_os = "macos", target_os = "android")))]
-fn clear_errno() {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__errno_location() = 0 };
-}
+
 
 // wait_event.h PG_WAIT_IO class, WalRead id (the waitevent crate's IO name
 // table). pgstat_report_wait_start/end are seams: uninstalled (unit tests,

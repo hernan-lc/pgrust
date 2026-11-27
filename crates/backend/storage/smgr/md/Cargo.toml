@@ -9,6 +9,7 @@ name = "md"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 mcx = { path = "../../../../_support/mcx" }
 # nblocks_cache's map in its holder's home (memsig, memacct 2026-10-16)
 memledger = { path = "../../../../_support/memledger" }

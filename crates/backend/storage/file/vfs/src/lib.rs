@@ -45,21 +45,11 @@ pub mod posix;
 // these; PosixVfs sets errno implicitly via the kernel, SimVfs sets it here.
 // ---------------------------------------------------------------------------
 
-#[cfg(any(target_os = "macos", target_os = "ios", target_os = "freebsd"))]
+#[inline]
 fn errno_location() -> *mut libc::c_int {
-    // SAFETY: returns the thread-local errno lvalue.
-    unsafe { libc::__error() }
+    unsafe { pg_errno::errno_location() }
 }
-#[cfg(target_os = "android")]
-fn errno_location() -> *mut libc::c_int {
-    // SAFETY: returns the thread-local errno lvalue.
-    unsafe { libc::__errno() }
-}
-#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd", target_os = "android")))]
-fn errno_location() -> *mut libc::c_int {
-    // SAFETY: returns the thread-local errno lvalue.
-    unsafe { libc::__errno_location() }
-}
+
 
 #[inline]
 pub fn get_errno() -> i32 {

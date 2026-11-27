@@ -664,21 +664,11 @@ fn XLogFilePath(tli: TimeLineID, logSegNo: XLogSegNo, wal_segsz_bytes: i32) -> S
     format!("pg_wal/{}", XLogFileName(tli, logSegNo, wal_segsz_bytes))
 }
 
-#[cfg(target_os = "macos")]
+#[inline]
 fn current_errno() -> i32 {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
-#[cfg(target_os = "android")]
-fn current_errno() -> i32 {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__errno() }
-}
-#[cfg(not(any(target_os = "macos", target_os = "android")))]
-fn current_errno() -> i32 {
-    // SAFETY: libc returns this thread's errno slot.
-    unsafe { *libc::__errno_location() }
-}
+
 
 pub fn wal_segment_open(
     state: &mut XLogReaderState,

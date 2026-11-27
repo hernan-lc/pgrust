@@ -1,0 +1,10 @@
+[package]
+name = "pg_errno"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+libc = { workspace = true }

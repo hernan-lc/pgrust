@@ -9,6 +9,7 @@ name = "pqcomm"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 mcx = { path = "../../../_support/mcx" }
 stringinfo = { path = "../../../_support/types/stringinfo" }
 types_core = { path = "../../../_support/types/types_core" }

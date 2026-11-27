@@ -15,6 +15,7 @@ path = "src/lib.rs"
 antithesis = ["dep:antithesis_sdk"]
 
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 antithesis_sdk = { workspace = true, optional = true }
 init_small = { path = "../../../utils/init/init_small" }
 postgres_seams = { path = "../../../tcop/postgres_seams" }

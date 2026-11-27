@@ -436,21 +436,7 @@ fn user_lookup_errstr(user_id: i64, errno: i32) -> String {
 
 #[cfg(not(target_family = "wasm"))] // wasm32: only the native getpwuid path clears errno
 fn set_errno_zero() {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error() = 0;
-    }
-    #[cfg(target_os = "android")]
-    // SAFETY: __errno returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno() = 0;
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location() = 0;
-    }
+    pg_errno::set_errno(0);
 }
 
 /// `postgres --version`: which pgrust this is and the PostgreSQL release it is compatible with.

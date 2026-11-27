@@ -9,6 +9,7 @@ name = "be_secure_common"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 elog = { path = "../../utils/error/elog" }
 fd = { path = "../../storage/file/fd" }
 guc_tables = { path = "../../utils/misc/guc_tables" }

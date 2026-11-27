@@ -1724,21 +1724,7 @@ mod tests {
         use xlogreader::XLogSegmentRoutine as _;
         file_seams::basic_open_file::set(|_name, _flags| {
             // A failed open(2) leaves ENOENT in this thread's errno slot.
-            #[cfg(target_os = "macos")]
-            // SAFETY: libc returns this thread's errno slot.
-            unsafe {
-                *libc::__error() = libc::ENOENT
-            };
-            #[cfg(target_os = "android")]
-            // SAFETY: libc returns this thread's errno slot.
-            unsafe {
-                *libc::__errno() = libc::ENOENT
-            };
-            #[cfg(not(any(target_os = "macos", target_os = "android")))]
-            // SAFETY: libc returns this thread's errno slot.
-            unsafe {
-                *libc::__errno_location() = libc::ENOENT
-            };
+            pg_errno::set_errno(libc::ENOENT);
             -1
         });
         let mut v = xlogreader_seams::XLogReaderState::default();

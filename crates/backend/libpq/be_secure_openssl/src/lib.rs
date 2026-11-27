@@ -120,20 +120,13 @@ impl PortStream {
     }
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[inline]
 fn errno() -> i32 {
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
 
-#[cfg(target_os = "android")]
-fn errno() -> i32 {
-    unsafe { *libc::__errno() }
-}
 
-#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
-fn errno() -> i32 {
-    unsafe { *libc::__errno_location() }
-}
+
 
 impl Read for PortStream {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
