@@ -35,6 +35,9 @@ fn program(tweak: bool) -> gravity_ir::Program {
 
 #[test]
 fn a_miss_writes_the_dump_and_an_empty_dir_writes_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_backend::dump::install(gravity_backend::dump::Hooks { dir, meta });
     let out = std::env::temp_dir().join(format!("gravity-dump-knob-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&out);

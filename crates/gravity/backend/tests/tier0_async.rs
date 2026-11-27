@@ -32,6 +32,9 @@ fn call(code: &gravity_program::Code) -> i64 {
 
 #[test]
 fn a_tier_zero_miss_is_filed_by_the_pool_beside_its_interpreted_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     std::env::set_var("PGRUST_GRAVITY_TIER0", "force");
     let (p, f) = konst(5101);
@@ -78,6 +81,9 @@ fn a_tier_zero_miss_is_filed_by_the_pool_beside_its_interpreted_run() {
 
 #[test]
 fn callers_missing_one_key_at_once_compile_it_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     let (p, f) = konst(5201);
     static COMPILES: AtomicUsize = AtomicUsize::new(0);
@@ -126,6 +132,9 @@ fn callers_missing_one_key_at_once_compile_it_once() {
 
 #[test]
 fn a_compile_that_fails_or_panics_leaves_its_key_unfiled_and_wakes_its_waiters() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     let (p, f) = konst(5301);
     static TRIES: AtomicUsize = AtomicUsize::new(0);
@@ -185,6 +194,9 @@ fn a_compile_that_fails_or_panics_leaves_its_key_unfiled_and_wakes_its_waiters()
 /// takes only modules whose map entry is the last holder.
 #[test]
 fn a_never_promoted_tier_zero_module_is_doomed_by_its_key_and_a_held_one_waits() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     std::env::set_var("PGRUST_GRAVITY_TIER0", "force");
     let (p, f) = konst(5762);

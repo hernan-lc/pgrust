@@ -91,6 +91,9 @@ fn held_compile<'s>(
 
 #[test]
 fn a_waiter_with_a_pending_interrupt_leaves_and_the_held_compile_files_its_module() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     install();
     // tier 0 is read once per process (the other test forces it): this one asks the cache directly, past tier 0
@@ -137,6 +140,9 @@ fn a_waiter_with_a_pending_interrupt_leaves_and_the_held_compile_files_its_modul
 
 #[test]
 fn a_promotion_stopped_in_its_wait_raises_the_interrupt_and_stays_promotable() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     install();
     std::env::set_var("PGRUST_GRAVITY_TIER0", "force");

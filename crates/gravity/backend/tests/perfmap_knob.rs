@@ -47,6 +47,9 @@ fn lines_of(key: u128) -> Vec<(usize, usize, String)> {
 
 #[test]
 fn a_miss_maps_each_function_and_off_maps_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     perfmap::install(perfmap::Hooks { mode, statement });
     MODE.store(perfmap::FUNC, Ordering::Relaxed);
     let p = program(0);

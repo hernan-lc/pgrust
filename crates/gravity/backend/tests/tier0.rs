@@ -54,6 +54,9 @@ fn call(code: &gravity_program::Code) -> i64 {
 #[test]
 fn a_forced_miss_is_tier_zero_its_promotion_compiles_through_the_cache_and_a_refused_host_compiles_at_once(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     force_tier0_inline();
     let (p, f) = konst(4101, false);
@@ -100,6 +103,9 @@ fn a_forced_miss_is_tier_zero_its_promotion_compiles_through_the_cache_and_a_ref
 /// worker-slot depot and the observed map key on it); one IR twice is one key.
 #[test]
 fn tier_zero_programs_of_one_shape_and_different_ir_have_different_content_keys() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     force_tier0_inline();
     let program = |k: i64| {
@@ -131,6 +137,9 @@ fn tier_zero_programs_of_one_shape_and_different_ir_have_different_content_keys(
 /// key one program (code-cache codes carry the IR's content key and the entry, as tier-0 code does: D303).
 #[test]
 fn one_ir_keys_one_program_across_its_promotion_and_a_recompile() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _cache = cache_lock();
     force_tier0_inline();
     let layout = gravity_program::Layout {

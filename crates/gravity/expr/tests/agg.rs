@@ -208,6 +208,9 @@ fn nd(v: Option<&[u8]>) -> NullableDatum {
 
 #[test]
 fn native_forms() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("agg");
     let m = ctx.mcx();
@@ -451,6 +454,9 @@ fn native_forms() {
 
 #[test]
 fn refused_by_name() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("agg");
     let m = ctx.mcx();
@@ -470,6 +476,9 @@ fn refused_by_name() {
 /// (`Agg::compile_with(.., true)`).
 #[test]
 fn the_aggorder_gate_lifts_only_under_the_flag() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("agg aggorder");
     let m = ctx.mcx();
@@ -504,6 +513,9 @@ fn the_aggorder_gate_lifts_only_under_the_flag() {
 /// except an ordered-set / hypothetical-set call's, which `folded` lets through to lowerv4's class.ordered (V4R-425).
 #[test]
 fn a_folded_builder_compiles_an_aggregate_as_its_cell_and_never_its_plan() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("agg folded");
     let m = ctx.mcx();

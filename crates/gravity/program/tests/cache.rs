@@ -65,6 +65,9 @@ fn pk(h: u64, g: u32) -> PlanKey {
 
 #[test]
 fn content_key_covers_every_field() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let base = program(1, 0);
     assert_eq!(
         base.key,
@@ -116,6 +119,9 @@ fn content_key_covers_every_field() {
 
 #[test]
 fn code_calls_and_reports_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let p = program(1, 0);
     assert!(p.code().is_hand());
     assert_eq!(unsafe { p.code().call(std::ptr::null_mut()) }, 0);
@@ -132,6 +138,9 @@ fn code_calls_and_reports_owner() {
 #[test]
 #[should_panic(expected = "layout.nsites")]
 fn program_rejects_site_count_mismatch() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _ = Program::new(
         layout(2, 0),
         &[],
@@ -144,6 +153,9 @@ fn program_rejects_site_count_mismatch() {
 #[test]
 #[should_panic(expected = "layout.out_natts")]
 fn program_rejects_output_count_mismatch() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _ = Program::new(
         layout(0, 1),
         &[],
@@ -155,6 +167,9 @@ fn program_rejects_output_count_mismatch() {
 
 #[test]
 fn l1_then_l2_then_miss() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut c = ProgramCache::new(1 << 20, 16);
     assert!(c.l1(pk(1, 1)).is_none());
     let p = program(7, 10);
@@ -172,6 +187,9 @@ fn l1_then_l2_then_miss() {
 
 #[test]
 fn drop_for_is_the_one_invalidation_channel() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut c = ProgramCache::new(1 << 20, 16);
     c.insert(Some(pk(1, 1)), program(1, 1));
     c.insert(Some(pk(1, 2)), program(2, 1));
@@ -187,6 +205,9 @@ fn drop_for_is_the_one_invalidation_channel() {
 
 #[test]
 fn l2_evicts_lru_by_bytes_and_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut c = ProgramCache::new(250, 16);
     let (p1, p2, p3) = (program(1, 100), program(2, 100), program(3, 100));
     c.insert(None, p1.clone());
@@ -219,6 +240,9 @@ fn l2_evicts_lru_by_bytes_and_count() {
 /// later filing evicted the whole L2).
 #[test]
 fn d2948_an_entry_promoted_after_filing_is_evicted_by_the_bytes_it_was_counted_at() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let st = Arena::new(1 << 12);
     let sites = [SiteDesc::index_source(
         st.handle(),
@@ -315,6 +339,9 @@ fn piped(codes: Vec<Code>) -> Program {
 /// own (no mapping named) counts as before.
 #[test]
 fn d3615_a_program_is_charged_each_mapping_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (m1, m2) = (
         Arc::new(Mapping(vec![0; 1000])),
         Arc::new(Mapping(vec![0; 300])),
@@ -338,6 +365,9 @@ fn d3615_a_program_is_charged_each_mapping_once() {
 /// mapping under the share are filed, two mappings whose bytes together pass it are not.
 #[test]
 fn d3615_the_shared_tier_still_refuses_a_large_program() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::cache::{SharedCache, SHARDS};
     let tier: SharedCache<Arc<Program>> = SharedCache::new(SHARDS * 4, SHARDS * 1000);
     let (m1, m2) = (

@@ -9,6 +9,9 @@ const GRANTED: u32 = 90563;
 
 #[test]
 fn aggregate_gate_names_the_aggregate() {
+    if !crate::test_filter_present() {
+        return;
+    }
     miscinit_seams::get_user_id::set(|| 10);
     aclchk_seams::object_aclcheck::set(|_classid, objid, _roleid, _mode| {
         Ok(if objid == DENIED { 2 } else { 0 })

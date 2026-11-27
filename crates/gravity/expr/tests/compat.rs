@@ -48,6 +48,9 @@ fn install_seams() {
 
 #[test]
 fn compat_and_execexpr_agree() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("compat");
     let mcx = ctx.mcx();

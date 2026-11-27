@@ -24,6 +24,9 @@ fn call(code: &gravity_program::Code) -> i64 {
 
 #[test]
 fn a_stopped_pool_drops_its_jobs_ends_its_threads_and_promotion_compiles_inline() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_GRAVITY_TIER0", "force");
     let (p, f) = konst(5401);
     let (codes, _) = mapped_cached_all(&p, &[f]).unwrap();

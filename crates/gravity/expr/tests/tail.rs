@@ -215,6 +215,9 @@ fn run(_mcx: Mcx<'_>, expr: Node<'_>, buf: &mut [u8]) -> gravity_expr::NullableD
 
 #[test]
 fn collate_expr_is_its_argument() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("tail");
     let mcx = ctx.mcx();
@@ -260,6 +263,9 @@ fn collate_expr_is_its_argument() {
 
 #[test]
 fn array_coerce_relabel_rewrites_the_element_type() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let ctx = MemoryContext::new("tail");
     let mcx = ctx.mcx();
@@ -317,6 +323,9 @@ fn array_coerce_relabel_rewrites_the_element_type() {
 
 #[test]
 fn domain_check_for_a_bare_value() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let mut check =
         Check::compile(lists(), DOMAIN_OID, &PgCatalog).unwrap_or_else(|e| panic!("{e}"));

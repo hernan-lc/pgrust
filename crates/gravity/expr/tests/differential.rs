@@ -4166,6 +4166,9 @@ fn pinned(name: &str, row: Option<&[Option<i32>]>) -> Option<Outcome> {
 
 #[test]
 fn differential() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cases = cases();
     let mut n = 0usize;

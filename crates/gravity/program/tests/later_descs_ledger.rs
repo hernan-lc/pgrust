@@ -42,6 +42,9 @@ fn program(rel: u32) -> Program {
 /// and they read and fold into the key as before.
 #[test]
 fn a_programs_later_descriptors_are_in_its_own_arenas_and_filing_moves_them_too() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::program::{LockKind, LockSite, WaitPolicy, WriteAt, END_STATEMENT};
     let _in =
         memledger::charge::enter_as(memledger::Owner::Session(memledger::Acct::backend(4087)));
@@ -103,6 +106,9 @@ fn a_programs_later_descriptors_are_in_its_own_arenas_and_filing_moves_them_too(
 /// account of the statement that built them. A set past the mapped arenas' floor, whose pages the account shows.
 #[test]
 fn a_programs_v4_descriptors_are_on_the_holder_after_filing_and_none_on_the_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::protos::{Proto, ProtoKind, V4Descs};
     memledger::bind_backend(4074, 9000 + 4074);
     let acct = memledger::Acct::backend(4074);

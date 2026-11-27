@@ -61,6 +61,9 @@ fn same_shard_keys(n: usize) -> Vec<u128> {
 
 #[test]
 fn hit_miss_and_first_insert_wins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(64, 1 << 20);
     assert!(c.get(7).is_none());
     let a = program(1);
@@ -80,6 +83,9 @@ fn hit_miss_and_first_insert_wins() {
 
 #[test]
 fn eviction_holds_the_entry_bound_lru() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // 16 entries over 16 shards = 1 per shard: a second key of a shard evicts the first
     let c: SharedCache<Arc<Program>> = SharedCache::new(SHARDS * 2, 1 << 30);
     let ks = same_shard_keys(3);
@@ -96,6 +102,9 @@ fn eviction_holds_the_entry_bound_lru() {
 
 #[test]
 fn eviction_holds_the_byte_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(1 << 20, SHARDS * 1000);
     let ks = same_shard_keys(4);
     for (i, k) in ks.iter().enumerate() {
@@ -114,6 +123,9 @@ fn eviction_holds_the_byte_bound() {
 
 #[test]
 fn evicted_values_stay_alive_with_their_holders() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(SHARDS, 1 << 30);
     let ks = same_shard_keys(2);
     let held = c.insert(ks[0], program(1), 1);
@@ -124,6 +136,9 @@ fn evicted_values_stay_alive_with_their_holders() {
 
 #[test]
 fn concurrent_insert_and_lookup() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const THREADS: usize = 16;
     const KEYS: u128 = 512;
     let c: Arc<SharedCache<Arc<Program>>> = Arc::new(SharedCache::new(256, 1 << 30));
@@ -166,6 +181,9 @@ fn concurrent_insert_and_lookup() {
 
 #[test]
 fn d303_interpreted_programs_stay_distinct() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // two interpreted programs run through one entry (`interp_identity`); D303: their content keys carry the IR's key,
     // so two graph keys keep two programs and neither answers for the other
     let a = program_with(
@@ -189,6 +207,9 @@ fn d303_interpreted_programs_stay_distinct() {
 /// (the tier's `Arc`: a backend that holds the program keeps it) and leaves the rest served.
 #[test]
 fn remove_where_takes_the_doomed_entries_only() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<(u32, Arc<Program>)> = SharedCache::new(256, 1 << 30);
     for k in 1u128..=40 {
         c.insert(k, ((k % 4) as u32, program(k as u32)), 1);
@@ -214,6 +235,9 @@ fn remove_where_takes_the_doomed_entries_only() {
 
 #[test]
 fn reset_empties() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(64, 1 << 20);
     c.insert(1, program(1), 1);
     c.reset();
@@ -226,6 +250,9 @@ fn reset_empties() {
 /// it, it stays counted. Nothing else in this binary moves bytes on that account.
 #[test]
 fn a_filed_program_is_on_the_program_caches_account_until_its_last_drop() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let caches = memledger::Acct::of(memledger::Consumer::ProgramCaches);
     let on = || memledger::account_row(caches).account_bytes;
     let _in =

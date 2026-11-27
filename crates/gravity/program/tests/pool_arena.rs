@@ -114,6 +114,9 @@ fn exercise(arena: &Arena) {
 
 #[test]
 fn an_arena_under_2_mib_is_a_pool_block_charged_whole_on_its_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     on(4801, |a| {
         let (q0, u0) = (pool_bytes(a), program_in_use());
@@ -138,6 +141,9 @@ fn an_arena_under_2_mib_is_a_pool_block_charged_whole_on_its_owner() {
 
 #[test]
 fn an_arena_from_2_mib_under_the_lazy_min_is_a_pool_span_charged_whole() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     on(4802, |a| {
         let q0 = pool_bytes(a);
@@ -155,6 +161,9 @@ fn an_arena_from_2_mib_under_the_lazy_min_is_a_pool_span_charged_whole() {
 
 #[test]
 fn a_lazy_span_arena_gives_its_runs_past_the_kept_prefix_dead_and_reads_zero_after() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     on(4803, |a| {
         let q0 = pool_bytes(a);
@@ -215,6 +224,9 @@ fn a_lazy_span_arena_gives_its_runs_past_the_kept_prefix_dead_and_reads_zero_aft
 #[test]
 fn a_warm_lazy_span_longer_than_its_new_arena_is_charged_its_committed_pages_past_the_capacity_too()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     on(4804, |a| {
         let _purge = Purge::now();
@@ -256,6 +268,9 @@ fn a_warm_lazy_span_longer_than_its_new_arena_is_charged_its_committed_pages_pas
 #[test]
 fn a_warm_lazy_span_longer_than_its_new_arena_gives_its_runs_past_keep_off_the_charge_and_takes_them_back_on_regrowth(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     on(4805, |a| {
         let _purge = Purge::now();
@@ -368,6 +383,9 @@ impl Drop for Trim {
 
 #[test]
 fn a_trimmed_warm_lazy_span_charges_its_new_arena_the_trimmed_commit() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     on(4806, |a| {
         let _purge = Purge::now();

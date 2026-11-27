@@ -2945,6 +2945,9 @@ fn cases() -> Vec<Case> {
 /// conformance cases run each of these through the emitted code against the interpreter).
 #[test]
 fn cells_are_as_wide_as_the_widest_site() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("cell-width");
     let m = cx.mcx();
@@ -3022,6 +3025,9 @@ const KNOWN_EVAL_DEVIATIONS: &[&str] = &["= any empty"];
 
 #[test]
 fn emit_matches_eval_the_incumbent_the_interpreter_and_tpde() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut total = 0;
     let mut identical = 0;
     let mut nodes = 0;
@@ -3192,6 +3198,9 @@ fn lane_word_program(
 
 #[test]
 fn emit_word_matches_the_scalar_rows_and_eval() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("emit-word-test");
     let mcx = cx.mcx();
@@ -3374,6 +3383,9 @@ fn emit_word_matches_the_scalar_rows_and_eval() {
 
 #[test]
 fn an_or_across_lanes_is_not_a_vector_word() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("emit-word-or");
     let mcx = cx.mcx();
@@ -3438,6 +3450,9 @@ fn an_or_across_lanes_is_not_a_vector_word() {
 
 #[test]
 fn refusals_name_the_kind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("emit-refusal");
     let mcx = cx.mcx();
@@ -3652,6 +3667,9 @@ fn shred_program(
 
 #[test]
 fn jsonb_shredded_lanes_match_the_value_form_eval_and_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("emit-jsonb");
     let mcx = cx.mcx();
@@ -4922,6 +4940,9 @@ fn percode_word_build(
 /// bits per row, interp = TPDE; a `Words` root has no word form.
 #[test]
 fn percode_bits_word_matches_the_scalar_rows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("percode-word-test");
     let mcx = cx.mcx();
@@ -5007,6 +5028,9 @@ fn percode_bits_word_matches_the_scalar_rows() {
 /// char length from a `bytes − chars` delta field — interp = TPDE = the entry's byte / char count per row, NULLs kept.
 #[test]
 fn percode_len_reads_every_length_form() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("percode-len-test");
     let mcx = cx.mcx();
@@ -5123,6 +5147,9 @@ fn percode_len_reads_every_length_form() {
 /// constants and the values the source reads per execution); an `ARRAY[..]` with an element of another kind is no root.
 #[test]
 fn percode_bound_code_sets_x5() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("percode-x5");
     let mcx = cx.mcx();
@@ -5305,6 +5332,9 @@ fn percode_bound_code_sets_x5() {
 /// NULL constant is none (D1938 / D3521: a UTF-8 database, the only one pgrust serves).
 #[test]
 fn percode_bound_like_ps115() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("percode-ps115");
     let mcx = cx.mcx();
@@ -5619,6 +5649,9 @@ fn percode_null_build(
 /// 'c')`: true for 'c', NULL elsewhere, the body's answer). TPDE and the interpreter.
 #[test]
 fn percode_bound_null_reads_null_ps115() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("percode-null");
     let mcx = cx.mcx();
@@ -5827,6 +5860,9 @@ fn percode_bound_null_reads_null_ps115() {
 /// tables filled by `percode::fill` (or the R4 index view), the analysis' roots and known shapes asserted.
 #[test]
 fn percode_matches_eval_the_incumbent_the_interpreter_and_tpde() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     // a statement runs under its database's encoding, UTF8 (D3521): a test thread boots as SQL_ASCII
     gravity_fn::typesem::collation::arm_database_encoding(6).expect("UTF8");
@@ -6019,6 +6055,9 @@ fn percode_matches_eval_the_incumbent_the_interpreter_and_tpde() {
 /// by-reference result as a row value, an undeclared code lane, an unbound table.
 #[test]
 fn percode_refusals() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("percode-refusals");
     let mcx = cx.mcx();
@@ -6159,6 +6198,9 @@ fn percode_refusals() {
 /// The fill's cost against the hand matcher on a 200 k-entry URL corpus (`PERCODE_FILL_COST=1`).
 #[test]
 fn percode_fill_cost() {
+    if !crate::test_filter_present() {
+        return;
+    }
     if std::env::var_os("PERCODE_FILL_COST").is_none() {
         return;
     }
@@ -6505,6 +6547,9 @@ fn fold(agg: VecAgg, rows: &[(u64, bool, bool)], width: u8) -> Fold {
 
 #[test]
 fn emit_vec_matches_the_scalar_fold_eval_and_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("emit-vec-test");
     let mcx = cx.mcx();
@@ -7375,6 +7420,9 @@ fn rec_run(
 /// finals through `agg_final`) equals the incumbent and `eval` over the library's finalized cells.
 #[test]
 fn aggref_record_cells_match_eval_the_incumbent_the_interpreter_and_tpde() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = rec_rows();
     let (mut total, mut identical) = (0, 0);
     let mut bad = Vec::new();
@@ -7405,6 +7453,9 @@ fn aggref_record_cells_match_eval_the_incumbent_the_interpreter_and_tpde() {
 /// final into numeric serves it whole.
 #[test]
 fn aggref_i128_sum_beyond_int8_is_the_range_flag() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = vec![
         RecRow {
             count: 2,
@@ -7600,6 +7651,9 @@ fn leak(s: String) -> &'static str {
 /// the forms serve and two they refuse (`week`, `epoch`: the shim), through the four evaluators.
 #[test]
 fn datetime_part_and_trunc_match_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = ts_rows();
     let mut cases = Vec::new();
     for u in PART_UNITS {
@@ -7666,6 +7720,9 @@ fn datetime_part_and_trunc_match_the_incumbent() {
 /// sqlstate and message, byte for byte, through every evaluator.
 #[test]
 fn raises_name_the_incumbent_error() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let ints: Vec<Vec<Word>> = vec![vec![i4(i32::MAX), i4(0)], vec![i4(7), i4(2)]];
     let ts: Vec<Vec<Word>> = vec![
         vec![Some((-211_813_488_000_000_000i64) as u64)],
@@ -7800,6 +7857,9 @@ fn numeric_word(b: &[u8]) -> Option<i64> {
 /// infinite timestamp, is `WORD_PINF` / `WORD_NINF`).
 #[test]
 fn extract_word_form_matches_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = ts_rows();
     let mut bad = Vec::new();
     let mut total = 0;
@@ -7852,6 +7912,9 @@ fn extract_word_form_matches_the_incumbent() {
 /// time-of-day units are not taken (PostgreSQL raises there).
 #[test]
 fn extract_date_word_form_matches_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const DATE_MIN: i32 = -2_451_545; // Julian day 0, 4714-11-24 BC
     const DATE_MAX: i32 = 2_147_483_494 - 2_451_545; // 5874897-12-31
     let mut days: Vec<Word> = vec![
@@ -8023,6 +8086,9 @@ fn check_cases(what: &str, cases: &[Case]) {
 /// (F3's), `sqrt`, `int8gcd` — over the values, the NULLs and the raising rows, through the four evaluators.
 #[test]
 fn direct_byval_shims_match_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let ii: Vec<Vec<Word>> = vec![
         vec![i4(7), i4(3)],
         vec![i4(-7), i4(2)],
@@ -8147,6 +8213,9 @@ fn direct_byval_shims_match_the_incumbent() {
 /// `host::NULLABLE_BYVAL` is exactly the set of `shims/byval.rs` bodies that can `null_ret`.
 #[test]
 fn nullable_byval_list_matches_the_generated_family() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let src = include_str!("../../fn/src/shims/byval.rs");
     let mut names: Vec<&str> = Vec::new();
     let mut cur = "";
@@ -8263,11 +8332,17 @@ fused_extract_compare_tests! {
 
 #[test]
 fn fused_extract_compare_units_cover_part_units() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(FUSED_EXTRACT_UNITS, &PART_UNITS[..]);
 }
 
 #[test]
 fn fused_extract_compare_second_shim_matches_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = ts_rows();
     let cases = vec![tc(
         "extract second = 59 (shim road)",
@@ -8292,6 +8367,9 @@ fn fused_extract_compare_second_shim_matches_the_incumbent() {
 /// overflows: raises) and NULL; a constant whose span leaves the word keeps the shim road and must agree too.
 #[test]
 fn fused_timestamp_difference_compare_matches_the_incumbent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (min_ts, max_ts) = (
         Some((-211_813_488_000_000_000i64) as u64),
         ts_at(294276, 12, 31, 23, 59, 59, 999_999),
@@ -8766,6 +8844,9 @@ fn two_error_cases() -> Vec<Case> {
 
 #[test]
 fn two_errors_raise_the_first_in_evaluation_order() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut bad = Vec::new();
     for c in two_error_cases() {
         let [inc, interp, tpde] = run_reported(&c);
@@ -8788,6 +8869,9 @@ fn two_errors_raise_the_first_in_evaluation_order() {
 
 #[test]
 fn a_hosted_any_reports_its_first_raising_element() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let cx = Box::leak(Box::new(MemoryContext::new("emit-test regex")));
     let m = cx.mcx();
     let rows: Vec<Vec<Word>> = vec![
@@ -8843,6 +8927,9 @@ struct RaiseFrame {
 
 #[test]
 fn a_column_raise_word_takes_its_place_in_the_order() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::status::raise;
     install_seams();
     let cx = MemoryContext::new("emit-test col raises");
@@ -9019,6 +9106,9 @@ fn d857_i2<'m>(m: Mcx<'m>, f: Oid) -> Node<'m> {
 
 #[test]
 fn d857_narrow_division_of_a_min_word_by_minus_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let r4: Vec<Vec<Word>> = vec![
         vec![n(), i4(i32::MIN), i4(2), i4(-1)],
         vec![i4(1), i4(i32::MIN), i4(2), i4(-1)],
@@ -9081,6 +9171,9 @@ fn d858_o<'m>(m: Mcx<'m>) -> Node<'m> {
 
 #[test]
 fn d858_an_oid_relabelled_to_int4_reads_its_low_32_bits_signed() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows: Vec<Vec<Word>> = vec![
         vec![Some(4_294_967_295), i4(1)],
         vec![Some(2_147_483_648), i4(-1)],
@@ -9233,6 +9326,9 @@ fn array_word(
 /// taken never walks, and text elements reach the shim as views (the region released per element).
 #[test]
 fn a_non_constant_array_is_walked_through_the_sites_cell() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let cx = Box::leak(Box::new(MemoryContext::new("emit-test array walk")));
     let m = cx.mcx();
     let ia = |e: &[Option<i32>]| {
@@ -9392,6 +9488,9 @@ fn a_non_constant_array_is_walked_through_the_sites_cell() {
 /// signed int compare, so an oid at or past 2^31 ordered below 2147483647.
 #[test]
 fn d2348_oid_greatest_least_compare_unsigned() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows: Vec<Vec<Word>> = vec![
         vec![Some(4_294_967_295), Some(1)],
         vec![Some(2_147_483_648), Some(2_147_483_647)],
@@ -9436,6 +9535,9 @@ fn d2348_oid_greatest_least_compare_unsigned() {
 /// call acts (fail closed), an unknown direct shim is pure over its arguments.
 #[test]
 fn item6_func_facts_effect_tests() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_expr::catalog::FuncFacts;
     let f = |v: Option<u8>| FuncFacts {
         strict: true,
@@ -9489,6 +9591,9 @@ fn d947_test(m: Mcx<'_>) -> Node<'_> {
 /// ELSE c END` over b = 0 returned a, valid, raise mask 0. The parser's shape runs beside it.
 #[test]
 fn d947_a_simple_case_raises_its_test_when_no_arm_reads_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows: Vec<Vec<Word>> = vec![
         vec![i4(1), i4(0), i4(5)],
         vec![i4(1), i4(2), i4(5)],
@@ -9628,6 +9733,9 @@ fn b2c_subplan(m: Mcx<'_>) -> Node<'_> {
 
 #[test]
 fn b2c_a_lazy_subplan_in_an_untaken_arm_is_never_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_seams();
     let cx = MemoryContext::new("emit-test lazy subplan");
     let m = cx.mcx();

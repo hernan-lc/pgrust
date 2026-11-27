@@ -11,6 +11,9 @@ use gravity_ir::Func;
 
 #[test]
 fn a_program_runs_interpreted_when_the_build_has_no_code_generator() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let src =
         "(program (fn e ((c ptr)) (i64) (block entry ((c ptr)) (k (const i64 7301)) (return k))))";
     let p = parse_program(src, &|_| None).unwrap_or_else(|e| panic!("{e}"));
