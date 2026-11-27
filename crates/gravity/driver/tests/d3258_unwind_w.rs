@@ -19,6 +19,9 @@ const WIDTH: u16 = 2;
 
 #[test]
 fn an_exec_unwound_after_its_section_bound_gives_every_workers_w_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_share(4));
     let want = Grant::of(64 * MIB);
     let need = footprint(want, &program, WIDTH);

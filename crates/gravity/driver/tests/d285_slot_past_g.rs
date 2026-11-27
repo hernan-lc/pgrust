@@ -73,6 +73,9 @@ fn run_exhausted(headroom: u64) -> (Result<u64>, u64, Vec<Vec<u64>>) {
 
 #[test]
 fn a_serial_statements_slot_region_opens_past_an_exhausted_g_and_fails_cleanly_without_pool_room() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (r, grown, rows) = run_exhausted(256 << 20);
     assert!(
         r.is_ok(),

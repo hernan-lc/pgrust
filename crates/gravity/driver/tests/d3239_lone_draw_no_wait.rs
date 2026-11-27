@@ -29,6 +29,9 @@ fn resumed() {}
 
 #[test]
 fn a_draw_past_g_waits_only_while_another_statement_could_give_room_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::mem::grant::set_mem_wait(paused, resumed);
     let program = Arc::new(p_group_share(4));
     let want = Grant::of(64 * MIB);

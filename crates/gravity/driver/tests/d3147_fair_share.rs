@@ -15,6 +15,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn a_statement_queued_for_bytes_is_not_counted_admitted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     POOL.gate(0);
     REGIONS.trim();

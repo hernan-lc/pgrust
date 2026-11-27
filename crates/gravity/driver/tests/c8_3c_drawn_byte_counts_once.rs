@@ -28,6 +28,9 @@ fn done() {
 
 #[test]
 fn a_draw_inside_the_grant_counts_once_on_the_statements_account() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     memledger::bind_backend(11, 3611);
     let acct = memledger::current();

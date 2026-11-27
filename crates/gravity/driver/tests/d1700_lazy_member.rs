@@ -134,6 +134,9 @@ fn serial() -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn a_rerun_sets_lazy_build_runs_once_at_its_probes_first_row_and_never_without_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let program = Arc::new(program());
     let mut derive = FakeDerive::ranges(RangeTable::new(24, 10));
@@ -200,6 +203,9 @@ fn a_rerun_sets_lazy_build_runs_once_at_its_probes_first_row_and_never_without_o
 
 #[test]
 fn an_init_sets_lazy_build_runs_once_at_its_probes_first_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let program = Arc::new(program());
     let mut derive = FakeDerive::ranges(RangeTable::new(24, 10));

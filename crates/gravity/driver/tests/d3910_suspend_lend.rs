@@ -26,6 +26,9 @@ fn done() {
 
 #[test]
 fn a_suspended_portal_lends_its_room_and_the_next_fetch_takes_it_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let base = POOL.held();
     let a = POOL
@@ -75,6 +78,9 @@ fn a_suspended_portal_lends_its_room_and_the_next_fetch_takes_it_back() {
 /// the watchdog and the reclaim ladder see the overshoot.
 #[test]
 fn the_forced_retake_lands_above_the_pool_and_shows_on_its_account() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     memledger::bind_backend(7, 7007);
     let acct = memledger::current();

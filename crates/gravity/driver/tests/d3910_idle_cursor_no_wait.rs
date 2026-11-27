@@ -18,6 +18,9 @@ const NULLS: [u8; 1] = [0];
 
 #[test]
 fn a_draw_past_g_never_waits_on_an_idle_cursor() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_share(4));
     let want = Grant::of(64 * MIB);
     let need = footprint(want, &program, 1);

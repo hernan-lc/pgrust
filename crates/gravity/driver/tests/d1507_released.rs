@@ -88,6 +88,9 @@ fn cycle(
 #[test]
 fn a_recorded_relation_is_released_from_the_parked_slots_at_the_next_boundary_and_the_capacity_stays(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_count(4));
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     table.keep.store(true, Ordering::Relaxed);

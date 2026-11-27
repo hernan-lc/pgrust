@@ -49,56 +49,8 @@ name = "gravity_driver_suite"
 path = "tests/gravity_driver_suite.rs"
 
 [[test]]
-name = "arena_reserve"
-path = "tests/arena_reserve.rs"
-
-[[test]]
 name = "b0_pool_follows_free_room"
 path = "tests/b0_pool_follows_free_room.rs"
-
-[[test]]
-name = "c11_pool_release"
-path = "tests/c11_pool_release.rs"
-
-[[test]]
-name = "c11_ladder_thread"
-path = "tests/c11_ladder_thread.rs"
-
-[[test]]
-name = "c13_region_exact_charge"
-path = "tests/c13_region_exact_charge.rs"
-
-[[test]]
-name = "c8_3c_drawn_byte_counts_once"
-path = "tests/c8_3c_drawn_byte_counts_once.rs"
-
-[[test]]
-name = "c8_3c_victim_reads_committed"
-path = "tests/c8_3c_victim_reads_committed.rs"
-
-[[test]]
-name = "c8_parked_set_arenas"
-path = "tests/c8_parked_set_arenas.rs"
-
-[[test]]
-name = "c9_stopped_call_host"
-path = "tests/c9_stopped_call_host.rs"
-
-[[test]]
-name = "concurrent_grants"
-path = "tests/concurrent_grants.rs"
-
-[[test]]
-name = "d1431_rerun_consumed"
-path = "tests/d1431_rerun_consumed.rs"
-
-[[test]]
-name = "d1493_run_chain"
-path = "tests/d1493_run_chain.rs"
-
-[[test]]
-name = "d1507_released"
-path = "tests/d1507_released.rs"
 
 [[test]]
 name = "d4768_removed_sets"
@@ -109,100 +61,8 @@ name = "d4920_in_list_sets"
 path = "tests/d4920_in_list_sets.rs"
 
 [[test]]
-name = "d1699_depot_evict"
-path = "tests/d1699_depot_evict.rs"
-
-[[test]]
-name = "d1700_lazy_member"
-path = "tests/d1700_lazy_member.rs"
-
-[[test]]
-name = "d1704_region_align"
-path = "tests/d1704_region_align.rs"
-
-[[test]]
 name = "d1711_kernel_sites"
 path = "tests/d1711_kernel_sites.rs"
-
-[[test]]
-name = "d1719_stored_io"
-path = "tests/d1719_stored_io.rs"
-
-[[test]]
-name = "d275_past_g"
-path = "tests/d275_past_g.rs"
-
-[[test]]
-name = "d285_slot_past_g"
-path = "tests/d285_slot_past_g.rs"
-
-[[test]]
-name = "d2869_depot_cap_lru"
-path = "tests/d2869_depot_cap_lru.rs"
-
-[[test]]
-name = "d2894_floor_grow"
-path = "tests/d2894_floor_grow.rs"
-
-[[test]]
-name = "d3074_depot_room"
-path = "tests/d3074_depot_room.rs"
-
-[[test]]
-name = "d3074_fit_charge"
-path = "tests/d3074_fit_charge.rs"
-
-[[test]]
-name = "d3127_governor_settle"
-path = "tests/d3127_governor_settle.rs"
-
-[[test]]
-name = "d3147_fair_share"
-path = "tests/d3147_fair_share.rs"
-
-[[test]]
-name = "d3213_depot_keys"
-path = "tests/d3213_depot_keys.rs"
-
-[[test]]
-name = "d3225_seen_arena_peak"
-path = "tests/d3225_seen_arena_peak.rs"
-
-[[test]]
-name = "d3239_lone_draw_no_wait"
-path = "tests/d3239_lone_draw_no_wait.rs"
-
-[[test]]
-name = "d3242_nested_alone"
-path = "tests/d3242_nested_alone.rs"
-
-[[test]]
-name = "d3254_slot_sets_past_pool"
-path = "tests/d3254_slot_sets_past_pool.rs"
-
-[[test]]
-name = "d3254_trim_need"
-path = "tests/d3254_trim_need.rs"
-
-[[test]]
-name = "d3258_unwind_w"
-path = "tests/d3258_unwind_w.rs"
-
-[[test]]
-name = "d3412_owner_raise"
-path = "tests/d3412_owner_raise.rs"
-
-[[test]]
-name = "d369_depot_fit"
-path = "tests/d369_depot_fit.rs"
-
-[[test]]
-name = "d3910_idle_cursor_no_wait"
-path = "tests/d3910_idle_cursor_no_wait.rs"
-
-[[test]]
-name = "d3910_suspend_lend"
-path = "tests/d3910_suspend_lend.rs"
 
 [[test]]
 name = "d3974_run_fences"

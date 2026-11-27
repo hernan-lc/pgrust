@@ -63,6 +63,9 @@ fn statement(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive,
 
 #[test]
 fn an_ask_past_the_pool_drops_the_parked_slot_sets_not_the_regions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     DEPOT.clear();

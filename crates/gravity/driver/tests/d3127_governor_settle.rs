@@ -86,6 +86,9 @@ fn reads() -> u32 {
 
 #[test]
 fn a_fresh_sample_admits_the_whole_need_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(STALE, SETTLED, 0, 0);
     assert!(
         !mcx::governor::fits_raw((256 * MIB) as usize),
@@ -104,6 +107,9 @@ fn a_fresh_sample_admits_the_whole_need_at_once() {
 
 #[test]
 fn a_release_in_progress_is_waited_out_and_the_whole_need_admitted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // 900 MiB resident falling 32 MiB a read: 256 MiB fits under the 1 GiB bar from 768 MiB, the fifth read on
     let _g = armed(STALE, STALE, 32 << 20, 1000);
     let a = admit_256();
@@ -124,6 +130,9 @@ fn a_release_in_progress_is_waited_out_and_the_whole_need_admitted() {
 
 #[test]
 fn a_refusal_that_holds_halves_after_the_flat_samples_not_the_settle_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(STALE, STALE, 0, 0);
     let a = admit_256();
     // 900 MiB resident of a 1 GiB bar: 128 MiB more is refused, the 64 MiB floor fits
@@ -143,6 +152,9 @@ fn a_refusal_that_holds_halves_after_the_flat_samples_not_the_settle_bound() {
 
 #[test]
 fn a_release_that_stops_short_of_the_need_halves_once_it_holds() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // 900 MiB falling 32 MiB for 3 reads, then holding at 804 MiB: 256 MiB never fits, its half (128 MiB) does
     let _g = armed(STALE, STALE, 32 << 20, 3);
     let a = admit_256();
@@ -159,6 +171,9 @@ fn a_release_that_stops_short_of_the_need_halves_once_it_holds() {
 
 #[test]
 fn without_a_fresh_sample_the_need_halves_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // no probe answer (the governor's sampler not running here): the last sample stands and the need halves as before
     let _g = armed(STALE, SETTLED, 0, 0);
     ANSWERS.store(0, Relaxed);
@@ -171,6 +186,9 @@ fn without_a_fresh_sample_the_need_halves_at_once() {
 
 #[test]
 fn an_admission_the_pool_cannot_seat_halves_without_a_fresh_sample() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(STALE, SETTLED, 0, 0);
     // 2 GiB of a 1 GiB pool: the pool refuses it whatever the governor says, so no fresh sample is taken and the stale one
     // halves the grant to the floor
@@ -190,6 +208,9 @@ fn an_admission_the_pool_cannot_seat_halves_without_a_fresh_sample() {
 
 #[test]
 fn a_release_too_slow_to_cover_the_deficit_halves_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // a 64 GiB bar with 1 GiB of room and a 41 GiB ask: 40 GiB missing, the resident falling 17 MiB a read (~8 MiB/ms at the
     // 2 ms poll, ~8 GiB over the whole bound): the second fresh sample shows the fall cannot cover it, so no settle wait
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());

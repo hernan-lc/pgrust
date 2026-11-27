@@ -69,6 +69,9 @@ fn live() -> i64 {
 /// way a chain goes away.
 #[test]
 fn runs_past_a_files_parts_chain_and_every_chained_file_goes_away() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let base = live();
     let mut t = SpillTable::with_slots(1);

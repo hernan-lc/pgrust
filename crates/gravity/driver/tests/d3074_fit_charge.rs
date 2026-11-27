@@ -9,6 +9,9 @@ const MIB: usize = 1 << 20;
 
 #[test]
 fn a_larger_parked_region_serves_the_ask_and_a_growth_is_charged_first() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     assert_eq!(POOL.held(), 0, "a previous test left bytes held");

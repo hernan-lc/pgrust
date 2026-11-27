@@ -78,6 +78,9 @@ fn node_call() -> Result<gravity_driver::Step> {
 
 #[test]
 fn a_nodes_call_is_the_cancel_only_while_its_stop_is_the_statements_to_raise() {
+    if !crate::test_filter_present() {
+        return;
+    }
     arm(false, false);
     assert!(
         matches!(node_call(), Err(Error::Host(_))),
@@ -174,6 +177,9 @@ fn leader_fold() -> Result<()> {
 
 #[test]
 fn the_leaders_fold_is_the_cancel_only_while_its_stop_is_the_statements_to_raise() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let host = Err(Error::Raised(raise::bit(raise::HOST)));
     arm(false, false);
     assert_eq!(leader_fold(), host, "no stop: the raise stands");

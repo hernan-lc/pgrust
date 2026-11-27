@@ -32,6 +32,9 @@ fn admit(bytes: u64) -> gravity_driver::Reservation {
 
 #[test]
 fn a_nested_ask_alone_beside_its_callers_grant_halves_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let caller = admit(900 * MIB);
     // 256 MiB cannot fit whole beside the caller's 900 (no turn); 124 MiB are free: the ladder's 64 MiB fits
@@ -55,6 +58,9 @@ fn a_nested_ask_alone_beside_its_callers_grant_halves_at_once() {
 
 #[test]
 fn a_nested_ask_alone_whose_floor_does_not_fit_is_refused_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let caller = admit(1000 * MIB);
     // 24 MiB free: not even the 64 MiB floor fits, and nothing but the caller holds the pool
@@ -73,6 +79,9 @@ fn a_nested_ask_alone_whose_floor_does_not_fit_is_refused_at_once() {
 
 #[test]
 fn a_nested_ask_waits_while_another_statement_could_give_bytes_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let caller = admit(800 * MIB);
     // another session's statement holds 150 MiB and ends 300 ms on: its end frees what the 128 MiB rung needs (74 MiB free
@@ -119,6 +128,9 @@ fn a_nested_ask_waits_while_another_statement_could_give_bytes_back() {
 
 #[test]
 fn a_nested_ask_waits_for_a_sessions_second_statement_after_its_first_ended() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let caller = admit(800 * MIB);
     // another session runs two statements (the first holds its slot, the second is nested beside it): 50 + 150 MiB, 24 MiB
@@ -175,6 +187,9 @@ fn a_nested_ask_waits_for_a_sessions_second_statement_after_its_first_ended() {
 /// own caller, so it halves at once instead of waiting `BYTES_WAIT` (or the floor's whole wait) for bytes no one holds.
 #[test]
 fn a_holder_unwound_mid_grant_leaves_the_holders_a_nested_ask_counts() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let caller = admit(800 * MIB);
     let held = POOL.held();

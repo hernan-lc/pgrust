@@ -13,6 +13,9 @@ const ALIGN: usize = 8;
 
 #[test]
 fn every_region_is_8_aligned_under_its_tables_view() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let layout = RecordLayout::new(&[], &[SlotKind::Count]);
     let mut held: Vec<RegionBuf> = Vec::new();
     for i in 0..24usize {

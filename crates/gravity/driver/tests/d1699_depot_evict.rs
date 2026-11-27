@@ -81,6 +81,9 @@ fn cycle(
 
 #[test]
 fn a_slot_set_evicted_past_the_depot_cap_drops_after_the_depot_lock() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_count(4));
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());

@@ -91,6 +91,9 @@ fn cycle(
 
 #[test]
 fn a_parked_sets_arena_pages_are_the_depots_then_the_taking_backends() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::thread::spawn(|| {
         DEPOT.clear();
         let program = Arc::new(p_count(4));

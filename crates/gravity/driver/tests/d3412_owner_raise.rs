@@ -56,6 +56,9 @@ fn program() -> Program {
 
 #[test]
 fn a_serial_owners_learned_peak_leaves_its_rerun_as_its_first_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = program();
     let fold_kib = 1u32 << 20;
     let now = feedback::now();

@@ -62,6 +62,9 @@ fn exact(base: (i64, i64), what: &str) -> i64 {
 /// a bucket's, the runs', a span's (2 MiB with SPAN_FIT / FIT_TAIL off, a page with them), a lazy span's.
 #[test]
 fn an_allocation_charges_the_slice_the_pool_counts() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     REGIONS.trim();
     let base = read();
@@ -101,6 +104,9 @@ fn an_allocation_charges_the_slice_the_pool_counts() {
 /// its pages dead) and unpark: the charge moves by the pool's count at each, the ask's length never read.
 #[test]
 fn an_allocations_fit_and_park_move_its_charge_by_the_pools_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     REGIONS.trim();
     POOL.arm(1024 * MIB as u64);
@@ -143,6 +149,9 @@ fn an_allocations_fit_and_park_move_its_charge_by_the_pools_count() {
 /// give-backs and an uncommit. The charge opens at the span's commit less what goes dead, and follows the pool after.
 #[test]
 fn a_reservations_charge_follows_the_pools_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     REGIONS.trim();
     let base = read();

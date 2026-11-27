@@ -30,6 +30,9 @@ fn resumed() {}
 #[test]
 fn a_leader_arena_chunk_past_g_is_reserved_at_its_size_then_refused_by_name_when_the_pool_is_full()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_GRAVITY_LEDGER", "report");
     gravity_driver::mem::grant::set_mem_wait(paused, resumed);
     let program = Arc::new(p_group_share(4));

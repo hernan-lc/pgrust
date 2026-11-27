@@ -103,6 +103,77 @@ mod t_t1_destage;
 #[path = "tier0.rs"]
 mod t_tier0;
 
+#[path = "arena_reserve.rs"]
+mod t_arena_reserve;
+#[path = "c11_ladder_thread.rs"]
+mod t_c11_ladder_thread;
+#[path = "c11_pool_release.rs"]
+mod t_c11_pool_release;
+#[path = "c13_region_exact_charge.rs"]
+mod t_c13_region_exact_charge;
+#[path = "c8_3c_drawn_byte_counts_once.rs"]
+mod t_c8_3c_drawn_byte_counts_once;
+#[path = "c8_3c_victim_reads_committed.rs"]
+mod t_c8_3c_victim_reads_committed;
+#[path = "c8_parked_set_arenas.rs"]
+mod t_c8_parked_set_arenas;
+#[path = "c9_stopped_call_host.rs"]
+mod t_c9_stopped_call_host;
+#[path = "concurrent_grants.rs"]
+mod t_concurrent_grants;
+#[path = "d1431_rerun_consumed.rs"]
+mod t_d1431_rerun_consumed;
+#[path = "d1493_run_chain.rs"]
+mod t_d1493_run_chain;
+#[path = "d1507_released.rs"]
+mod t_d1507_released;
+#[path = "d1699_depot_evict.rs"]
+mod t_d1699_depot_evict;
+#[path = "d1700_lazy_member.rs"]
+mod t_d1700_lazy_member;
+#[path = "d1704_region_align.rs"]
+mod t_d1704_region_align;
+#[path = "d1719_stored_io.rs"]
+mod t_d1719_stored_io;
+#[path = "d275_past_g.rs"]
+mod t_d275_past_g;
+#[path = "d285_slot_past_g.rs"]
+mod t_d285_slot_past_g;
+#[path = "d2869_depot_cap_lru.rs"]
+mod t_d2869_depot_cap_lru;
+#[path = "d2894_floor_grow.rs"]
+mod t_d2894_floor_grow;
+#[path = "d3074_depot_room.rs"]
+mod t_d3074_depot_room;
+#[path = "d3074_fit_charge.rs"]
+mod t_d3074_fit_charge;
+#[path = "d3127_governor_settle.rs"]
+mod t_d3127_governor_settle;
+#[path = "d3147_fair_share.rs"]
+mod t_d3147_fair_share;
+#[path = "d3213_depot_keys.rs"]
+mod t_d3213_depot_keys;
+#[path = "d3225_seen_arena_peak.rs"]
+mod t_d3225_seen_arena_peak;
+#[path = "d3239_lone_draw_no_wait.rs"]
+mod t_d3239_lone_draw_no_wait;
+#[path = "d3242_nested_alone.rs"]
+mod t_d3242_nested_alone;
+#[path = "d3254_slot_sets_past_pool.rs"]
+mod t_d3254_slot_sets_past_pool;
+#[path = "d3254_trim_need.rs"]
+mod t_d3254_trim_need;
+#[path = "d3258_unwind_w.rs"]
+mod t_d3258_unwind_w;
+#[path = "d3412_owner_raise.rs"]
+mod t_d3412_owner_raise;
+#[path = "d369_depot_fit.rs"]
+mod t_d369_depot_fit;
+#[path = "d3910_idle_cursor_no_wait.rs"]
+mod t_d3910_idle_cursor_no_wait;
+#[path = "d3910_suspend_lend.rs"]
+mod t_d3910_suspend_lend;
+
 pub(crate) fn test_filter_present() -> bool {
     if std::env::var_os("GRAVITY_DRIVER_ISO_CHILD").is_some() {
         return true;
@@ -122,11 +193,46 @@ pub(crate) fn test_filter_present() -> bool {
 }
 
 const PROCESS_MODULES: &[&str] = &[
+    "arena_reserve",
     "arms_feeders",
     "arms_owner_pin",
     "budget",
+    "c11_ladder_thread",
+    "c11_pool_release",
+    "c13_region_exact_charge",
     "c1_cache_floor",
     "c1_floor_hold",
+    "c8_3c_drawn_byte_counts_once",
+    "c8_3c_victim_reads_committed",
+    "c8_parked_set_arenas",
+    "c9_stopped_call_host",
+    "concurrent_grants",
+    "d1431_rerun_consumed",
+    "d1493_run_chain",
+    "d1507_released",
+    "d1699_depot_evict",
+    "d1700_lazy_member",
+    "d1704_region_align",
+    "d1719_stored_io",
+    "d275_past_g",
+    "d285_slot_past_g",
+    "d2869_depot_cap_lru",
+    "d2894_floor_grow",
+    "d3074_depot_room",
+    "d3074_fit_charge",
+    "d3127_governor_settle",
+    "d3147_fair_share",
+    "d3213_depot_keys",
+    "d3225_seen_arena_peak",
+    "d3239_lone_draw_no_wait",
+    "d3242_nested_alone",
+    "d3254_slot_sets_past_pool",
+    "d3254_trim_need",
+    "d3258_unwind_w",
+    "d3412_owner_raise",
+    "d369_depot_fit",
+    "d3910_idle_cursor_no_wait",
+    "d3910_suspend_lend",
 ];
 
 #[test]

@@ -42,6 +42,9 @@ fn trim_to(to: u64) -> u64 {
 
 #[test]
 fn a_reclaim_on_a_query_thread_never_reads_as_the_ladder_thread() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(budget::register(
         Consumer::PartCache,
         Hooks {

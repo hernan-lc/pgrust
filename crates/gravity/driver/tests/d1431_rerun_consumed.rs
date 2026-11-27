@@ -98,12 +98,18 @@ const THR: [u64; 1] = [1000];
 
 #[test]
 fn a_rerun_members_consumed_slot_produced_after_its_step_is_kept_across_every_rerun() {
+    if !crate::test_filter_present() {
+        return;
+    }
     reruns_keep(program(), 1);
 }
 
 /// CAP-35: a rerun set's kept slots past 63 (slot sets cover every u8 slot; the u64 masks refused them by name).
 #[test]
 fn a_rerun_set_over_slots_past_63_is_kept_across_every_rerun() {
+    if !crate::test_filter_present() {
+        return;
+    }
     reruns_keep(program_on(70, 65), 65);
 }
 
@@ -159,6 +165,9 @@ fn reruns_keep(program: Program, kept: u8) {
 
 #[test]
 fn does_not_apply_a_pulled_sets_consumed_slot_not_live_at_its_step_frees_at_its_last_consumer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let program = Arc::new(program());
     let mut derive = FakeDerive::ranges(RangeTable::new(4, 10));

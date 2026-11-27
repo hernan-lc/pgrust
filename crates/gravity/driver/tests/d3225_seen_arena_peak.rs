@@ -129,6 +129,9 @@ fn run(
 
 #[test]
 fn a_reload_given_back_is_not_noted_again_and_the_next_run_reserves_what_a_worker_held_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_share(4));
     let want = Grant::of(64 * MIB);
     gravity_driver::forget_arena_draws();

@@ -83,6 +83,9 @@ fn statements(
 
 #[test]
 fn the_depot_keeps_a_bounded_number_of_sets_and_counts_their_sources_buffers() {
+    if !crate::test_filter_present() {
+        return;
+    }
     DEPOT.clear();
     let program = Arc::new(p_count(4));
     let table = RangeTable::new(BLOCKS, PER_BLOCK);

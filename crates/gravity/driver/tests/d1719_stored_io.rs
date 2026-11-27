@@ -87,6 +87,9 @@ impl Shared {
 
 #[test]
 fn d1719_a_pair_claims_open_never_meets_another_claims_drain_part_write() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FACTORY),
         "this binary owns the process's spill factory"

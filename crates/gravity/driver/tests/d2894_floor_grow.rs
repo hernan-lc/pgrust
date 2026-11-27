@@ -71,6 +71,9 @@ fn run(
 
 #[test]
 fn d2894_an_undercounted_build_grows_in_place_up_to_its_floor_and_reopens_past_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = BLOCKS * PER_BLOCK;
     let sum = rows * (rows - 1) / 2;
     let want = vec![vec![rows, sum, sum, sum]];

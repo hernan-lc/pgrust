@@ -13,6 +13,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn a_charged_sub_page_take_reuses_its_parked_page_and_d225_still_bounds_the_fit() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     assert_eq!(POOL.held(), 0, "a previous test left bytes held");

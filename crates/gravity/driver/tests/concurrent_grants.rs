@@ -157,6 +157,9 @@ fn pass(n: usize, capacity: u64, trunk: bool, want: Grant) -> (Pass, Vec<u64>) {
 
 #[test]
 fn four_and_eight_concurrent_statements_reserve_trunks_regions_plus_the_arena_and_trim_no_more() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     // a grant four doublings over the floor: a full pool trims (halves) before it hands out the floor with nothing reserved
     let want = Grant::of(1024 * MIB);

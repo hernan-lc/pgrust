@@ -40,6 +40,9 @@ fn statement(
 
 #[test]
 fn the_projection_cancel_picks_the_committed_statement_not_an_untouched_reservation() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(4 << 30);

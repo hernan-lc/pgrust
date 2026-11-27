@@ -16,6 +16,9 @@ fn park(bytes: u64) {
 
 #[test]
 fn an_admission_trims_only_the_parked_regions_it_needs() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     assert_eq!(POOL.held(), 0, "a previous test left bytes held");

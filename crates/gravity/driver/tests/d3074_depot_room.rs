@@ -13,6 +13,9 @@ fn put_new(bytes: usize) {
 
 #[test]
 fn a_fresh_draw_keeps_the_parked_regions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     REGIONS.trim();
 
     // two 64 MiB regions parked; a 96 MiB take fits neither, maps fresh and both stay parked

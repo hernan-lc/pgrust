@@ -80,6 +80,9 @@ fn holds_whole_pmd(lo: usize, len: usize) -> bool {
 #[test]
 fn an_idle_trim_keeps_parked_pool_bytes_warm_and_a_ladder_take_releases_them_on_the_loop_thread_only(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     REGIONS.clear();
 
@@ -164,6 +167,9 @@ fn an_idle_trim_keeps_parked_pool_bytes_warm_and_a_ladder_take_releases_them_on_
 /// (the stress's idle session held 1 GiB that way).
 #[test]
 fn a_pool_reservation_charges_its_ask_not_the_span_it_took() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     // a pool span (8 MiB, under pool_lazy_min): 64 KiB asked
     let d0 = pagepool::stats().dead;
@@ -233,6 +239,9 @@ fn resident_now() -> Option<usize> {
 /// purger's pass served it (released by remap, no whole-2 MiB MADV_DONTNEED) the read fell and the same draw passes.
 #[test]
 fn a_draw_never_counts_the_pools_landing_release_as_room() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     REGIONS.clear();
     let _ = pagepool::serve_ask_now();
@@ -305,6 +314,9 @@ fn a_draw_never_counts_the_pools_landing_release_as_room() {
 /// and the purger is asked for every releasable byte (landing, `reap::landing_credit` shows it).
 #[test]
 fn a_reclaims_settle_returns_the_pools_warm_runs_before_the_resample() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     REGIONS.clear();
     let _ = pagepool::serve_ask_now();
@@ -396,6 +408,9 @@ static LADDER_ACTS: mcx::ladder::Acts = mcx::ladder::Acts {
 /// flag ends with the pass.
 #[test]
 fn past_the_cancel_line_the_pools_landing_never_holds_off_r6() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use std::sync::atomic::Ordering::Relaxed;
     let _one = on();
     REGIONS.clear();
@@ -454,6 +469,9 @@ fn past_the_cancel_line_the_pools_landing_never_holds_off_r6() {
 /// allocator memory still does wherever the kernel has transparent huge pages.
 #[test]
 fn the_driver_never_huge_advises_a_pool_span() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = on();
     let mut r = written();
     assert!(pagepool::owns(r.as_mut_ptr()), "the region is the pool's");

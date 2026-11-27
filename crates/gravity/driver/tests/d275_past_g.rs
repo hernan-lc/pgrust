@@ -25,6 +25,9 @@ const WIDTH: u16 = 8;
 
 #[test]
 fn a_w8_sections_worker_regions_bind_past_an_exhausted_g_and_the_statement_completes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     gravity_driver::DEPOT.trim();
