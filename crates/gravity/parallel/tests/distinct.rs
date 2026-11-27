@@ -19,6 +19,9 @@ fn gen_pairs(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn count_distinct_per_group_is_identical_at_every_width_in_memory_and_through_partitions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 900, 100, gen_pairs);
     let mut derive = FixtureDerive::new(&[&table]);

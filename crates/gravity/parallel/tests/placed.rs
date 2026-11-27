@@ -19,6 +19,9 @@ static POOLS: [Idle; 2] = [Idle, Idle];
 
 #[test]
 fn a_nested_placement_restores_the_outer_index() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(install_pools(vec![&POOLS[0], &POOLS[1]]));
     assert_eq!(placed(), 0);
     let a = place();

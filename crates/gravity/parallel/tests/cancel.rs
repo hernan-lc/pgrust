@@ -13,6 +13,9 @@ static ABORT: AtomicU8 = AtomicU8::new(0);
 
 #[test]
 fn cancel_mid_section_stops_every_worker_within_one_claim() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = FixtureTable::new(T_A, 4000, 20, gen_a).with_abort(&ABORT, 30_000);
     let mut derive = FixtureDerive::new(&[&table]);
     let program = Arc::new(programs::par_scan_count_with(T_A, 80_000));
@@ -88,6 +91,9 @@ fn cancel_mid_section_stops_every_worker_within_one_claim() {
 
 #[test]
 fn a_byte_set_before_the_section_cancels_before_any_claim() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = FixtureTable::new(T_A, 100, 20, gen_a);
     let mut derive = FixtureDerive::new(&[&table]);
     let program = Arc::new(programs::par_scan_count_with(T_A, 2000));

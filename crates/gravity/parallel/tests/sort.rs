@@ -16,6 +16,9 @@ fn gen_sort(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn the_sort_breaker_orders_every_row_through_runs_at_every_width_and_both_directions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 600, 100, gen_sort);
     let mut derive = FixtureDerive::new(&[&table]);

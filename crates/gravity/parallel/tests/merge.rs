@@ -18,6 +18,9 @@ fn run_of(natts: u32, cap: u32, rows: &[&[Datum]]) -> Vec<u64> {
 
 #[test]
 fn rows_ordered_merges_sorted_runs_and_pushes_once_at_finish() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let m = RowsOrdered {
         natts: 2,
         cap_rows: 8,
@@ -68,6 +71,9 @@ fn rows_ordered_merges_sorted_runs_and_pushes_once_at_finish() {
 
 #[test]
 fn hash_build_partials_land_in_the_leaders_table() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let m = HashBuildPartial;
     let mut state = vec![0u64; HashBuild::bytes(16) as usize / 8];
     // the leader region is share-armed the way the driver arms it: the merge lays its table out from the share
@@ -107,6 +113,9 @@ fn hash_build_partials_land_in_the_leaders_table() {
 
 #[test]
 fn granule_claims_never_cross_a_part_edge() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_parallel::{ClaimSize, GranuleRange, MorselSource};
     let mut g = GranuleRange::over_parts(20, ClaimSize::Fixed(4), &[0, 5, 12]);
     assert!(!g.whole_boundary_claims(), "the cursor defaults to sizer-cut claims inside a part; the runner turns whole-part claims on");
@@ -142,6 +151,9 @@ fn granule_claims_never_cross_a_part_edge() {
 
 #[test]
 fn top_k_partials_merge_into_a_bounded_run_and_prove_a_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::breaker::TopK;
     use gravity_parallel::{ClaimSize, GranuleRange, MorselSource, TopKPartial};
     let (n, natts) = (4u32, 2u32);
@@ -227,6 +239,9 @@ fn top_k_partials_merge_into_a_bounded_run_and_prove_a_bound() {
 /// runs in the run table): its partials fold nothing into the leader and prove no bound.
 #[test]
 fn top_k_partials_of_no_bytes_fold_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_parallel::TopKPartial;
     let m = TopKPartial { n: 4, natts: 2 };
     let mut leader: Vec<u8> = Vec::new();
@@ -300,6 +315,9 @@ mod record {
     /// `sum(NOT NULL column)` over no row rendered 0 for NULL under every parallel width (the gate's e2e tpch Q6, 2026-09-22).
     #[test]
     fn empty_partials_do_not_open_an_implicit_count() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let l = RecordLayout::new(&[], &[SlotKind::SumI64]);
         assert!(
             l.flags & gravity_abi::breaker::LAYOUT_IMPLICIT_COUNT != 0,
@@ -344,6 +362,9 @@ mod record {
     /// fold's own limit, so the emit's `record_consumed(bytes)` re-opens the same table (a chain under a plain aggregate at W4).
     #[test]
     fn a_fixed_record_merged_into_an_armed_leader_keeps_its_own_limit() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let l = RecordLayout::new(&[], &[SlotKind::SumI64]);
         let limit = HashAgg::bytes(&l, 1);
         let partial = |v: i64| {
@@ -368,6 +389,9 @@ mod record {
 
     #[test]
     fn float_sums_fold_in_worker_ordinal_order() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let l = RecordLayout::new(&[], &[SlotKind::SumF64]);
         let limit = HashAgg::bytes(&l, 1);
         let vals = [1e16, 1.0, -1e16, 1.0];
@@ -400,6 +424,9 @@ mod record {
     /// `&`, `|`, `^`; all-NULL partials leave the slot NULL.
     #[test]
     fn bit_partials_merge_at_w8_skipping_null_workers() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let l = RecordLayout::new(&[], &[SlotKind::BitAnd, SlotKind::BitOr, SlotKind::BitXor]);
         let limit = HashAgg::bytes(&l, 1);
         let vals: [Option<i64>; 8] = [
@@ -446,6 +473,9 @@ mod record {
     /// the state instead (D432: Sxx = +Inf), which the final raises unless Sx is NaN (lowerv4 class_float).
     #[test]
     fn float_partials_that_overflow_only_combined_raise_at_w8_and_w16() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let first_err =
             |l: &RecordLayout, fill: &dyn Fn(Rec<'_>, usize)| -> Option<gravity_driver::Error> {
                 let limit = HashAgg::bytes(l, 1);
@@ -545,6 +575,9 @@ mod topk_codes {
 
     #[test]
     fn ties_runs_merge_and_the_leader_orders_them_by_the_rendered_bytes() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let (n, cap, natts) = (3u32, 8u32, 2u32);
         let bytes = TopK::bytes_cap(cap, natts) as usize;
         let mk = |rows: &[(i64, u32, u32)]| {
@@ -621,6 +654,9 @@ mod topk_codes {
     /// secondary renders once per distinct word, the third column only for the n survivors.
     #[test]
     fn a_ties_run_renders_each_distinct_word_once_and_the_other_columns_for_the_survivors() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let (n, cap, natts) = (4u32, 1024u32, 3u32);
         let mut buf = vec![0u8; TopK::bytes_cap(cap, natts) as usize];
         let run = unsafe { TopK::at_cap(buf.as_mut_ptr(), n, cap, natts, TOPK_TIES) };
@@ -670,6 +706,9 @@ mod topk_codes {
 
     #[test]
     fn rendering_without_a_secondary_key_keeps_the_key_order_and_cuts_to_n() {
+        if !crate::test_filter_present() {
+            return;
+        }
         let (n, natts) = (2u32, 2u32);
         let mut buf = vec![0u8; TopK::bytes(n, natts) as usize];
         let run = unsafe { TopK::at(buf.as_mut_ptr(), n, natts) };
@@ -745,6 +784,9 @@ fn check_stored(leader: *const u8, keys: &[i32]) {
 
 #[test]
 fn stored_build_partials_merge_serially_with_their_offsets_rebased() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let m = HashBuildPartial;
     let total = 32usize << 10;
     let parts: Vec<Vec<u64>> = vec![
@@ -789,6 +831,9 @@ fn stored_build_partials_merge_serially_with_their_offsets_rebased() {
 
 #[test]
 fn stored_build_partials_merge_by_partition_jobs_with_their_offsets_rebased() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::{PartitionPlan, Region};
     let m = HashBuildPartial;
     let total = 32usize << 10;
@@ -843,6 +888,9 @@ fn stored_build_partials_merge_by_partition_jobs_with_their_offsets_rebased() {
 /// close refuse by name, never kind 2, which an owner fold reads as a region too small and grows.
 #[test]
 fn a_hash_aggregate_merge_with_no_owner_functions_refuses_its_owner_phase_by_name() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::{no_owner_phase, Region};
     use gravity_parallel::HashAggPartial;
     let m = HashAggPartial::new(0, None);

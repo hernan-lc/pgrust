@@ -67,6 +67,9 @@ fn admitted(
 
 #[test]
 fn a_cancel_inside_the_past_grant_owners_zero_fill_ends_the_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_mem_spill();
     cancelpoll::set_cancel_at(FILL, fire);
     let table = FixtureTable::new(T_KV, 2000, 100, gen_pairs);

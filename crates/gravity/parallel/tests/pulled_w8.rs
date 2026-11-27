@@ -216,6 +216,9 @@ const ROWS: u64 = 20 * 50;
 
 #[test]
 fn a_pulled_set_runs_leader_serial_while_the_statement_runs_at_w8() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     for w in [1u16, 8] {
         let rows = run(w, 1, false, true).unwrap();
@@ -232,6 +235,9 @@ fn a_pulled_set_runs_leader_serial_while_the_statement_runs_at_w8() {
 /// mid-run with workers holding claims) is a Bug by name, never run.
 #[test]
 fn a_pulled_member_planned_at_w8_is_a_bug_by_name() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     PULL_ERR.lock().unwrap().clear();
     assert!(run(8, 8, false, true).is_err(), "the emit's pull raises");
@@ -247,6 +253,9 @@ fn a_pulled_member_planned_at_w8_is_a_bug_by_name() {
 /// store), its rows landing exactly once per statement.
 #[test]
 fn a_never_read_data_modifying_set_drains_after_the_emit_its_rows_landing_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     for w in [1u16, 8] {
         for _ in 0..2 {

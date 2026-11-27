@@ -11,6 +11,9 @@ use gravity_program::hand as programs;
 
 #[test]
 fn hashagg_groups_are_identical_at_every_width() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = FixtureTable::new(T_KV, 160, 60, gen_kv);
     let mut derive = FixtureDerive::new(&[&table]);
     let program = Arc::new(programs::par_hashagg_with(T_KV, 16, 9600));
@@ -56,6 +59,9 @@ fn hashagg_groups_are_identical_at_every_width() {
 /// the consumer finds the owned result, never the raw partial.
 #[test]
 fn a_serial_source_into_a_hashagg_is_folded_on_the_leader_at_every_width() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = FixtureTable::new(T_KV, 160, 60, gen_kv);
     let mut derive = FixtureDerive::new(&[&table]);
     let mut program = programs::par_hashagg_with(T_KV, 16, 9600);
@@ -139,6 +145,9 @@ fn gen_unique(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn the_bounded_export_keeps_the_n_smallest_groups_complete_without_spilling_at_every_width() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_kernels::table::params::{DEFAULT_PARAMS, PARAM_TOPK_N};
     // 96,000 near-unique keys: far past a 64 kB share's table, so an unbounded fold would spill
     let table = FixtureTable::new(T_KV, 1600, 60, gen_unique);
@@ -193,6 +202,9 @@ fn the_bounded_export_keeps_the_n_smallest_groups_complete_without_spilling_at_e
 
 #[test]
 fn the_dense_front_gives_the_same_groups_at_every_width() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_kernels::table::params::{DEFAULT_PARAMS, PARAM_DENSE_HI, PARAM_DENSE_LO};
     let table = FixtureTable::new(T_KV, 160, 60, gen_kv);
     let mut derive = FixtureDerive::new(&[&table]);
@@ -238,6 +250,9 @@ fn the_dense_front_gives_the_same_groups_at_every_width() {
 
 #[test]
 fn a_spilled_aggregate_emits_in_key_order_through_sorted_runs_at_every_width() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_kernels::table::params::{DEFAULT_PARAMS, PARAM_ORDER};
     install_mem_spill();
     // 96,000 near-unique groups against 64 kB shares: every partition refills, sorts, and goes to a

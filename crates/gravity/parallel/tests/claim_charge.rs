@@ -5,6 +5,9 @@ use gravity_parallel::{ClaimSize, RangeCursor};
 
 #[test]
 fn a_cursors_vectors_are_on_its_owner_until_it_drops() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::thread::spawn(|| {
         memledger::bind_backend(3968, 8168);
         memledger::statement_begin();

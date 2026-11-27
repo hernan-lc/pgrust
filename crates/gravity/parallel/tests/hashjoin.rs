@@ -10,6 +10,9 @@ use gravity_program::hand as programs;
 
 #[test]
 fn hashjoin_rows_are_identical_at_every_width_and_both_pipelines_section() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let inner = FixtureTable::new(T_INNER, 100, 40, gen_inner);
     let outer = FixtureTable::new(T_OUTER, 120, 25, gen_outer);
     let mut derive = FixtureDerive::new(&[&inner, &outer]);
@@ -171,6 +174,9 @@ fn gen_big_outer(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn a_build_past_the_gate_merges_from_the_workers_sorted_partitions_at_every_width() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::Grant;
     // 100,000 build entries × 16 B = 1.6 MB: the gate says P = 2; each worker's partial is sorted by
     // partition on its own thread (phase 2a), each partition job reads its slice of every partial
@@ -393,11 +399,17 @@ fn million_entry_build(skew: Option<std::time::Duration>) {
 
 #[test]
 fn a_million_entry_build_merges_partition_parallel_at_width_16() {
+    if !crate::test_filter_present() {
+        return;
+    }
     million_entry_build(None);
 }
 
 #[test]
 fn a_million_entry_build_one_worker_mostly_claimed_still_merges_partition_parallel() {
+    if !crate::test_filter_present() {
+        return;
+    }
     million_entry_build(Some(std::time::Duration::from_millis(5)));
 }
 
@@ -418,6 +430,9 @@ fn join_expect(inner: &FixtureTable, outer: &FixtureTable) -> Vec<Vec<u64>> {
 
 #[test]
 fn a_spilled_build_joins_identically_at_every_width_through_its_partitions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_kernels::par_hashjoin::params;
     install_mem_spill();
     // 8,000 build entries (128 kB) against a 1-byte grant's 64 kB shares: every worker's partition

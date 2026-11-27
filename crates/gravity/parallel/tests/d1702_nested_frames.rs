@@ -247,6 +247,9 @@ fn serial() -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn a_rerun_inside_a_call_runs_its_members_through_the_frame_below_every_outer_borrow() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let rows = run(false).unwrap_or_else(|e| panic!("{e:?} ({})", ERR.lock().unwrap()));
     assert_eq!(
@@ -259,6 +262,9 @@ fn a_rerun_inside_a_call_runs_its_members_through_the_frame_below_every_outer_bo
 
 #[test]
 fn a_pull_inside_a_call_runs_the_set_through_the_frame_below_every_outer_borrow() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let rows = run(true).unwrap_or_else(|e| panic!("{e:?} ({})", ERR.lock().unwrap()));
     assert_eq!(

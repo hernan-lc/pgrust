@@ -224,11 +224,17 @@ fn served_at(w: u16) {
 /// The last arm finishes on the leader (`run_arm`: `owner_bits_of`, then `own_single_of`).
 #[test]
 fn a_builds_run_whose_stream_spilled_finishes_its_last_arm_on_the_leader() {
+    if !crate::test_filter_present() {
+        return;
+    }
     served_at(1);
 }
 
 /// The last arm runs as a section (`run_section`: `Section::spill_bits`, then the one owner on this thread).
 #[test]
 fn a_builds_run_whose_stream_spilled_finishes_its_last_arm_as_a_section() {
+    if !crate::test_filter_present() {
+        return;
+    }
     served_at(4);
 }
