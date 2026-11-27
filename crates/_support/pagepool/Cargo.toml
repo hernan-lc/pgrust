@@ -48,6 +48,9 @@ libmimalloc-sys = { workspace = true, features = ["override"] }
 
 # D4855: binaries whose checks read a process-wide pool count run their tests on the main thread (tests/one_thread)
 
+[dev-dependencies]
+test_registry = { path = "../test_registry" }
+
 [[test]]
 name = "pagepool_suite_a"
 path = "tests/pagepool_suite_a.rs"

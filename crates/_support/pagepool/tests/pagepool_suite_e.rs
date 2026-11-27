@@ -39,30 +39,5 @@ const PROCESS_MODULES: &[&str] = &[
 
 #[test]
 fn process_isolated_modules() {
-    let exe = std::env::current_exe().expect("current test executable");
-    let mut failed = Vec::new();
-    for stem in PROCESS_MODULES {
-        let filter = format!("t_{stem}::");
-        let out = std::process::Command::new(&exe)
-            .arg(&filter)
-            .arg("--ignored")
-            .arg("--test-threads=1")
-            .env("CARGO_MANIFEST_DIR", env!("CARGO_MANIFEST_DIR"))
-            .output()
-            .unwrap_or_else(|e| panic!("spawn {stem}: {e}"));
-        if !out.status.success() {
-            failed.push(format!(
-                "{stem} rc={:?}
-stdout:
-{}
-stderr:
-{}",
-                out.status.code(),
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
-            ));
-        }
-    }
-    assert!(failed.is_empty(), "{}", failed.join("
-"));
+    test_registry::assert_ignored_process_modules(PROCESS_MODULES);
 }

@@ -72,12 +72,23 @@ pub fn test_filter_present(child_env: &str) -> bool {
 /// Run every process-isolated module once in a fresh copy of this test
 /// executable and return the failing modules' diagnostics.
 pub fn process_module_failures(child_env: &str, modules: &[&str]) -> Vec<String> {
+    process_module_failures_with_args(Some(child_env), modules, &[])
+}
+
+fn process_module_failures_with_args(
+    child_env: Option<&str>,
+    modules: &[&str],
+    extra_args: &[&str],
+) -> Vec<String> {
     let exe = std::env::current_exe().expect("current test executable");
     let mut failed = Vec::new();
     for stem in modules {
         let filter = format!("t_{stem}::");
         let mut cmd = std::process::Command::new(&exe);
-        cmd.arg(&filter).arg("--test-threads=1").env(child_env, "1");
+        cmd.arg(&filter).arg("--test-threads=1").args(extra_args);
+        if let Some(child_env) = child_env {
+            cmd.env(child_env, "1");
+        }
         if let Some(manifest) = std::env::var_os("CARGO_MANIFEST_DIR") {
             cmd.env("CARGO_MANIFEST_DIR", manifest);
         }
@@ -97,6 +108,13 @@ pub fn process_module_failures(child_env: &str, modules: &[&str]) -> Vec<String>
 /// Assert that every process-isolated module passes in its own child process.
 pub fn assert_process_modules(child_env: &str, modules: &[&str]) {
     let failed = process_module_failures(child_env, modules);
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// Assert ignored legacy process-isolated modules without changing their
+/// `#[ignore]` semantics. New suites should use the filter-aware model instead.
+pub fn assert_ignored_process_modules(modules: &[&str]) {
+    let failed = process_module_failures_with_args(None, modules, &["--ignored"]);
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
 
