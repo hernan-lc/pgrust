@@ -50,6 +50,9 @@ fn program() -> Program {
 
 #[test]
 fn a_slot_never_binds_a_site_only_serial_pipelines_drive() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::slots::set_bind_at_claim(true);
     let table = RangeTable::new(24, 10);
     table.at_claim.store(true, Ordering::Relaxed);

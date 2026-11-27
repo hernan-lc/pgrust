@@ -48,6 +48,9 @@ impl Drop for Armed {
 
 #[test]
 fn a_tiny_draw_with_no_statement_is_served_beside_a_full_big_lane() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(GIB, 128 * MIB);
     // the big lane (896 MiB) held whole by a draw past the buffer's per-draw cap: it takes the big lane, as before
     let big = try_region((896 * MIB) as usize).expect("the big lane's whole room");
@@ -76,6 +79,9 @@ fn no_trim(_: u64) -> u64 {
 
 #[test]
 fn a_tiny_draw_is_served_when_b_has_no_free_bytes_and_the_pool_is_mostly_free() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(GIB, 128 * MIB);
     // a 1536M stress cell: budget on with the reclaimer, B full (here a cache nothing can trim holding all of it),
     // the pool 19 % held: B's make_room came up short at every draw
@@ -113,6 +119,9 @@ fn a_tiny_draw_is_served_when_b_has_no_free_bytes_and_the_pool_is_mostly_free() 
 
 #[test]
 fn a_tiny_draw_is_served_past_the_governors_bar() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(GIB, 128 * MIB);
     // the resident bytes past the governor's bar: the big lane's take refuses every draw
     mcx::governor::publish(
@@ -132,6 +141,9 @@ fn a_tiny_draw_is_served_past_the_governors_bar() {
 
 #[test]
 fn a_solo_floor_is_seated_beside_a_small_statement_in_the_buffer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(64 * MIB, 16 * MIB);
     // a small statement on another session holds 4 MiB of the buffer
     let (seated, held) = (mpsc::channel(), mpsc::channel::<()>());

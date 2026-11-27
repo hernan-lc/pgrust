@@ -10,6 +10,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn a_leaders_draw_past_g_given_back_leaves_the_governor_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(1 << 30);

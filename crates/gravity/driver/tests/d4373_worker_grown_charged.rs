@@ -14,6 +14,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn a_workers_grown_draw_is_charged_on_its_statements_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(1 << 30);
@@ -53,6 +56,9 @@ fn a_workers_grown_draw_is_charged_on_its_statements_count() {
 
 #[test]
 fn a_workers_grown_draw_past_its_statements_limit_is_refused() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(1 << 30);

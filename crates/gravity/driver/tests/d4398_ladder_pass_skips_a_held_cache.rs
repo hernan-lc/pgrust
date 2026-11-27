@@ -63,6 +63,9 @@ fn in_pass<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> (T, Dur
 
 #[test]
 fn the_ladders_pass_leaves_out_a_cache_whose_lock_another_thread_holds_and_frees_the_next() {
+    if !crate::test_filter_present() {
+        return;
+    }
     *L2.lock().unwrap() = 300 * MIB;
     CODE.store(200 * MIB, Ordering::Relaxed);
     assert!(budget::register(

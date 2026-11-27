@@ -44,6 +44,9 @@ fn code_trim(to: u64) -> u64 {
 #[test]
 fn the_ladder_takes_the_catalog_l2_then_the_code_cache_after_the_caches_and_the_backstop_does_not()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     L2.store(300 * MIB, Ordering::Relaxed);
     CODE.store(200 * MIB, Ordering::Relaxed);
     // as production registers them: fixed hooks with no reclaim, and the ladder-only reclaim beside

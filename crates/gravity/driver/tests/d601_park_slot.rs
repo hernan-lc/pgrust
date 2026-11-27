@@ -27,6 +27,9 @@ fn done() {
 
 #[test]
 fn a_parked_slot_lets_another_session_in_and_comes_back_forced() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let want = Grant::of(8 * MIB);
     let a = POOL.admit(want, 1, 1, Duration::from_millis(10)).unwrap();
@@ -64,6 +67,9 @@ fn a_parked_slot_lets_another_session_in_and_comes_back_forced() {
 
 #[test]
 fn a_portal_closed_while_parked_leaks_no_slot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let want = Grant::of(8 * MIB);
     let a = POOL.admit(want, 1, 1, Duration::from_millis(10)).unwrap();

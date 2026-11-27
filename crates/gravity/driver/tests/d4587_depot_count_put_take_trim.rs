@@ -14,6 +14,9 @@ const WRAPPED: usize = 1 << 62;
 
 #[test]
 fn takes_puts_and_trims_never_wrap_the_depot_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     REGIONS.trim();
     let stop = Arc::new(AtomicBool::new(false));
     let ops = Arc::new(AtomicU64::new(0));

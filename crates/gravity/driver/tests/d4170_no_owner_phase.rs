@@ -94,6 +94,9 @@ fn own(merge: &dyn Merge) -> (Result<()>, u64) {
 /// One test: the pin counter is the process's.
 #[test]
 fn an_owner_fold_over_a_merge_with_no_owner_phase_refuses_by_name_and_pins_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // a wall the regrowth reaches in a few doublings
     TEST_OWNER_WALL.store(1 << 20, Ordering::Relaxed);
     for (what, merge) in [

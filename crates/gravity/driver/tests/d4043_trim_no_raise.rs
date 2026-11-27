@@ -61,6 +61,9 @@ fn program() -> Program {
 
 #[test]
 fn a_trimmed_grant_opens_its_own_split_whatever_the_history_learned() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = program();
     // the admission's grant at the cap (work_mem 2GB, hash_mem_multiplier 2) and the pool's trim of it to the floor
     let want = Grant::of(16 << 30)

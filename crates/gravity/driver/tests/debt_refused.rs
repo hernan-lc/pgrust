@@ -173,6 +173,9 @@ fn why(e: &Option<Error>) -> Option<NoSpill> {
 
 #[test]
 fn a_refused_debt_region_names_its_row_and_a_canceled_wait_is_the_cancel() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let none = GrowMerge(None);
     // the resident build: its grow on the leader (the IR's and the merge's) and on a worker, and its slot's open
     assert_eq!(
@@ -230,5 +233,8 @@ fn a_refused_debt_region_names_its_row_and_a_canceled_wait_is_the_cancel() {
 /// The reason rides in `OutOfMemory`'s padding: an `Error` is as large as before.
 #[test]
 fn an_error_is_no_larger() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(core::mem::size_of::<Error>(), 32);
 }

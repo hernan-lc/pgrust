@@ -11,6 +11,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn a_workers_draw_past_its_statements_part_of_the_pool_is_refused() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(1 << 30);

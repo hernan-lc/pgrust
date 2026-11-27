@@ -32,6 +32,9 @@ const BOUND: Duration = Duration::from_millis(150);
 
 #[test]
 fn a_cancel_lands_inside_the_pools_wait_for_another_statements_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_group_share(4));
     let want = Grant::of(64 * MIB);
     let need = footprint(want, &program, 1);

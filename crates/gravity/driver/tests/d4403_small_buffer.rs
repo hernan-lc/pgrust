@@ -59,6 +59,9 @@ fn small_holder(bytes: u64) -> (mpsc::Sender<()>, std::thread::JoinHandle<()>) {
 
 #[test]
 fn the_buffer_is_at_most_a_sixteenth_of_the_capacity_and_of_b_re_clamped_as_they_move() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(4 * GIB, mempolicy::admit::small_buffer_default());
     assert_eq!(POOL.reserve(), 128 * MIB, "128 MiB under a 4 GiB pool");
     POOL.arm(1150 * MIB);
@@ -96,6 +99,9 @@ fn the_buffer_is_at_most_a_sixteenth_of_the_capacity_and_of_b_re_clamped_as_they
 
 #[test]
 fn a_small_statement_waits_for_the_full_buffer_and_is_seated_when_a_holder_ends() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(512 * MIB, 32 * MIB);
     assert_eq!(POOL.reserve(), 32 * MIB);
     let big = try_region((480 * MIB) as usize).expect("the big lane whole");
@@ -167,6 +173,9 @@ fn a_small_statement_waits_for_the_full_buffer_and_is_seated_when_a_holder_ends(
 
 #[test]
 fn a_small_statement_takes_the_big_lane_at_once_when_the_buffer_is_full() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(512 * MIB, 32 * MIB);
     let (end, holder) = small_holder(32 * MIB);
     let a = POOL
@@ -195,6 +204,9 @@ fn a_small_statement_takes_the_big_lane_at_once_when_the_buffer_is_full() {
 
 #[test]
 fn a_tiny_draw_waits_for_the_full_buffer_and_is_served_when_a_holder_ends() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed(512 * MIB, 32 * MIB);
     let big = try_region((480 * MIB) as usize).expect("the big lane whole");
     let (end, holder) = small_holder(32 * MIB);

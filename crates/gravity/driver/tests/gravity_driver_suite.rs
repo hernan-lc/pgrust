@@ -174,6 +174,77 @@ mod t_d3910_idle_cursor_no_wait;
 #[path = "d3910_suspend_lend.rs"]
 mod t_d3910_suspend_lend;
 
+#[path = "d3974_run_fences.rs"]
+mod t_d3974_run_fences;
+#[path = "d3982_worker_pool_fraction.rs"]
+mod t_d3982_worker_pool_fraction;
+#[path = "d3991_small_start.rs"]
+mod t_d3991_small_start;
+#[path = "d3992_backstop_reclaims.rs"]
+mod t_d3992_backstop_reclaims;
+#[path = "d3999_kept_cursors.rs"]
+mod t_d3999_kept_cursors;
+#[path = "d4043_trim_no_raise.rs"]
+mod t_d4043_trim_no_raise;
+#[path = "d4043_worker_purse.rs"]
+mod t_d4043_worker_purse;
+#[path = "d405_depot_lru.rs"]
+mod t_d405_depot_lru;
+#[path = "d4168_spool_past_grant.rs"]
+mod t_d4168_spool_past_grant;
+#[path = "d4170_no_owner_phase.rs"]
+mod t_d4170_no_owner_phase;
+#[path = "d4235_take_wait_cancel.rs"]
+mod t_d4235_take_wait_cancel;
+#[path = "d4298_ladder_tail.rs"]
+mod t_d4298_ladder_tail;
+#[path = "d4305_temp_file_error.rs"]
+mod t_d4305_temp_file_error;
+#[path = "d4306_cancel_scratch.rs"]
+mod t_d4306_cancel_scratch;
+#[path = "d4324_ladder_gate.rs"]
+mod t_d4324_ladder_gate;
+#[path = "d4353_protected_floor.rs"]
+mod t_d4353_protected_floor;
+#[path = "d4373_worker_grown_charged.rs"]
+mod t_d4373_worker_grown_charged;
+#[path = "d4398_ladder_pass_skips_a_held_cache.rs"]
+mod t_d4398_ladder_pass_skips_a_held_cache;
+#[path = "d4403_small_buffer.rs"]
+mod t_d4403_small_buffer;
+#[path = "d4403_tiny_draws.rs"]
+mod t_d4403_tiny_draws;
+#[path = "d4425_reload_no_wait.rs"]
+mod t_d4425_reload_no_wait;
+#[path = "d4439_draw_wait_cap.rs"]
+mod t_d4439_draw_wait_cap;
+#[path = "d4439_temp_map_resident.rs"]
+mod t_d4439_temp_map_resident;
+#[path = "d4518_boxed_set_arenas.rs"]
+mod t_d4518_boxed_set_arenas;
+#[path = "d4587_depot_count_clear_race.rs"]
+mod t_d4587_depot_count_clear_race;
+#[path = "d4587_depot_count_put_take_trim.rs"]
+mod t_d4587_depot_count_put_take_trim;
+#[path = "d4630_bind_at_claim.rs"]
+mod t_d4630_bind_at_claim;
+#[path = "d4725_serial_skip.rs"]
+mod t_d4725_serial_skip;
+#[path = "d4768_removed_sets.rs"]
+mod t_d4768_removed_sets;
+#[path = "d4795_past_g_given_back.rs"]
+mod t_d4795_past_g_given_back;
+#[path = "d4920_in_list_sets.rs"]
+mod t_d4920_in_list_sets;
+#[path = "d559_arms_slot_reuse.rs"]
+mod t_d559_arms_slot_reuse;
+#[path = "d601_park_slot.rs"]
+mod t_d601_park_slot;
+#[path = "d622_overdraw.rs"]
+mod t_d622_overdraw;
+#[path = "debt_refused.rs"]
+mod t_debt_refused;
+
 pub(crate) fn test_filter_present() -> bool {
     if std::env::var_os("GRAVITY_DRIVER_ISO_CHILD").is_some() {
         return true;
@@ -233,6 +304,41 @@ const PROCESS_MODULES: &[&str] = &[
     "d369_depot_fit",
     "d3910_idle_cursor_no_wait",
     "d3910_suspend_lend",
+    "d3974_run_fences",
+    "d3982_worker_pool_fraction",
+    "d3991_small_start",
+    "d3992_backstop_reclaims",
+    "d3999_kept_cursors",
+    "d4043_trim_no_raise",
+    "d4043_worker_purse",
+    "d405_depot_lru",
+    "d4168_spool_past_grant",
+    "d4170_no_owner_phase",
+    "d4235_take_wait_cancel",
+    "d4298_ladder_tail",
+    "d4305_temp_file_error",
+    "d4306_cancel_scratch",
+    "d4324_ladder_gate",
+    "d4353_protected_floor",
+    "d4373_worker_grown_charged",
+    "d4398_ladder_pass_skips_a_held_cache",
+    "d4403_small_buffer",
+    "d4403_tiny_draws",
+    "d4425_reload_no_wait",
+    "d4439_draw_wait_cap",
+    "d4439_temp_map_resident",
+    "d4518_boxed_set_arenas",
+    "d4587_depot_count_clear_race",
+    "d4587_depot_count_put_take_trim",
+    "d4630_bind_at_claim",
+    "d4725_serial_skip",
+    "d4768_removed_sets",
+    "d4795_past_g_given_back",
+    "d4920_in_list_sets",
+    "d559_arms_slot_reuse",
+    "d601_park_slot",
+    "d622_overdraw",
+    "debt_refused",
 ];
 
 #[test]

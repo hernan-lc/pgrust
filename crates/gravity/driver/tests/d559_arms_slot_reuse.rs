@@ -75,6 +75,9 @@ fn two_runs() -> Program {
 
 #[test]
 fn each_run_on_a_reused_slot_number_holds_its_own_arms() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let program = Arc::new(two_runs());
     let mut derive = FakeDerive::ranges(RangeTable::new(4, 4));

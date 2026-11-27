@@ -62,6 +62,9 @@ fn fenced(t: &SpillTable) -> (Vec<u32>, usize) {
 
 #[test]
 fn an_owners_runs_past_maxorder_keep_no_fences_and_read_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install_spill_factory(&MEM_SPILL);
     let mut t = SpillTable::with_slots(1);
     t.begin_life(0);

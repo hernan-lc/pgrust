@@ -35,6 +35,9 @@ fn trim_to(to: u64) -> u64 {
 
 #[test]
 fn r2a_stops_at_the_protected_floor_and_r2b_takes_the_rest() {
+    if !crate::test_filter_present() {
+        return;
+    }
     HELD.store(2000 * MIB, Ordering::Relaxed);
     assert!(budget::register(
         Consumer::CondCache,

@@ -93,6 +93,9 @@ fn all_back() {
 
 #[test]
 fn a_workers_grow_past_its_w_draws_its_statements_unused_reservation() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     memledger::bind_backend(7, 4043);
     let acct = memledger::current();
@@ -206,6 +209,9 @@ fn a_workers_grow_past_its_w_draws_its_statements_unused_reservation() {
 /// second one's live workers (a count of the open sections; only the last close drains it).
 #[test]
 fn a_sections_close_leaves_the_purse_to_another_open_section() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let program = Arc::new(p_grow_share(4));
     let (mut d1, mut d2) = (
@@ -283,6 +289,9 @@ fn a_sections_close_leaves_the_purse_to_another_open_section() {
 /// room for. The witness runs the workers' draw between the road and the take.
 #[test]
 fn a_leaders_draw_whose_purse_the_workers_drew_after_its_road_was_read_goes_past_g() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _l = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let program = Arc::new(p_grow_share(4));
     let mut derive = FakeDerive::ranges(RangeTable::new(BLOCKS, PER_BLOCK));

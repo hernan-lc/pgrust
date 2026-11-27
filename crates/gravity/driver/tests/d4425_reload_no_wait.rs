@@ -70,6 +70,9 @@ fn resumed() {}
 
 #[test]
 fn a_reload_region_past_the_pool_maps_its_temp_file_with_no_wait() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FILE_ROAD),
         "this binary owns the process's spill factory"

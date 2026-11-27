@@ -29,6 +29,9 @@ fn resumed() {}
 
 #[test]
 fn a_statements_draw_waits_stop_at_the_cap_and_its_later_draws_take_their_road_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::mem::grant::set_mem_wait(paused, resumed);
     // a 25 ms budget: with no free a draw waits one budget, a statement four in all
     let budget = Duration::from_millis(25);

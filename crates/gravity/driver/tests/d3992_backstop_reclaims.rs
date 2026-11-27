@@ -34,6 +34,9 @@ fn trim_to(to: u64) -> u64 {
 
 #[test]
 fn the_backstop_reclaims_an_unmanaged_cache_down_to_its_floor() {
+    if !crate::test_filter_present() {
+        return;
+    }
     HELD.store(1000 * MIB, Ordering::Relaxed);
     assert!(budget::register(
         Consumer::CondCache,

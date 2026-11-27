@@ -76,6 +76,9 @@ unsafe extern "C-unwind" fn k_take(ctx: *mut gravity_abi::Ctx) -> i64 {
 
 #[test]
 fn a_refused_temp_file_raises_its_own_error() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FULL_DISK),
         "this binary owns the process's spill factory"

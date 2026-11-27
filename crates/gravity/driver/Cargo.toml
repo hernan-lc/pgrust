@@ -53,132 +53,12 @@ name = "b0_pool_follows_free_room"
 path = "tests/b0_pool_follows_free_room.rs"
 
 [[test]]
-name = "d4768_removed_sets"
-path = "tests/d4768_removed_sets.rs"
-
-[[test]]
-name = "d4920_in_list_sets"
-path = "tests/d4920_in_list_sets.rs"
-
-[[test]]
 name = "d1711_kernel_sites"
 path = "tests/d1711_kernel_sites.rs"
 
 [[test]]
-name = "d3974_run_fences"
-path = "tests/d3974_run_fences.rs"
-
-[[test]]
-name = "d3982_worker_pool_fraction"
-path = "tests/d3982_worker_pool_fraction.rs"
-
-[[test]]
-name = "d3991_small_start"
-path = "tests/d3991_small_start.rs"
-
-[[test]]
-name = "d3992_backstop_reclaims"
-path = "tests/d3992_backstop_reclaims.rs"
-
-[[test]]
-name = "d3999_kept_cursors"
-path = "tests/d3999_kept_cursors.rs"
-
-[[test]]
-name = "d4043_trim_no_raise"
-path = "tests/d4043_trim_no_raise.rs"
-
-[[test]]
-name = "d4043_worker_purse"
-path = "tests/d4043_worker_purse.rs"
-
-[[test]]
-name = "d405_depot_lru"
-path = "tests/d405_depot_lru.rs"
-
-[[test]]
-name = "d4168_spool_past_grant"
-path = "tests/d4168_spool_past_grant.rs"
-
-[[test]]
-name = "d4170_no_owner_phase"
-path = "tests/d4170_no_owner_phase.rs"
-
-[[test]]
-name = "d4235_take_wait_cancel"
-path = "tests/d4235_take_wait_cancel.rs"
-
-[[test]]
-name = "d4298_ladder_tail"
-path = "tests/d4298_ladder_tail.rs"
-
-[[test]]
-name = "d4305_temp_file_error"
-path = "tests/d4305_temp_file_error.rs"
-
-[[test]]
-name = "d4306_cancel_scratch"
-path = "tests/d4306_cancel_scratch.rs"
-
-[[test]]
-name = "d4324_ladder_gate"
-path = "tests/d4324_ladder_gate.rs"
-
-[[test]]
-name = "d4353_protected_floor"
-path = "tests/d4353_protected_floor.rs"
-
-[[test]]
-name = "d4373_worker_grown_charged"
-path = "tests/d4373_worker_grown_charged.rs"
-
-[[test]]
-name = "d4398_ladder_pass_skips_a_held_cache"
-path = "tests/d4398_ladder_pass_skips_a_held_cache.rs"
-
-[[test]]
-name = "d4403_small_buffer"
-path = "tests/d4403_small_buffer.rs"
-
-[[test]]
-name = "d4403_tiny_draws"
-path = "tests/d4403_tiny_draws.rs"
-
-[[test]]
-name = "d4425_reload_no_wait"
-path = "tests/d4425_reload_no_wait.rs"
-
-[[test]]
-name = "d4439_draw_wait_cap"
-path = "tests/d4439_draw_wait_cap.rs"
-
-[[test]]
-name = "d4439_temp_map_resident"
-path = "tests/d4439_temp_map_resident.rs"
-
-[[test]]
-name = "d4518_boxed_set_arenas"
-path = "tests/d4518_boxed_set_arenas.rs"
-
-[[test]]
 name = "d4554_keep_warm_depot"
 path = "tests/d4554_keep_warm_depot.rs"
-
-[[test]]
-name = "d4587_depot_count_clear_race"
-path = "tests/d4587_depot_count_clear_race.rs"
-
-[[test]]
-name = "d4587_depot_count_put_take_trim"
-path = "tests/d4587_depot_count_put_take_trim.rs"
-
-[[test]]
-name = "d4630_bind_at_claim"
-path = "tests/d4630_bind_at_claim.rs"
-
-[[test]]
-name = "d4725_serial_skip"
-path = "tests/d4725_serial_skip.rs"
 
 [[test]]
 name = "d4631_parked_lists"
@@ -187,26 +67,6 @@ path = "tests/d4631_parked_lists.rs"
 [[test]]
 name = "d4709_parked_set_regions"
 path = "tests/d4709_parked_set_regions.rs"
-
-[[test]]
-name = "d4795_past_g_given_back"
-path = "tests/d4795_past_g_given_back.rs"
-
-[[test]]
-name = "d559_arms_slot_reuse"
-path = "tests/d559_arms_slot_reuse.rs"
-
-[[test]]
-name = "d601_park_slot"
-path = "tests/d601_park_slot.rs"
-
-[[test]]
-name = "d622_overdraw"
-path = "tests/d622_overdraw.rs"
-
-[[test]]
-name = "debt_refused"
-path = "tests/debt_refused.rs"
 
 [[test]]
 name = "exact_draw_statement_cap"

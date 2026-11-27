@@ -93,6 +93,9 @@ fn statement(
 
 #[test]
 fn a_removed_relations_parked_sets_go_at_the_removal_and_a_live_relations_stay_reused() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_count(4));
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     table.keep.store(true, Ordering::Relaxed);

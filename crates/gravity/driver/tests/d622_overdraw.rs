@@ -35,6 +35,9 @@ fn admit(bytes: u64) -> gravity_driver::Reservation {
 
 #[test]
 fn a_nested_floor_past_a_full_pool_is_admitted_at_once_and_counted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let before = POOL.overdraws();
     // another statement holds the whole pool: a nested ask at wait 0 is refused (the D622 refusal's road before (A))
@@ -82,6 +85,9 @@ fn a_nested_floor_past_a_full_pool_is_admitted_at_once_and_counted() {
 
 #[test]
 fn an_overdrawn_admission_draws_under_its_own_grant() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     let other = admit(128 * MIB);
     let nested = POOL.admit_overdrawn(Grant::of(GRANT_FLOOR), GRANT_FLOOR, Overdraw::Nested);

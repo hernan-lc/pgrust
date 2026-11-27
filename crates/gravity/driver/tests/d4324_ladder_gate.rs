@@ -91,6 +91,9 @@ fn scratch_past() -> u64 {
 
 #[test]
 fn with_the_ladder_on_a_gate_climbs_then_waits_for_the_bytes_given_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     mcx::ladder::publish(mcx::ladder::ON, 1024 * MIB);
     let (reclaims, climbs, past) = (
@@ -130,6 +133,9 @@ fn with_the_ladder_on_a_gate_climbs_then_waits_for_the_bytes_given_back() {
 
 #[test]
 fn with_the_ladder_off_the_same_gate_overdrafts_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     mcx::ladder::publish(mcx::ladder::OFF, 1024 * MIB);
     let (reclaims, past) = (RECLAIMS.load(Relaxed), scratch_past());
@@ -188,6 +194,9 @@ fn full_and_spillable_until(after: Duration) -> std::thread::JoinHandle<()> {
 /// and asks the holders to spill (R4b) before it waits, and its wait for the bytes another statement gives back counts as R5.
 #[test]
 fn with_the_ladder_on_an_admission_climbs_then_waits_as_r5() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     mcx::ladder::publish(mcx::ladder::ON, 1024 * MIB);
     mcx::revoke::set_enabled(true);
@@ -234,6 +243,9 @@ fn with_the_ladder_on_an_admission_climbs_then_waits_as_r5() {
 
 #[test]
 fn with_the_ladder_off_an_admission_does_not_climb() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = armed();
     mcx::ladder::publish(mcx::ladder::OFF, 1024 * MIB);
     let (reclaims, climbs, r5) = (RECLAIMS.load(Relaxed), mcx::ladder::counts().1, r5_runs());

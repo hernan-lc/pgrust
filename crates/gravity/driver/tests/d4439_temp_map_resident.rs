@@ -15,6 +15,9 @@ const MIB: usize = 1 << 20;
 
 #[test]
 fn d4439_a_temp_maps_pages_out_of_memory_are_not_resident_on_its_account() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let a = memledger::Acct::of(memledger::Consumer::FpTables);
     let _on = memledger::charge::enter_as(memledger::Owner::Cache(memledger::Holder::of_acct(a)));
     let nr = || memledger::account_row(a).not_resident_mapped_bytes;

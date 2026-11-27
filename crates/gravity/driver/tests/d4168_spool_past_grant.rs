@@ -40,6 +40,9 @@ static FILE_ROAD: FileRoad = FileRoad;
 
 #[test]
 fn a_spool_region_past_w_and_g_is_refused_at_once_for_its_temp_file_road() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&FILE_ROAD),
         "this binary owns the process's spill factory"

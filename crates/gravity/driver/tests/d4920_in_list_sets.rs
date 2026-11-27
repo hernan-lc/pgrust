@@ -11,6 +11,9 @@ const SET: usize = 408;
 
 #[test]
 fn an_in_list_set_is_no_l1_and_every_other_draw_with_no_statement_still_is() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_GRAVITY_LEDGER", "abort");
     assert_eq!(mode(), Mode::Abort);
     POOL.gate(0);

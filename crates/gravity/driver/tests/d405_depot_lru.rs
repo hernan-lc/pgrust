@@ -20,6 +20,9 @@ fn drain() -> Vec<usize> {
 
 #[test]
 fn over_the_park_budget_a_put_evicts_the_least_recently_put_region_not_itself() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     assert_eq!(POOL.held(), 0, "a previous test left bytes held");

@@ -28,6 +28,9 @@ const CLAIMED: u16 = 2;
 #[test]
 fn a_slot_binds_at_its_first_claim_on_the_claiming_thread_and_a_slot_no_claim_reached_never_binds()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _switch = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
     let table = RangeTable::new(24, 10);
     table.at_claim.store(true, Ordering::Relaxed);
@@ -164,6 +167,9 @@ impl Merge for BoundAtOwn<'_> {
 /// owners rendered a text key through a source no bind had reached, and a count top's tiebreak kept other tie members.
 #[test]
 fn an_owner_of_a_slot_no_claim_reached_reads_its_site_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _switch = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
     gravity_driver::slots::set_bind_at_claim(true);
     let table = RangeTable::new(24, 10);

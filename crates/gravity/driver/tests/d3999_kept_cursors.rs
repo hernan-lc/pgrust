@@ -82,6 +82,9 @@ fn cycle(
 
 #[test]
 fn the_backstop_and_the_idle_shed_release_every_kept_cursor() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let program = Arc::new(p_count(4));
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     table.keep.store(true, Ordering::Relaxed);

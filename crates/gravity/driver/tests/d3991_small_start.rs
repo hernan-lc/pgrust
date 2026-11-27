@@ -26,6 +26,9 @@ fn admit(bytes: u64) -> Duration {
 
 #[test]
 fn a_start_within_the_grant_floor_does_not_wait_on_the_projection() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(1 << 30);

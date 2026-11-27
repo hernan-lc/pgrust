@@ -76,6 +76,9 @@ unsafe extern "C-unwind" fn k_pin(ctx: *mut gravity_abi::Ctx) -> i64 {
 
 #[test]
 fn a_scratch_refusal_in_a_canceled_call_is_the_cancel() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         install_spill_factory(&NO_FILE),
         "this binary owns the process's spill factory"
