@@ -55,6 +55,9 @@ fn op_in_use() -> usize {
 
 #[test]
 fn an_operator_arenas_chunks_are_the_pools_on_its_owner_once_each() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     in_statement(4801, |a| {
         let (q0, u0) = (pool_bytes(a), op_in_use());
@@ -112,6 +115,9 @@ fn an_operator_arenas_chunks_are_the_pools_on_its_owner_once_each() {
 
 #[test]
 fn an_uncharged_arena_keeps_the_allocators_road() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _t = serial();
     in_statement(4802, |a| {
         let q0 = pool_bytes(a);

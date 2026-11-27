@@ -882,6 +882,9 @@ fn panic_text(p: &Box<dyn std::any::Any + Send>) -> String {
 
 #[test]
 fn shims_match_the_fmgr_wrapper() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     fmgr_seams::get_fn_expr_argtype::set(fn_expr_argtype);
     let prev = std::panic::take_hook();
@@ -1147,6 +1150,9 @@ fn trunc(o: &Outcome) -> Outcome {
 
 #[test]
 fn checked_forms_match_the_typed_bodies() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let p = pools();
     for &a in &p.i32 {
         for &b in &p.i32 {
@@ -1208,6 +1214,9 @@ fn checked_forms_match_the_typed_bodies() {
 /// replay; a row whose division is behind a false branch mask never dirties the word.
 #[test]
 fn flag_word_replays_the_earlier_row_and_masks_branches() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let a = [10i32, i32::MAX, 5, 7];
     let b = [2i32, 1, 0, 0];
     let live = [true, true, true, false];

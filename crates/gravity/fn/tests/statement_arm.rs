@@ -38,6 +38,9 @@ fn upper_of(s: &str) -> Result<String, String> {
 
 #[test]
 fn an_armed_thread_gives_the_backend_answer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
     pg_locale::set_default_locale_builtin_utf8_for_tests();
@@ -65,6 +68,9 @@ fn an_armed_thread_gives_the_backend_answer() {
 /// re-arms each piece: a remembered "last applied" stamp skipped it, and the thread rendered timestamptz in the task's zone.
 #[test]
 fn the_same_stamp_rearms_a_thread_a_parallel_task_moved() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use adt_datetime::tz;
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
@@ -115,6 +121,9 @@ fn the_same_stamp_rearms_a_thread_a_parallel_task_moved() {
 /// next claim's IST row under Asia/Kolkata as +02 instead of +05:30.
 #[test]
 fn a_claim_that_moves_the_zone_drops_cached_abbreviations() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use adt_datetime::tz;
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
@@ -157,6 +166,9 @@ fn a_claim_that_moves_the_zone_drops_cached_abbreviations() {
 /// every collation passes.
 #[test]
 fn an_unarmed_collation_on_a_claim_is_a_named_error() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_fn::typesem::collation::check_worker_collation;
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
@@ -194,6 +206,9 @@ fn an_unarmed_collation_on_a_claim_is_a_named_error() {
 /// claim that moved nothing leaves the thread's default as it is.
 #[test]
 fn a_claim_puts_back_the_default_locale_it_moved() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
     pg_locale::set_default_locale_builtin_utf8_for_tests();

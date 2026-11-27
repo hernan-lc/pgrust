@@ -19,6 +19,9 @@ fn cstr(s: &str) -> CString {
 
 #[test]
 fn every_shim_declares_its_life() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for s in SHIMS.iter() {
         let life = gravity_fn::result_life::shim_life(s);
         match s.family {
@@ -45,6 +48,9 @@ fn every_shim_declares_its_life() {
 
 #[test]
 fn a_site_binds_the_tier_expr_binds() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     assert_eq!(result_life(INT4PL, true), ResultLife::ByValue);
     // textin(cstring) is a shim; CoerceViaIO's three-argument input call is not (D202's site)
@@ -70,6 +76,9 @@ fn a_site_binds_the_tier_expr_binds() {
 
 #[test]
 fn an_unlisted_builtin_is_until_next_call() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     for row in gravity_fn::ROWS
         .iter()
@@ -94,6 +103,9 @@ fn an_unlisted_builtin_is_until_next_call() {
 
 #[test]
 fn a_bound_site_carries_its_life_and_its_parent() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     let old = FmgrCall::bind(TEXTIN, 3, 0).unwrap();
     assert_eq!(old.result_life(), ResultLife::UntilNextCall);

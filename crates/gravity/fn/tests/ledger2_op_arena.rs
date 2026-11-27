@@ -27,6 +27,9 @@ fn in_statement(procno: u32, f: impl FnOnce(Acct) + Send + 'static) {
 
 #[test]
 fn ledger2_an_arenas_owner_holds_its_chunks_once_however_many_carves() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4070, |a| {
         let st = Owner::Statement {
             acct: a,
@@ -85,6 +88,9 @@ fn ledger2_an_arenas_owner_holds_its_chunks_once_however_many_carves() {
 
 #[test]
 fn ledger2_a_reset_gives_the_chunks_back_and_a_worker_arena_charges_the_same_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4071, |_| {
         let mut arena = OpArena::new(core::ptr::null_mut(), Kind::HashAgg, 0);
         let o = arena.owner();
@@ -125,6 +131,9 @@ fn ledger2_a_reset_gives_the_chunks_back_and_a_worker_arena_charges_the_same_own
 #[test]
 #[should_panic(expected = "does not own it")]
 fn ledger2_a_vector_grown_with_another_arena_panics() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let a = OpArena::new(core::ptr::null_mut(), Kind::Sort, 0);
     let b = OpArena::new(core::ptr::null_mut(), Kind::Sort, 0);
     let mut v: AVec<u64> = AVec::new();
@@ -138,6 +147,9 @@ fn ledger2_a_vector_grown_with_another_arena_panics() {
 #[test]
 #[should_panic(expected = "does not own it")]
 fn ledger2_a_vector_used_after_its_arenas_reset_panics() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut a = OpArena::new(core::ptr::null_mut(), Kind::Sort, 0);
     let mut v: AVec<u64> = AVec::new();
     v.push(&a, 1).unwrap();
@@ -148,6 +160,9 @@ fn ledger2_a_vector_used_after_its_arenas_reset_panics() {
 #[test]
 #[should_panic(expected = "live AMap")]
 fn ledger2_a_reset_with_a_live_map_panics() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut a = OpArena::new(core::ptr::null_mut(), Kind::HashAgg, 0);
     let mut m: AMap<u64, u64> = AMap::new(&a);
     for i in 0..1000 {
@@ -159,6 +174,9 @@ fn ledger2_a_reset_with_a_live_map_panics() {
 
 #[test]
 fn ledger2_a_map_drops_before_the_reset() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut a = OpArena::new(core::ptr::null_mut(), Kind::HashAgg, 0);
     {
         let mut m: AMap<u64, u64> = AMap::new(&a);
@@ -229,6 +247,9 @@ unsafe extern "C" fn spill(_ctx: *mut Ctx, op: u32, arg: u64) -> i64 {
 
 #[test]
 fn ledger2_with_a_host_the_chunks_are_asked_of_it_for_the_owner_and_given_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = ONE.lock().unwrap();
     let mut block = ProgramBlock {
         spill: word(Some(
@@ -289,6 +310,9 @@ fn ledger2_with_a_host_the_chunks_are_asked_of_it_for_the_owner_and_given_back()
 /// (never asked of the host: no road changes), each charged to it once; with no slot owner named there is none.
 #[test]
 fn ledger2_a_scratch_arena_is_the_slot_owners_child_on_the_allocators_chunks() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = ONE.lock().unwrap();
     in_statement(4072, |a| {
         let st = Owner::Statement {
@@ -355,6 +379,9 @@ fn ledger2_a_scratch_arena_is_the_slot_owners_child_on_the_allocators_chunks() {
 /// sit. `AVec::resize` keeps the first elements and fills the rest.
 #[test]
 fn convert1_a_scratch_of_arena_charges_the_slot_owner_itself_and_without_one_no_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4073, |a| {
         let st = Owner::Statement {
             acct: a,
@@ -404,6 +431,9 @@ fn convert1_a_scratch_of_arena_charges_the_slot_owner_itself_and_without_one_no_
 /// never asked of the host even where the worker's ctx has one, charged to the same owner.
 #[test]
 fn convert1_a_scratch_seed_keeps_the_allocators_road_on_a_worker() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = ONE.lock().unwrap();
     in_statement(4074, |a| {
         let st = Owner::Statement {
@@ -450,6 +480,9 @@ fn convert1_a_scratch_seed_keeps_the_allocators_road_on_a_worker() {
 /// `Kind::Region`; no host, no owner named, or a word 0 no `Kind` names: none.
 #[test]
 fn wave2_slot_owner_kind_reads_the_kind_beside_the_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = ONE.lock().unwrap();
     in_statement(4075, |a| {
         let st = Owner::Statement {
@@ -516,6 +549,9 @@ fn wave2_slot_owner_kind_reads_the_kind_beside_the_owner() {
 /// The carves are 64 MiB and never touched: address space, not resident memory.
 #[test]
 fn wave3_an_arena_draws_past_its_inline_chunk_table_its_overflow_charged_to_the_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4076, |a| {
         let st = Owner::Statement {
             acct: a,
@@ -580,6 +616,9 @@ fn wave3_an_arena_draws_past_its_inline_chunk_table_its_overflow_charged_to_the_
 /// an operator owner's the statement's; its worker seed carries the same.
 #[test]
 fn wave3_a_scratch_arena_carries_its_owners_release() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4077, |a| {
         let p = memledger::charge::new_owner_id();
         memledger::charge::portal_begin(p);

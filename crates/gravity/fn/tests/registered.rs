@@ -1,22 +1,17 @@
 //! The integration test files of gravity_fn: tests/*.rs and tests/*/main.rs, what cargo's autotests would build.
-//! Each is in exactly one of two places:
-//! - a module of the one test binary gravity_fn_suite (its root tests/gravity_fn_suite.rs says `#[path = "<file>"]`,
-//!   then `mod t_<stem>;`);
+//! Each is in exactly one of two compile-time places:
+//! - a module of the one test binary gravity_fn_suite (its root tests/gravity_fn_suite.rs says
+//!   `#[path = "<file>"]`, then `mod t_<stem>;`);
 //! - a [[test]] entry of this package's Cargo.toml, named <stem>, with `path = "tests/<file>"`.
 //!   Every listed file exists. The package has autotests = false, so an unlisted file would never compile or run. ct keys a
 //!   module's tests as the former target <stem>, so the module name must be t_<stem>.
-//!   A plain `cargo test -p gravity_fn` runs every module of the suite in ONE process, so a file is a module only if its tests
-//!   can share that process with every other module's. It must be standalone, and only such a file may be (or a [[test]]
-//!   with `required-features`, built only with its feature), if it is named like a binary of ct's serial tail (SERIAL: it
-//!   runs alone, its bounds are wall-clock time), if it has a #[global_allocator] or re-runs its own binary
-//!   (current_exe), if its text names state as process-wide or process-global, if it uses a `pub static` that holds state
-//!   (STATIC_SRCS, outside a thread_local! block, not a table of plain data or a unit struct's value), or if a code line
-//!   sets or reads process-wide state through a call (PROCESS_STATE, the package's RIG_STATE, or a
-//!   `<crate>_seams::<seam>::set(`). A module that never makes such a call may rely on the process's state being as its
-//!   own binary left it (a seam not installed, a GUC store not built), so one that does goes apart even when the call is
-//!   guarded to run once.
-//!   The suite's root and this file (its module t_registered) are not test files of the rule. The same guard, with its
-//!   package's SUITE, STATIC_SRCS and RIG_STATE, checks every package built this way.
+//!   Suite modules not listed in the root's PROCESS_MODULES share one process under plain `cargo test` and must pass
+//!   beside one another; standalone_reason explains what may not be there. PROCESS_MODULES entries need a fresh process:
+//!   their test bodies return immediately in the unfiltered parent through crate::test_filter_present(), and the root's
+//!   process_isolated_modules test reruns every module in a child process selected by its t_<stem>:: filter. ct already
+//!   invokes modules with that filter, so ct keeps one process per module and the same result keys. Even a PROCESS_MODULES
+//!   file may not have a #[global_allocator] or re-run its own binary: those still need their own [[test]] crate root.
+//!   The suite's root and this file (its module t_registered) are not test files of the rule.
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -182,6 +177,53 @@ fn standalone_reason(file: &str, src: &str, statics: &BTreeSet<String>) -> Optio
     None
 }
 
+/// Read a suite root's `#[path = "<file>"]` / `mod t_<stem>;` pairs as file -> module, with format errors.
+fn suite_modules(root: &Path, root_file: &str) -> (BTreeMap<String, String>, Vec<String>) {
+    let text = std::fs::read_to_string(root).unwrap_or_else(|e| panic!("{}: {e}", root.display()));
+    let mut suite = BTreeMap::new();
+    let mut bad = Vec::new();
+    let mut lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
+    while let Some(l) = lines.next() {
+        let Some(f) = l
+            .strip_prefix("#[path = \"")
+            .and_then(|r| r.strip_suffix("\"]"))
+        else {
+            continue;
+        };
+        let m = lines
+            .next()
+            .and_then(|m| m.strip_prefix("mod "))
+            .and_then(|m| m.strip_suffix(';'))
+            .unwrap_or("");
+        if m != format!("t_{}", stem(f)) {
+            bad.push(format!(
+                "{root_file}: {f} is `mod {m}`; write `mod t_{};` right after its #[path] line",
+                stem(f)
+            ));
+        }
+        if suite.insert(f.to_string(), m.to_string()).is_some() {
+            bad.push(format!("{root_file}: {f} is listed twice"));
+        }
+    }
+    (suite, bad)
+}
+
+/// The stems listed in a suite root's PROCESS_MODULES array.
+fn process_module_stems(text: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    let Some((_, rest)) = text.split_once("const PROCESS_MODULES") else {
+        return out;
+    };
+    let end = rest.find("];").unwrap_or(rest.len());
+    for line in rest[..end].lines() {
+        let line = line.trim();
+        if line.starts_with('"') && line.ends_with(',') && line.len() > 2 {
+            out.insert(line[1..line.len() - 2].to_string());
+        }
+    }
+    out
+}
+
 fn stem(file: &str) -> &str {
     file.strip_suffix("/main.rs")
         .or_else(|| file.strip_suffix(".rs"))
@@ -258,40 +300,42 @@ fn every_test_file_is_registered() {
         }
     }
 
-    // the modules of the suite (file -> module name)
+    // the modules of the shared and process-isolated suites (file -> module name)
     let root = dir.join(&root_file);
-    let text = std::fs::read_to_string(&root).unwrap_or_else(|e| panic!("{}: {e}", root.display()));
-    let mut suite = BTreeMap::new();
-    let mut lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
-    while let Some(l) = lines.next() {
-        let Some(f) = l
-            .strip_prefix("#[path = \"")
-            .and_then(|r| r.strip_suffix("\"]"))
-        else {
-            continue;
-        };
-        let m = lines
-            .next()
-            .and_then(|m| m.strip_prefix("mod "))
-            .and_then(|m| m.strip_suffix(';'))
-            .unwrap_or("");
-        if m != format!("t_{}", stem(f)) {
-            bad.push(format!(
-                "{root_file}: {f} is `mod {m}`; write `mod t_{};` right after its #[path] line",
-                stem(f)
-            ));
-        }
-        if suite.insert(f.to_string(), m.to_string()).is_some() {
-            bad.push(format!("{root_file}: {f} is listed twice"));
-        }
-    }
+    let (suite, suite_bad) = suite_modules(&root, &root_file);
+    bad.extend(suite_bad);
     if !suite.contains_key(GUARD) {
         bad.push(format!(
             "{root_file}: this guard ({GUARD}) is not its module t_registered"
         ));
     }
+    let root_text =
+        std::fs::read_to_string(&root).unwrap_or_else(|e| panic!("{}: {e}", root.display()));
+    let process_stems = process_module_stems(&root_text);
+    let mut shared = BTreeMap::new();
+    let mut iso = BTreeMap::new();
+    for (f, m) in suite {
+        if process_stems.contains(stem(&f)) {
+            iso.insert(f, m);
+        } else {
+            shared.insert(f, m);
+        }
+    }
+    for isostem in &process_stems {
+        if !iso.keys().any(|f| stem(f) == isostem) {
+            bad.push(format!(
+                "{root_file}: PROCESS_MODULES lists {isostem:?}, but there is no `mod t_{isostem};`"
+            ));
+        }
+    }
+    let suite = shared;
 
-    let listed: BTreeSet<String> = suite.keys().chain(targets.keys()).cloned().collect();
+    let listed: BTreeSet<String> = suite
+        .keys()
+        .chain(iso.keys())
+        .chain(targets.keys())
+        .cloned()
+        .collect();
     let missing: Vec<_> = files.difference(&listed).collect();
     let gone: Vec<_> = listed.difference(&files).collect();
     if !missing.is_empty() {
@@ -313,6 +357,11 @@ fn every_test_file_is_registered() {
             "{f} is both a module of {SUITE} and its own [[test]]: keep one"
         ));
     }
+    for f in iso.keys().filter(|f| targets.contains_key(*f)) {
+        bad.push(format!(
+            "{f} is both a module of a process-isolated suite and its own [[test]]: keep one"
+        ));
+    }
 
     // the process-wide statics
     let mut srcs = Vec::new();
@@ -328,9 +377,25 @@ fn every_test_file_is_registered() {
     }
     for f in files.iter().filter(|f| *f != GUARD && listed.contains(*f)) {
         let src = std::fs::read_to_string(dir.join(f)).unwrap_or_else(|e| panic!("{f}: {e}"));
-        match (suite.contains_key(f), standalone_reason(f, &src, &statics)) {
-            (true, Some(why)) => bad.push(format!("{f} {why}: it cannot share {SUITE}'s process; give it a [[test]] entry")),
-            (false, None) if !gated.contains(f) => bad.push(format!(
+        let in_shared = suite.contains_key(f);
+        let in_iso = iso.contains_key(f);
+        match (in_shared, in_iso, standalone_reason(f, &src, &statics)) {
+            (true, false, Some(why)) => bad.push(format!("{f} {why}: it cannot share {SUITE}'s process; put it in a process-isolated suite or give it a [[test]] entry")),
+            (false, true, _) => {
+                if let Some(pat) = ROOT_ONLY.iter().find(|p| src.contains(**p)) {
+                    bad.push(format!(
+                        "{f} has `{pat}`: it needs its own crate root even in a process-isolated suite"
+                    ));
+                }
+                let tests = src.matches("#[test]").count();
+                let guards = src.matches("crate::test_filter_present()").count();
+                if tests != guards {
+                    bad.push(format!(
+                        "{f} has {tests} #[test] functions but {guards} crate::test_filter_present() guards: every process-isolated test must return early in an unfiltered parent run"
+                    ));
+                }
+            }
+            (false, false, None) if !gated.contains(f) => bad.push(format!(
                 "{f} is its own [[test]] but has none of a name of {SERIAL:?}, {ROOT_ONLY:?}, {SAYS:?}, {PROCESS_STATE:?}, \
                  {RIG_STATE:?}, a seam set, a process-wide static or required-features: make it a module of {SUITE}"
             )),

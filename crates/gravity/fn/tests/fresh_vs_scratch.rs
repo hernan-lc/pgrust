@@ -173,6 +173,9 @@ fn numeric_images() -> Vec<Vec<u8>> {
 #[test]
 #[ignore = "bench: cargo test --release --test fresh_vs_scratch -- --ignored --nocapture"]
 fn fresh_vs_scratch() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     let ints: Vec<Datum> = (0..1024)
         .map(|i| Datum::from_i32(i * 7919 - 4_000_000))
@@ -257,6 +260,9 @@ fn fresh_vs_scratch() {
 #[test]
 #[ignore = "perf target: FMGR_ARM/FMGR_MODE/FMGR_FN select one arm"]
 fn one_arm() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     let ints: Vec<Datum> = (0..1024)
         .map(|i| Datum::from_i32(i * 7919 - 4_000_000))

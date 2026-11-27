@@ -796,6 +796,9 @@ fn each_out_args(funcid: u32) -> Option<[u32; 3]> {
 /// One test: the session time zone is per thread (`pg_timezone_initialize` in `install_seams`).
 #[test]
 fn srf_library_differential() {
+    if !crate::test_filter_present() {
+        return;
+    }
     library_entries_match_the_fmgr_set_protocol();
     emitted_kinds_model_matches_the_fmgr();
 }

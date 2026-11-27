@@ -113,6 +113,9 @@ unsafe fn payload(p: *const u8) -> Vec<u8> {
 /// One test: the default locale the seams set is per thread (srf_differential.rs's precedent).
 #[test]
 fn slot_bank_per_level() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     a_nested_levels_open_leaves_the_outer_slot_intact();
     one_level_reopens_its_slot();
