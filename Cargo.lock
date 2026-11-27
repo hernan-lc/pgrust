@@ -7842,6 +7842,7 @@ dependencies = [
  "pg_clock",
  "pgsync",
  "stack_depth_core",
+ "test_registry",
  "waiter",
 ]
 
@@ -14150,6 +14151,9 @@ dependencies = [
 [[package]]
 name = "pg_qsort"
 version = "0.0.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "pg_range"

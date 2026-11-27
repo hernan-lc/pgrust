@@ -11,6 +11,9 @@ path = "src/lib.rs"
 
 [dependencies]
 
+[dev-dependencies]
+test_registry = { path = "../test_registry" }
+
 [[test]]
 name = "pg_qsort_suite"
 path = "tests/pg_qsort_suite.rs"

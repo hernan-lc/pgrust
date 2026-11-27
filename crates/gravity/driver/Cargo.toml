@@ -32,6 +32,7 @@ allocator-api2 = { workspace = true }
 lz4_flex = { workspace = true }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 # the integration-test rig, compiled once (BD-12)
 gravity_driver_rig = { path = "../driver_rig" }
 # a built program's descriptors edited and set back (tests/common `V4Descs::thaw`; D4533: tests and rigs only)
