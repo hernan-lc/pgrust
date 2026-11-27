@@ -5,9 +5,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = Path("crates/_support/test_registry/src/lib.rs")
-# lowerv4_it is temporarily exempt: its tests live in ../lowerv4/tests and its
-# guard is a standalone target rather than a suite module.
-EXEMPT = {Path("crates/gravity/lowerv4_it/tests/registered.rs")}
 NEEDLES = {
     "fn standalone_reason(": "registration policy",
     "fn process_module_stems(": "PROCESS_MODULES parser",
@@ -16,7 +13,7 @@ NEEDLES = {
 bad = []
 for p in ROOT.glob("crates/**/*.rs"):
     rel = p.relative_to(ROOT)
-    if rel == SHARED or rel in EXEMPT or "postgres-18.6-reference" in rel.parts:
+    if rel == SHARED or "postgres-18.6-reference" in rel.parts:
         continue
     try:
         text = p.read_text()
