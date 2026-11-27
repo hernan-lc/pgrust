@@ -35,12 +35,18 @@ fn rows_in_every_mode(name: &str, want: &[&[Option<&str>]]) {
 /// srf-002 `SELECT generate_series(1, 3)`: one set over the Result's one row.
 #[test]
 fn one_series() {
+    if !crate::test_filter_present() {
+        return;
+    }
     rows_in_every_mode("srf-002", &[&[Some("1")], &[Some("2")], &[Some("3")]]);
 }
 
 /// srf-003 `SELECT generate_series(1, 3), generate_series(1, 2)`: lockstep, the shorter set NULL-padded (M5 L0-c (1)).
 #[test]
 fn two_series_in_lockstep() {
+    if !crate::test_filter_present() {
+        return;
+    }
     rows_in_every_mode(
         "srf-003",
         &[
@@ -54,6 +60,9 @@ fn two_series_in_lockstep() {
 /// srf-013 `SELECT generate_series(1, 5) OFFSET 2`: the OFFSET rows are produced and skipped after the set loop.
 #[test]
 fn offset_rows_are_produced_then_skipped() {
+    if !crate::test_filter_present() {
+        return;
+    }
     rows_in_every_mode("srf-013", &[&[Some("3")], &[Some("4")], &[Some("5")]]);
 }
 
@@ -62,6 +71,9 @@ fn offset_rows_are_produced_then_skipped() {
 /// plain Project) is not this kind.
 #[test]
 fn projectset_goldens_take_the_kind_and_a_plain_project_does_not() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for name in [
         "srf-002", "srf-003", "srf-004", "srf-005", "srf-012", "srf-013",
     ] {
@@ -79,6 +91,9 @@ fn projectset_goldens_take_the_kind_and_a_plain_project_does_not() {
 /// pg_proc seam).
 #[test]
 fn host_sets_declare_their_setfn_protocol() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for name in ["srf-011", "srf-008"] {
         let l = common::lower_fixture(&text(&format!("{name}.plan")))
             .expect("decomposes")
@@ -102,6 +117,9 @@ fn host_sets_declare_their_setfn_protocol() {
 /// where it refused by name as the srf.pl target-list form (e2e m5_pset_pl runs it).
 #[test]
 fn a_function_manager_set_is_marked_private_and_a_library_entry_is_not() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_kernels::ops::srf::entries::SETFN_PRIVATE;
     syscache_seams::pg_proc_proname::set(|_| Ok(None));
     syscache_seams::lookup_pg_proc_shape::set(|f| {

@@ -146,6 +146,9 @@ fn with_px(f: impl FnOnce(&mut Px<'_, '_>)) {
 
 #[test]
 fn no_expressions_and_shared_expressions_both_assemble() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rig = mcx::MemoryContext::new("GravityPlanRig");
     let cx = MemoryContext::new("core_px");
     let arena = Arena::new(1 << 20);
@@ -266,6 +269,9 @@ unsafe impl<'g> ExtG<'g> for Kept<'g> {
 
 #[test]
 fn each_face_owns_its_extension_slot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     with_px(|px| {
         assert!(px.ext::<KeyedState>(Face::Keyed).is_none());
         px.ext_mut::<KeyedState>(Face::Keyed).n += 2;
@@ -296,6 +302,9 @@ fn each_face_owns_its_extension_slot() {
 /// bytes given back; a slot holding it answers no other type.
 #[test]
 fn a_face_state_is_dropped_with_the_plan_context() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rig = mcx::MemoryContext::new("GravityPlanRig");
     let drops = std::rc::Rc::new(Cell::new(0));
     let before = rig.used();
@@ -328,6 +337,9 @@ fn a_face_state_is_dropped_with_the_plan_context() {
 
 #[test]
 fn frame_words_are_numbered_once_per_program() {
+    if !crate::test_filter_present() {
+        return;
+    }
     with_px(|px| {
         assert_eq!(px.add_words_site(), None, "no frame word, no words site");
         let open = WordKey::Open {
@@ -380,6 +392,9 @@ thread_local! {
 /// 100 is emitted.
 #[test]
 fn a_cancel_lands_between_two_pipelines() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rig = mcx::MemoryContext::new("GravityPlanRig");
     // the backend's seam (the server's is tcop's init_seams): the facade's `pending` reads the interrupt globals through it
     static BACKEND: std::sync::Once = std::sync::Once::new();

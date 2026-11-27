@@ -77,6 +77,9 @@ fn seed() -> Vec<(String, String, String)> {
 /// it).
 #[test]
 fn m8_seed_verdicts_and_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (rows, dir, write) = (
         seed(),
         common::milestone_dir(8),
@@ -127,6 +130,9 @@ const MIN_SEED: usize = 89;
 /// site (library / fmgr / PL / table function) is the server rig's.
 #[test]
 fn m8_rows_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let want: BTreeMap<String, String> = seed().into_iter().map(|(id, _, x)| (id, x)).collect();
     let host_raise = format!(
         "Raised({})",

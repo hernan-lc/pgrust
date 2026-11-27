@@ -79,6 +79,9 @@ fn seed() -> Vec<(String, String, String)> {
 /// rig's); a served row's IR matches `fixtures/m7/<fixture>.ir` (LOWERV4_PIN=write records it).
 #[test]
 fn m7_seed_verdicts_and_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (rows, dir, write) = (
         seed(),
         common::milestone_dir(7),
@@ -144,6 +147,9 @@ const JOIN_TYPES: [(&str, u32); 7] = [
 /// or type would test the wrong shape).
 #[test]
 fn m7_the_join_types() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut bad = Vec::new();
     let mut typed = 0;
     for (id, src, _) in seed() {
@@ -173,6 +179,9 @@ fn m7_the_join_types() {
 /// each M7 level): the census's M7 TPC-H bar statements. A census move that adds or removes one changes the pass.
 #[test]
 fn m7_scale_pass_list() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let t = std::fs::read_to_string(repo(
         "crates/gravity/lowerv4/testdata/gravity/lowerv4/census/serve.tsv",
     ))
@@ -220,6 +229,9 @@ const SCALE_PASS: [&str; 15] = [
 /// v5probe's count); a host site (library / fmgr / PL / table function) is the server rig's.
 #[test]
 fn m7_rows_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let (mut ran, mut goldens, mut bad) = (0, 0, Vec::new());
     for e in common::corpus(&common::milestone_dir(7))
@@ -273,6 +285,9 @@ fn m7_rows_against_the_oracle() {
 /// returned none.
 #[test]
 fn m7_rig_finishes_a_hash_build() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let e = common::corpus(&common::milestone_dir(7))
         .into_iter()

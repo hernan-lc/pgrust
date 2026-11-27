@@ -80,6 +80,9 @@ fn seed() -> Vec<(String, String, String)> {
 /// rig's); a served row's IR matches `fixtures/m5/<fixture>.ir` (LOWERV4_PIN=write records it).
 #[test]
 fn m5_seed_verdicts_and_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (rows, dir, write) = (
         seed(),
         common::milestone_dir(5),
@@ -155,6 +158,9 @@ fn calls_user_fn(text: &str) -> bool {
 /// serves a user SRF (no user catalog, D537: the server rig judges it).
 #[test]
 fn m5_user_srf_fixtures() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let tree = |t: &str| {
         t.split('{')
             .skip(1)
@@ -229,6 +235,9 @@ fn m5_user_srf_fixtures() {
 /// site (library / fmgr / PL / table function) is the server rig's.
 #[test]
 fn m5_rows_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let want: BTreeMap<String, String> = seed().into_iter().map(|(id, _, x)| (id, x)).collect();
     let host_raise = format!(
         "Raised({})",

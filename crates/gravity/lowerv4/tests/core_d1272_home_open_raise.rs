@@ -11,6 +11,9 @@ use gravity_abi::status::raise;
 
 #[test]
 fn a_failed_hosted_table_open_raises_host() {
+    if !crate::test_filter_present() {
+        return;
+    }
     pgtz::init_seams();
     xact_seams::get_current_sub_transaction_id::set(|| 1);
     pgtz::set_session_timezone(pgtz::pg_tzset_offset(0).expect("UTC offset zone"));

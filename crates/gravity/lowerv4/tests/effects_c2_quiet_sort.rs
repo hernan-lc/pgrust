@@ -50,6 +50,9 @@ fn gated_sort<'p>(stmt: &'p PlannedStmt<'p>) -> bool {
 
 #[test]
 fn a_gated_sort_reads_quiet_by_its_operators() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_lowerv4::frame::program::set_gate_stamps(true);
     let mut all = common::files(&common::plans_dir(), "plan");
     all.extend(

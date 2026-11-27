@@ -39,6 +39,9 @@ fn merge_fills<'p>(stmt: &'p PlannedStmt<'p>) -> (i32, i32) {
 
 #[test]
 fn a_feeder_that_checks_the_gate_is_not_gated() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_lowerv4::frame::program::set_gate_stamps(true);
     let text = std::fs::read_to_string(common::plans_dir().join("regress-full/merge-058.plan"))
         .expect("merge-058.plan");

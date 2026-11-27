@@ -89,6 +89,9 @@ fn seed() -> Vec<(String, String, String)> {
 /// Every entry of the two lists names a plan fixture, and no fixture is in two of them.
 #[test]
 fn m2_lists_name_fixtures_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut seen = BTreeMap::<String, &str>::new();
     let mut bad = Vec::new();
     for dir in ["rig_gaps.d", "oracle_gaps.d"] {
@@ -106,6 +109,9 @@ fn m2_lists_name_fixtures_once() {
 
 #[test]
 fn m2_seed_verdicts() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = seed();
     let mut bad = Vec::new();
     for (id, src, want) in &rows {
@@ -128,6 +134,9 @@ fn m2_seed_verdicts() {
 /// Each served seed row's IR against `fixtures/m2/<fixture>.ir`; LOWERV4_PIN=write records it.
 #[test]
 fn m2_ir_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (dir, write) = (
         common::milestone_dir(2),
         std::env::var("LOWERV4_PIN").is_ok_and(|v| v == "write"),
@@ -163,6 +172,9 @@ fn m2_ir_pins() {
 /// statement is the server runner's (`m2 driver` lines feed `rig.py report --crate`).
 #[test]
 fn m2_rows_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let want: BTreeMap<String, String> = seed().into_iter().map(|(id, _, x)| (id, x)).collect();
     let oracle_gaps = entries("oracle_gaps.d");
     // a backend always has a session zone (the goldens' initdb: UTC); the hosted datetime calls read it

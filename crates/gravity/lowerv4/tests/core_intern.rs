@@ -60,6 +60,9 @@ fn pass() {
 
 #[test]
 fn intern_set_bounded_by_static_texts() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let before = interned();
     pass();
     let grown = interned() - before;

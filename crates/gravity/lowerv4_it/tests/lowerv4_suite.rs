@@ -1,22 +1,13 @@
-//! lowerv4's integration tests (crates/gravity/lowerv4/tests/<stem>.rs) as ONE test binary, one module `t_<stem>` per file
-//! (BD-21). As 92 binaries, an edit under gravity_exec relinked and rewrote every one of them: on box 16 they were 3,242 of
-//! the 6,079 unit-s of that crate-test build, which is write-bound on the target volume. Now it is one link.
+//! lowerv4's integration tests (crates/gravity/lowerv4/tests/<stem>.rs) as ONE test binary, one module `t_<stem>` per file.
 //! ct (scripts/gravity-v5/ct_par.py) runs this binary once per module, in its own process, with that module's exact test
-//! names, and keys each result as the former target `<stem>`, so ct keys are the same as with one binary per file. Run
-//! one file with `cargo test -p gravity_lowerv4_it --test lowerv4_suite t_<stem>::`.
-//! A plain `cargo test -p gravity_lowerv4_it` runs every module in ONE process, so every module here must pass beside the
-//! others (main 2026-10-09T20:15:49Z: no false reds). A file stays its own [[test]] in Cargo.toml when it cannot share a
-//! process:
-//! - it has a #[global_allocator], which would become every module's allocator;
-//! - a test re-runs its own binary by exact test name (std::env::current_exe());
-//! - it sets process-wide seams or state directly: a `<crate>_seams::<seam>::set(`, pgtz::init_seams /
-//!   set_session_timezone, gravity_driver's install_spill_factory, gravity_dict's fp::install;
-//! - it pins IR (`ir_pins`), which depends on which seams the process has installed;
-//! - it counts the process-wide refusal intern set (`interned()`), which the other modules grow at the same time;
-//! - it switches lowerv4's gate stamps (`frame::program::set_gate_stamps`), which every lowering in the process reads.
-//!   The rig's own Once-guarded installs (RigCatalog::install_seams and the abort-check seam) are the same in every module
-//!   and stay shared. tests/registered.rs checks that every lowerv4 test file is in exactly one of the two places, by these
-//!   rules.
+//! names, and keys each result as the former target `<stem>`. Run one file with
+//! `cargo test -p gravity_lowerv4_it --test lowerv4_suite t_<stem>::`.
+//! Modules absent from PROCESS_MODULES share the unfiltered `cargo test` process and must pass beside the others. Modules
+//! listed in PROCESS_MODULES need a fresh process: their test bodies return immediately in the unfiltered parent, and
+//! process_isolated_modules reruns each of them here in a child process with its `t_<stem>::` filter. When ct already
+//! supplies that filter, the same bodies execute directly in ct's one-process-per-module invocation. A file stays its
+//! own [[test]] in Cargo.toml only when even that cannot work (its own crate root through #[global_allocator] or
+//! current_exe). tests/registered.rs checks that every lowerv4 test file is in exactly one of the places by these rules.
 #[path = "../../lowerv4/tests/agg_d1391_emit_numkey.rs"]
 mod t_agg_d1391_emit_numkey;
 #[path = "../../lowerv4/tests/agg_d1417_merge_counts.rs"]
@@ -179,3 +170,102 @@ mod t_subplan_m8_initplan;
 mod t_subplan_m8_subhash_lazy_consumes;
 #[path = "../../lowerv4/tests/topn_dc04_group_top_region.rs"]
 mod t_topn_dc04_group_top_region;
+
+#[path = "../../lowerv4/tests/agg_m6.rs"]
+mod t_agg_m6;
+#[path = "../../lowerv4/tests/core_d1272_home_open_raise.rs"]
+mod t_core_d1272_home_open_raise;
+#[path = "../../lowerv4/tests/core_intern.rs"]
+mod t_core_intern;
+#[path = "../../lowerv4/tests/core_m1.rs"]
+mod t_core_m1;
+#[path = "../../lowerv4/tests/core_px.rs"]
+mod t_core_px;
+#[path = "../../lowerv4/tests/effects_c2_feeder_gate.rs"]
+mod t_effects_c2_feeder_gate;
+#[path = "../../lowerv4/tests/effects_c2_quiet_sort.rs"]
+mod t_effects_c2_quiet_sort;
+#[path = "../../lowerv4/tests/hashjoin_d393_arms.rs"]
+mod t_hashjoin_d393_arms;
+#[path = "../../lowerv4/tests/hashjoin_m7.rs"]
+mod t_hashjoin_m7;
+#[path = "../../lowerv4/tests/nestloop_m8.rs"]
+mod t_nestloop_m8;
+#[path = "../../lowerv4/tests/scan_m2.rs"]
+mod t_scan_m2;
+#[path = "../../lowerv4/tests/sort_d4291_own_spill.rs"]
+mod t_sort_d4291_own_spill;
+#[path = "../../lowerv4/tests/sort_giveback_revoke.rs"]
+mod t_sort_giveback_revoke;
+#[path = "../../lowerv4/tests/sort_m3.rs"]
+mod t_sort_m3;
+#[path = "../../lowerv4/tests/srf_m5.rs"]
+mod t_srf_m5;
+#[path = "../../lowerv4/tests/srf_m5_pset.rs"]
+mod t_srf_m5_pset;
+
+pub(crate) fn test_filter_present() -> bool {
+    if std::env::var_os("GRAVITY_LOWERV4_IT_ISO_CHILD").is_some() {
+        return true;
+    }
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if matches!(
+            arg.as_str(),
+            "--test-threads" | "--format" | "--color" | "--logfile"
+        ) {
+            args.next();
+        } else if !arg.starts_with('-') {
+            return true;
+        }
+    }
+    false
+}
+
+const PROCESS_MODULES: &[&str] = &[
+    "agg_m6",
+    "core_d1272_home_open_raise",
+    "core_intern",
+    "core_px",
+    "core_m1",
+    "hashjoin_d393_arms",
+    "sort_d4291_own_spill",
+    "sort_giveback_revoke",
+    "hashjoin_m7",
+    "nestloop_m8",
+    "scan_m2",
+    "sort_m3",
+    "srf_m5",
+    "srf_m5_pset",
+    "effects_c2_quiet_sort",
+    "effects_c2_feeder_gate",
+];
+
+#[test]
+fn process_isolated_modules() {
+    let exe = std::env::current_exe().expect("current test executable");
+    let mut failed = Vec::new();
+    for stem in PROCESS_MODULES {
+        let filter = format!("t_{stem}::");
+        let out = std::process::Command::new(&exe)
+            .arg(&filter)
+            .arg("--test-threads=1")
+            .env("CARGO_MANIFEST_DIR", env!("CARGO_MANIFEST_DIR"))
+            .env("GRAVITY_LOWERV4_IT_ISO_CHILD", "1")
+            .output()
+            .unwrap_or_else(|e| panic!("spawn {stem}: {e}"));
+        if !out.status.success() {
+            failed.push(format!(
+                "{stem} rc={:?}
+stdout:
+{}
+stderr:
+{}",
+                out.status.code(),
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

@@ -28,6 +28,9 @@ fn first_serve() -> BTreeMap<String, String> {
 /// Each lowered M1 fixture's IR against its pin; a fixture with no pin yet is listed (LOWERV4_PIN=write records it).
 #[test]
 fn ir_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (first, dir) = (first_serve(), common::milestone_dir(1));
     let write = std::env::var("LOWERV4_PIN").is_ok_and(|v| v == "write");
     let (mut same, mut unpinned, mut diff) = (0, BTreeSet::new(), Vec::new());
@@ -67,6 +70,9 @@ fn ir_pins() {
 /// (text.memmem claims, like_bound, lower_like, text_frame, the RE2 dispatch) is off, so the pins never held them.
 #[test]
 fn the_rig_lowers_as_a_utf8_database() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (_, text) = common::files(&common::plans_dir(), "plan")
         .into_iter()
         .find(|(n, _)| n == "fieldobs-007")
@@ -92,6 +98,9 @@ fn the_rig_lowers_as_a_utf8_database() {
 /// a wrong answer (served coverage is v5probe's count).
 #[test]
 fn result_fixtures_run_through_the_driver() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (mut ran, mut bad) = (0, Vec::new());
     for e in common::corpus(&common::milestone_dir(1))
         .into_iter()
@@ -138,6 +147,9 @@ fn result_fixtures_run_through_the_driver() {
 /// the refusal). Lowering is not execution, so the report labels these counts a proxy.
 #[test]
 fn census_lowering_proxy() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (mut n, mut ok) = (0, 0);
     for (name, text) in common::files(&common::plans_dir(), "plan") {
         let Some(r) = common::lower_fixture(&text) else {
@@ -158,6 +170,9 @@ fn census_lowering_proxy() {
 /// into a Bug refusal.
 #[test]
 fn census_fixtures_refuse_no_bug() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bugs: Vec<String> = common::files(&common::plans_dir(), "plan")
         .into_iter()
         .filter_map(|(name, text)| match common::lower_fixture(&text) {

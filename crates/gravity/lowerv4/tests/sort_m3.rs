@@ -73,6 +73,9 @@ fn seed() -> Vec<(String, String, String)> {
 /// Every entry of the two lists names a plan fixture, and no fixture is in two of them.
 #[test]
 fn m3_lists_name_fixtures_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut seen = BTreeMap::<String, String>::new();
     let mut bad = Vec::new();
     for dir in ["rig_gaps.d", "oracle_gaps.d"] {
@@ -94,6 +97,9 @@ fn m3_lists_name_fixtures_once() {
 
 #[test]
 fn m3_seed_verdicts() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = seed();
     let mut bad = Vec::new();
     for (id, src, want) in &rows {
@@ -121,6 +127,9 @@ fn m3_seed_verdicts() {
 /// Each served seed row's IR against `fixtures/m3/<fixture>.ir`; LOWERV4_PIN=write records it.
 #[test]
 fn m3_ir_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (dir, write) = (
         common::milestone_dir(3),
         std::env::var("LOWERV4_PIN").is_ok_and(|v| v == "write"),
@@ -196,6 +205,9 @@ fn seams() {
 /// (straight, stop / resume, cancel, SCRIBBLE), compared by its order class (the tie rule: `m3_tie_order_rule`).
 #[test]
 fn m3_rows_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let oracle_gaps = entries("oracle_gaps.d");
     seams();
     let (mut ran, mut bad) = (0, Vec::new());
@@ -230,6 +242,9 @@ fn m3_rows_against_the_oracle() {
 /// base's emit does (Unsupported: the server runner's statement, judged there) where it raised a bare error before.
 #[test]
 fn d4620_cascade_runs_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let names = [
         "regress-full-groupingsets-041",
@@ -272,6 +287,9 @@ fn d4620_cascade_runs_against_the_oracle() {
 /// any of its members (PG's rows without the LIMIT decide), and an error against a value is WRONG.
 #[test]
 fn m3_tie_order_rule() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let row = |a: &str, b: &str| vec![Some(a.to_owned()), Some(b.to_owned())];
     let rows = |r: &[(&str, &str)]| Outcome::Rows(r.iter().map(|x| row(x.0, x.1)).collect());
     let cols = ["a".to_owned(), "b".to_owned()];
@@ -334,6 +352,9 @@ fn m3_tie_order_rule() {
 /// (`jsonb_field_any`) stays only as the fallback an undecoded array takes.
 #[test]
 fn d564_in_list_decodes_once_per_call() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let text = plan_text("bench-098").expect("bench-098's plan");
     let l = common::lower_fixture(&text)
         .expect("decomposes")

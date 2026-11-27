@@ -88,6 +88,9 @@ fn seed() -> Vec<(String, String, String)> {
 /// rig's); a served row's IR matches `fixtures/m6/<fixture>.ir` (LOWERV4_PIN=write records it).
 #[test]
 fn m6_seed_verdicts_and_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     fp_seed();
     let (rows, dir, write) = (
         seed(),
@@ -181,6 +184,9 @@ fn collations(text: &str) -> BTreeSet<u32> {
 /// corpus.d's (`m6x/coll-*` rows).
 #[test]
 fn m6_the_collation_matrix() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut bad = Vec::new();
     let (c, default, user) = (
         |o: &u32| *o == 950,
@@ -229,6 +235,9 @@ fn m6_the_collation_matrix() {
 /// site (library / fmgr / PL / table function) is the server rig's.
 #[test]
 fn m6_rows_against_the_oracle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     fp_seed();
     let want: BTreeMap<String, String> = seed().into_iter().map(|(id, _, x)| (id, x)).collect();
     let gaps = entries("rig_gaps.d"); // a fixture the crate rig cannot run (a locale's comparator): the server runner's

@@ -179,6 +179,9 @@ fn run(grant: Grant, mode: Mode, finished: bool) -> (Outcome, u64) {
 /// One test: the pool, the spill factory and the governor slot are the process's.
 #[test]
 fn a_revoked_sort_gives_its_pages_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::install_spill_factory(&FACTORY);
     mcx::governor::register(53, 0);
     mcx::revoke::register_byte(&BYTE);

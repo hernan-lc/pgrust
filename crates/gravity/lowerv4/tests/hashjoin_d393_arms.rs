@@ -128,6 +128,9 @@ fn serial(program: &Arc<Program>) -> Vec<Vec<u64>> {
 
 #[test]
 fn a_folds_arms_continue_one_slot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = BLOCKS * PER_BLOCK;
     let sum: u64 = (0..rows).sum();
     assert_eq!(
@@ -204,6 +207,9 @@ fn mixed(arms: [bool; 2]) -> Vec<Vec<u64>> {
 
 #[test]
 fn a_folds_arms_continue_one_slot_across_sections() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = BLOCKS * PER_BLOCK;
     let sum: u64 = (0..rows).sum();
     for arms in [[false, true], [true, false], [true, true]] {
@@ -338,6 +344,9 @@ fn keyed_as(
 
 #[test]
 fn a_keyed_ends_arms_own_every_arms_groups() {
+    if !crate::test_filter_present() {
+        return;
+    }
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
         gravity_driver::install_spill_factory(&MEM_SPILL);
@@ -382,6 +391,9 @@ fn a_keyed_ends_arms_own_every_arms_groups() {
 /// cover the grown resident region.
 #[test]
 fn a_resident_keyed_ends_arms_own_every_arms_groups() {
+    if !crate::test_filter_present() {
+        return;
+    }
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
         gravity_driver::install_spill_factory(&MEM_SPILL);
