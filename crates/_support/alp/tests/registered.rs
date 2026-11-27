@@ -1,7 +1,9 @@
 //! Registration guard for alp_suite. The policy implementation lives in
 //! test_registry; this file keeps only the crate-specific lists.
 
-use test_registry::{assert_registered, RegistryConfig, PACKAGE_TESTS};
+use test_registry::{
+    GuardLocation, PACKAGE_TESTS, RegistryConfig, StandalonePolicy, assert_registered,
+};
 
 const SUITE: &str = "alp_suite";
 const GUARD: &str = "registered.rs";
@@ -74,6 +76,8 @@ const CONFIG: RegistryConfig = RegistryConfig {
     mutable: &MUTABLE,
     paths: PACKAGE_TESTS,
     min_files: 1,
+    guard_location: GuardLocation::SuiteModule,
+    standalone_policy: StandalonePolicy::AnyDocumentedReason,
     min_shared_modules: 3,
 };
 

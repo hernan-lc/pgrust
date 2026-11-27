@@ -27,6 +27,28 @@ pub const PACKAGE_TESTS: RegistryPaths = RegistryPaths {
     manifest_path_prefix: "tests/",
 };
 
+/// Where the registration guard itself is compiled.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum GuardLocation {
+    /// The guard is `mod t_registered` in the suite binary.
+    SuiteModule,
+    /// The guard is its own `[[test]]` target. This is useful for test-only
+    /// packages whose integration test sources live outside the package.
+    StandaloneTarget,
+}
+
+/// When a test file may remain its own `[[test]]` target.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum StandalonePolicy {
+    /// Any reason recognized by the registration policy may justify a
+    /// standalone target.
+    AnyDocumentedReason,
+    /// Only requirements of the crate root itself (for example a global
+    /// allocator or current_exe) may justify a standalone target. Process-wide
+    /// state must use PROCESS_MODULES instead.
+    RootOnly,
+}
+
 /// Crate-specific policy for one registered integration-test suite.
 #[derive(Clone, Copy)]
 pub struct RegistryConfig {
@@ -42,6 +64,8 @@ pub struct RegistryConfig {
     pub paths: RegistryPaths,
     pub min_files: usize,
     pub min_shared_modules: usize,
+    pub guard_location: GuardLocation,
+    pub standalone_policy: StandalonePolicy,
 }
 
 pub const STANDARD_ROOT_ONLY: &[&str] = &["#[global_allocator]", "current_exe("];
@@ -315,6 +339,7 @@ fn manifest_tests(
     BTreeMap<String, String>,
     BTreeSet<String>,
     bool,
+    bool,
     Vec<String>,
 ) {
     let toml = std::fs::read_to_string(me.join("Cargo.toml")).unwrap();
@@ -352,6 +377,7 @@ fn manifest_tests(
     let mut targets = BTreeMap::new();
     let mut gated = BTreeSet::new();
     let mut suite_target = false;
+    let mut guard_target = false;
     for (n, path, g) in entries {
         let Some(path) = path else {
             bad.push(format!(
@@ -362,6 +388,26 @@ fn manifest_tests(
         if path == format!("tests/{root_file}") {
             if n == config.suite {
                 suite_target = true;
+            }
+            continue;
+        }
+        if path == format!("tests/{}", config.guard) {
+            match config.guard_location {
+                GuardLocation::StandaloneTarget => {
+                    if n == stem(config.guard) {
+                        guard_target = true;
+                    } else {
+                        bad.push(format!(
+                            "Cargo.toml: the guard [[test]] for tests/{} is named {n:?}; name it {:?}",
+                            config.guard,
+                            stem(config.guard)
+                        ));
+                    }
+                }
+                GuardLocation::SuiteModule => bad.push(format!(
+                    "Cargo.toml: the guard tests/{} is its own [[test]]; keep it as the suite module t_registered",
+                    config.guard
+                )),
             }
             continue;
         }
@@ -377,7 +423,7 @@ fn manifest_tests(
         }
         targets.insert(f.to_string(), n);
     }
-    (targets, gated, suite_target, bad)
+    (targets, gated, suite_target, guard_target, bad)
 }
 
 fn registration_errors_at(me: &Path, config: &RegistryConfig) -> Vec<String> {
@@ -395,8 +441,15 @@ fn registration_errors_at(me: &Path, config: &RegistryConfig) -> Vec<String> {
     }
     let mut bad = Vec::new();
 
-    let (targets, gated, suite_target, manifest_bad) = manifest_tests(me, config);
+    let (targets, gated, suite_target, guard_target, manifest_bad) = manifest_tests(me, config);
     bad.extend(manifest_bad);
+    if config.guard_location == GuardLocation::StandaloneTarget && !guard_target {
+        bad.push(format!(
+            "Cargo.toml: no [[test]] name = {:?} with path = \"tests/{}\"",
+            stem(config.guard),
+            config.guard
+        ));
+    }
     if !suite_target {
         bad.push(format!(
             "Cargo.toml: no [[test]] name = \"{}\" with path = \"tests/{root_file}\"",
@@ -415,7 +468,8 @@ fn registration_errors_at(me: &Path, config: &RegistryConfig) -> Vec<String> {
     let root = me.join("tests").join(&root_file);
     let (suite_all, suite_bad) = suite_modules(&root, &root_file, config.paths.suite_path_prefix);
     bad.extend(suite_bad);
-    if !suite_all.contains_key(config.guard) {
+    if config.guard_location == GuardLocation::SuiteModule && !suite_all.contains_key(config.guard)
+    {
         bad.push(format!(
             "{root_file}: this guard ({}) is not its module t_registered",
             config.guard
@@ -515,15 +569,42 @@ fn registration_errors_at(me: &Path, config: &RegistryConfig) -> Vec<String> {
                     ));
                 }
             }
-            (false, false, None) if !gated.contains(f) => bad.push(format!(
-                "{f} is its own [[test]] but has none of a name of {:?}, {:?}, {:?}, {:?}, {:?}, a seam set, a process-wide static or required-features: make it a module of {}",
-                config.serial,
-                config.root_only,
-                config.says,
-                config.process_state,
-                config.rig_state,
-                config.suite
-            )),
+            (false, false, reason) => {
+                if gated.contains(f) {
+                    continue;
+                }
+                let root_only = config.root_only.iter().find(|p| src.contains(**p));
+                match config.standalone_policy {
+                    StandalonePolicy::AnyDocumentedReason => {
+                        if reason.is_none() {
+                            bad.push(format!(
+                                "{f} is its own [[test]] but has none of a name of {:?}, {:?}, {:?}, {:?}, {:?}, a seam set, a process-wide static or required-features: make it a module of {}",
+                                config.serial,
+                                config.root_only,
+                                config.says,
+                                config.process_state,
+                                config.rig_state,
+                                config.suite
+                            ));
+                        }
+                    }
+                    StandalonePolicy::RootOnly => {
+                        if root_only.is_none() {
+                            if let Some(why) = reason {
+                                bad.push(format!(
+                                    "{f} {why}: put it in PROCESS_MODULES; only {:?} may keep its own crate root",
+                                    config.root_only
+                                ));
+                            } else {
+                                bad.push(format!(
+                                    "{f} is its own [[test]] but can share a process: make it a shared module of {}",
+                                    config.suite
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
             _ => {}
         }
     }
@@ -603,5 +684,129 @@ mod tests {
         unsafe { std::env::set_var("TEST_REGISTRY_TEST_CHILD", "1") };
         assert!(test_filter_present("TEST_REGISTRY_TEST_CHILD"));
         unsafe { std::env::remove_var("TEST_REGISTRY_TEST_CHILD") };
+    }
+
+    const NO_STRINGS: &[&str] = &[];
+    const ROOT_ONLY: &[&str] = &["#[global_allocator]", "current_exe("];
+    const PROCESS_STATE: &[&str] = &["pgtz::init_seams"];
+    const LOWERV4_LIKE_PATHS: RegistryPaths = RegistryPaths {
+        tests_dir: "../lowerv4/tests",
+        suite_path_prefix: "../../lowerv4/tests/",
+        manifest_path_prefix: "../lowerv4/tests/",
+    };
+    const LOWERV4_LIKE_CONFIG: RegistryConfig = RegistryConfig {
+        suite: "lowerv4_suite",
+        guard: "registered.rs",
+        static_srcs: NO_STRINGS,
+        rig_state: NO_STRINGS,
+        root_only: ROOT_ONLY,
+        says: NO_STRINGS,
+        serial: NO_STRINGS,
+        process_state: PROCESS_STATE,
+        mutable: NO_STRINGS,
+        paths: LOWERV4_LIKE_PATHS,
+        min_files: 0,
+        min_shared_modules: 0,
+        guard_location: GuardLocation::StandaloneTarget,
+        standalone_policy: StandalonePolicy::RootOnly,
+    };
+
+    fn write(path: &Path, text: &str) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    fn lowerv4_like_fixture(name: &str) -> PathBuf {
+        let base =
+            std::env::temp_dir().join(format!("test_registry_{name}_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let pkg = base.join("lowerv4_it");
+        let tests = base.join("lowerv4/tests");
+        write(
+            &pkg.join("Cargo.toml"),
+            r#"# a comment mentioning [[test]] must not create a target
+[package]
+name = "fixture"
+
+[lib]
+path = "../lowerv4/tests/common/mod.rs"
+
+[[test]]
+name = "registered"
+path = "tests/registered.rs"
+
+[[test]]
+name = "lowerv4_suite"
+path = "tests/lowerv4_suite.rs"
+
+[[test]]
+name = "alone"
+path = "../lowerv4/tests/alone.rs"
+"#,
+        );
+        write(&pkg.join("tests/registered.rs"), "");
+        write(
+            &pkg.join("tests/lowerv4_suite.rs"),
+            r#"#[path = "../../lowerv4/tests/shared.rs"]
+mod t_shared;
+#[path = "../../lowerv4/tests/iso.rs"]
+mod t_iso;
+
+const PROCESS_MODULES: &[&str] = &["iso"];
+"#,
+        );
+        write(&tests.join("common/mod.rs"), "");
+        write(&tests.join("shared.rs"), "#[test]\nfn shared_ok() {}\n");
+        write(
+            &tests.join("iso.rs"),
+            "fn setup() { pgtz::init_seams(); }\n#[test]\nfn iso_ok() {\n    if !crate::test_filter_present() {\n        return;\n    }\n}\n",
+        );
+        write(
+            &tests.join("alone.rs"),
+            "#[test]\nfn alone_ok() {\n    let _ = std::env::current_exe();\n}\n",
+        );
+        pkg
+    }
+
+    #[test]
+    fn lowerv4_like_layout_passes() {
+        let pkg = lowerv4_like_fixture("passes");
+        let errors = registration_errors_at(&pkg, &LOWERV4_LIKE_CONFIG);
+        assert!(errors.is_empty(), "{errors:#?}");
+    }
+
+    #[test]
+    fn lowerv4_like_layout_requires_iso_for_process_state() {
+        let pkg = lowerv4_like_fixture("shared_iso");
+        let root = pkg.join("tests/lowerv4_suite.rs");
+        let text = std::fs::read_to_string(&root).unwrap();
+        std::fs::write(
+            &root,
+            text.replace(
+                "const PROCESS_MODULES: &[&str] = &[\"iso\"];",
+                "const PROCESS_MODULES: &[&str] = &[];",
+            ),
+        )
+        .unwrap();
+        let errors = registration_errors_at(&pkg, &LOWERV4_LIKE_CONFIG);
+        assert!(
+            errors.iter().any(|e| e.contains("cannot share")),
+            "{errors:#?}"
+        );
+    }
+
+    #[test]
+    fn root_only_policy_rejects_unneeded_standalone() {
+        let pkg = lowerv4_like_fixture("standalone");
+        std::fs::write(
+            pkg.join("../lowerv4/tests/alone.rs"),
+            "#[test]\nfn alone_ok() {}\n",
+        )
+        .unwrap();
+        let errors = registration_errors_at(&pkg, &LOWERV4_LIKE_CONFIG);
+        assert!(
+            errors.iter().any(|e| e.contains("can share a process")),
+            "{errors:#?}"
+        );
     }
 }
