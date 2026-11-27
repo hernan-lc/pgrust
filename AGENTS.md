@@ -49,3 +49,11 @@ python3 scripts/check-workspace-deps.py --enforce
 Test suites that use `autotests = false` have a `tests/registered.rs` guard. New integration-test files must be added either to the suite root or as an explicit `[[test]]` target. Do not merge tests that use global allocators, process-wide seam state, environment mutation, `/proc`, cwd changes, custom harnesses, or incompatible pool/memory configuration.
 
 Termux currently uses the system Rust toolchain rather than the pinned rustup toolchain. As a result, `cargo lint` on a newer compiler can fail on newly introduced upstream lints or standard-library deprecations that do not exist under the pinned toolchain; treat that separately from compile validation. `cargo check --workspace --exclude fuzzgen --all-targets --locked` is the important broad compile gate available in Termux.
+
+
+DRY test infrastructure:
+
+- New `autotests = false` integration suites must use `test_registry` for registration guards and process-isolated child runners. Do not copy `standalone_reason`, `pub_statics`, `process_module_stems`, or coordinator implementations into a suite.
+- `gravity_lowerv4_it/tests/registered.rs` is temporarily exempt because its test sources live in `../lowerv4/tests` and its guard is a standalone target rather than a suite module.
+- Use `pg_errno` for new Unix/Windows-libc errno access instead of adding another `__errno`/`__errno_location`/`__error` cfg copy. Existing raw bindings in `common/ip`, `init_small::oom`, and `adt_float` are platform/FFI-special cases; migrate them only with target-specific validation.
+- Run `python3 scripts/check-test-registry-dry.py` after touching consolidated test suites.
