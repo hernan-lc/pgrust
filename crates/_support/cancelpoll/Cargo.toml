@@ -14,6 +14,9 @@ pgsync = { path = "../pgsync" }
 postgres_seams = { path = "../../backend/tcop/postgres_seams" }
 types_error = { path = "../types/types_error" }
 
+[dev-dependencies]
+test_registry = { path = "../test_registry" }
+
 # The integration tests that can share one process are modules of ONE test binary, cancelpoll_suite; ct keys each
 # module as the former target <stem>. Tests that need process isolation keep their own [[test]] entries;
 # tests/registered.rs enforces that every test file is in exactly one of the two places.

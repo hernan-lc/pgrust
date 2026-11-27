@@ -5,6 +5,8 @@ edition.workspace = true
 publish.workspace = true
 autotests = false
 
+[dev-dependencies]
+test_registry = { path = "../test_registry" }
 [[test]]
 name = "pagegive_suite"
 path = "tests/pagegive_suite.rs"

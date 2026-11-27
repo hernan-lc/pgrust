@@ -44,5 +44,6 @@ adt_timestamp = { path = "../../utils/adt/adt_timestamp" }
 adt_datetime = { path = "../../utils/adt/adt_datetime" }
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 mcx = { path = "../../../_support/mcx" }
 rmgr = { path = "../transam/rmgr" }

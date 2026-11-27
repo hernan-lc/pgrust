@@ -16,6 +16,9 @@ pgrc_format = { path = "../pgrc_format" }
 # The cluster sort's comparator (`pgrc_write::seal::cmp`), so a sorted merge orders rows exactly as the seal would.
 pgrc_write = { path = "../pgrc_write" }
 
+[dev-dependencies]
+test_registry = { path = "../../../../_support/test_registry" }
+
 # The integration tests that can share one process are modules of ONE test binary, pgrc_compact_suite; ct keys each
 # module as the former target <stem>. tests/registered.rs enforces the process-sharing rule.
 [[test]]

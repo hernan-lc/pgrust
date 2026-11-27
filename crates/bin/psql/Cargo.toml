@@ -9,6 +9,8 @@ autotests = false
 name = "psql"
 path = "src/main.rs"
 
+[dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 [[test]]
 name = "psql_suite"
 path = "tests/psql_suite.rs"

@@ -13,6 +13,8 @@ upstream-oracle = []
 name = "fadec-gen"
 path = "src/main.rs"
 
+[dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 [[test]]
 name = "tpde_fadec_gen_suite"
 path = "tests/tpde_fadec_gen_suite.rs"

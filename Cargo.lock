@@ -1466,6 +1466,9 @@ dependencies = [
 [[package]]
 name = "alp"
 version = "0.0.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "alter_seams"
@@ -3157,6 +3160,7 @@ dependencies = [
  "pg_clock",
  "pgsync",
  "postgres_seams",
+ "test_registry",
  "types_error",
 ]
 
@@ -12400,6 +12404,7 @@ name = "pagegive"
 version = "0.1.0"
 dependencies = [
  "libc",
+ "test_registry",
 ]
 
 [[package]]
@@ -14814,6 +14819,7 @@ dependencies = [
  "snapmgr",
  "table",
  "tableam_vocab",
+ "test_registry",
  "transam_seams",
  "types_core",
  "types_error",
@@ -14833,6 +14839,7 @@ version = "0.0.0"
 dependencies = [
  "pgrc_format",
  "pgrc_write",
+ "test_registry",
 ]
 
 [[package]]
@@ -15045,6 +15052,7 @@ dependencies = [
  "pgrc_read",
  "pgrc_write",
  "pgsync",
+ "test_registry",
 ]
 
 [[package]]
@@ -17082,6 +17090,7 @@ dependencies = [
  "pg_path",
  "saslprep",
  "scram_common",
+ "test_registry",
  "timingsafe_bcmp",
  "wchar",
 ]
@@ -17352,6 +17361,7 @@ dependencies = [
  "regex_core_seams",
  "seam_core",
  "stack_depth",
+ "test_registry",
  "types_core",
  "types_error",
  "unicode_case",
@@ -18153,6 +18163,7 @@ dependencies = [
  "standby",
  "storage_xlog",
  "stringinfo",
+ "test_registry",
  "types_brin",
  "types_core",
  "types_error",
@@ -21392,6 +21403,9 @@ dependencies = [
 [[package]]
 name = "tpde_fadec_gen"
 version = "0.1.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "tpde_function_writer"
