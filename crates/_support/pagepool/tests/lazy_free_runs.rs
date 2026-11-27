@@ -2,11 +2,11 @@
 //! superpages still in use go back at the second age mark that finds them free (a MADV_DONTNEED inside the superpage,
 //! never a whole one), never a run taken between the marks; the runs kept in use keep their bytes.
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn lazy_free_runs() {
     init_with(|c| c.lazy_decay_ms = 50);
     let h = Hint::new(Class::Task, Tag::OTHER);

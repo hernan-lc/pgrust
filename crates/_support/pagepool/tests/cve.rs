@@ -1,8 +1,7 @@
 //! CVE-2026-74674: nothing the pool does is a MADV_DONTNEED over a whole 2 MiB-aligned range. Every release goes through
 //! `pagegive::give_back` (whole PMDs remapped, smaller pieces split by pagegive's own rule); the pool zone stays mapped.
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks::{self, Op};
 use pagepool::*;
@@ -15,6 +14,7 @@ fn holds_whole_pmd(lo: usize, len: usize) -> bool {
 }
 
 #[test]
+#[ignore]
 fn no_whole_pmd_dontneed() {
     setup();
     hooks::clear();

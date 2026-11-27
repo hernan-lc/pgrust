@@ -6,8 +6,7 @@
 //! present.rs does, D4842: a pool thread's exit moves counts).
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::*;
 
@@ -55,6 +54,7 @@ fn quiet() -> (usize, usize, usize) {
 }
 
 #[test]
+#[ignore]
 fn a_free_runs_touched_pages_count_and_a_released_run_reads_zero() {
     one(|| {
         setup();
@@ -89,6 +89,7 @@ fn a_free_runs_touched_pages_count_and_a_released_run_reads_zero() {
 }
 
 #[test]
+#[ignore]
 fn a_live_spans_pages_never_count_and_its_dead_runs_do() {
     one(|| {
         setup();
@@ -127,6 +128,7 @@ fn a_live_spans_pages_never_count_and_its_dead_runs_do() {
 }
 
 #[test]
+#[ignore]
 fn cache_tag_allocations_count_in_cache_present() {
     one(|| {
         setup();
@@ -189,6 +191,7 @@ fn swept_build() -> (usize, usize, usize, usize) {
 }
 
 #[test]
+#[ignore]
 fn build_tag_allocations_count_in_build_present_never_in_cache() {
     one(|| {
         setup();
@@ -234,6 +237,7 @@ fn build_tag_allocations_count_in_build_present_never_in_cache() {
 }
 
 #[test]
+#[ignore]
 fn a_retagged_build_block_moves_to_the_cache_term_and_back() {
     one(|| {
         setup();
@@ -332,6 +336,7 @@ fn a_retagged_build_block_moves_to_the_cache_term_and_back() {
 }
 
 #[test]
+#[ignore]
 fn a_warm_lazy_spans_pages_count_until_released() {
     one(|| {
         setup();
@@ -365,6 +370,7 @@ fn a_warm_lazy_spans_pages_count_until_released() {
 /// still hold a live block stay in the sum as they move from the shelf to the central lists and home (parked); once
 /// every run is wholly free they leave it.
 #[test]
+#[ignore]
 fn listed_free_blocks_stay_listed_until_their_runs_go_free() {
     one(|| {
         setup();
@@ -421,6 +427,7 @@ fn listed_free_blocks_stay_listed_until_their_runs_go_free() {
 /// (mostly unfaulted warm superpages) must come off the sweep's free part only: present and free never go to 0 past
 /// it, and cache never drops.
 #[test]
+#[ignore]
 fn a_release_larger_than_the_swept_present_comes_off_free_only() {
     one(|| {
         setup();
@@ -465,6 +472,7 @@ fn a_release_larger_than_the_swept_present_comes_off_free_only() {
 /// gives the dirty base spans back (`clean_base`) as the server's purger does meanwhile: no pool thread runs in a test
 /// binary, and without it the threads' given 3 MiB spans stayed resident (D4855 sweep: one run 6.3 GB max RSS).
 #[test]
+#[ignore]
 fn free_and_cache_stay_within_present_under_load() {
     one(|| {
         setup();

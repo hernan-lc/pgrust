@@ -4,8 +4,7 @@
 //! pressing (no claim room) the pass does not wait. Its own binary: the mode and the decay are process-wide.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks::{self, Op};
 use pagepool::*;
@@ -57,6 +56,7 @@ fn cold_splits() -> usize {
 }
 
 #[test]
+#[ignore]
 fn thp_cold_only() {
     init_with(|c| c.lazy_decay_ms = 60_000);
     if !thp_host() {

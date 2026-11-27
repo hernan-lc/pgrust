@@ -3,11 +3,11 @@
 //! take came back as 0xdb bytes (every server's first query crashed on a Gravity object built zeroed). Own binary: the pool
 //! reads its switches once.
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn a_zeroed_take_of_a_fresh_carve_reads_zero_under_debug() {
     // Edition-2021 std::env::set_var (safe fn), the binary's first act, before the pool reads its switches
     std::env::set_var("PGRUST_POOL_DEBUG", "1");

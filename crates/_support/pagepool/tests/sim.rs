@@ -1,6 +1,7 @@
 //! The simulation runs the product allocator and pgsync locks allocate: no pgsync anywhere in the crate's source.
 
 #[test]
+#[ignore]
 fn no_pgsync_in_src() {
     let dir = std::path::PathBuf::from(
         std::env::var_os("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"),

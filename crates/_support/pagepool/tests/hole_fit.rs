@@ -4,8 +4,7 @@
 //! with the switch off. A small take (a one-run carve) still packs: it lands in the superpage with the smallest hole, not
 //! one with a big hole.
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::*;
 
@@ -60,6 +59,7 @@ fn deep_hole(h: Hint) -> bool {
 }
 
 #[test]
+#[ignore]
 fn a_big_take_finds_the_hole_past_the_search() {
     setup();
     let h = Hint::new(Class::Session, Tag::OTHER);

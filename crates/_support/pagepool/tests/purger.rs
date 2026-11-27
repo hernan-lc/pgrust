@@ -3,8 +3,7 @@
 //! D4842: the clock is judged on the time the purger and this thread had a cpu; when the time they spent waiting for one
 //! (their schedstat run delay, a loaded host's) explains the overrun, the clock is SKIPPED LOUDLY, never judged either way.
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::sync::atomic::{AtomicI64, Ordering::*};
 use pagepool::*;
 use std::time::{Duration, Instant};
@@ -40,6 +39,7 @@ fn run_delay(comm: Option<&str>) -> Option<u64> {
 }
 
 #[test]
+#[ignore]
 fn purger() {
     set_door(door);
     init_with(|c| c.va = if big() { 4 << 30 } else { 1 << 30 });

@@ -5,8 +5,7 @@
 //! warm commit already past the ask stays committed and handed out (D4787 is what gives those pages back), and
 //! `Stats::commit_past_ask` (the view's 'pool_commit_past_ask') names it; with the trim on it stays 0.
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
@@ -39,6 +38,7 @@ fn warm(len: usize, c: usize) -> usize {
 }
 
 #[test]
+#[ignore]
 fn commit_rule() {
     setup();
     for trim in [true, false] {

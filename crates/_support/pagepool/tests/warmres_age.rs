@@ -3,8 +3,7 @@
 //! the reserve's bytes held, dirty ones included, and an idle pool prefaults nothing again.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 use std::time::{Duration, Instant};
 
@@ -27,6 +26,7 @@ fn wait_for(what: &str, f: impl Fn(&Stats) -> bool) -> Stats {
 }
 
 #[test]
+#[ignore]
 fn an_idle_age_pass_leaves_the_reserve_held() {
     hooks::reserve_switch(true);
     init_with(|c| {

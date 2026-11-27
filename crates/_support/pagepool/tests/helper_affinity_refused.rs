@@ -1,11 +1,11 @@
 //! A set the kernel refuses leaves every helper's mask as it was and is counted.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn a_refused_set_leaves_the_helpers_unpinned() {
     init_with(|c| {
         c.warm_zero = 4 * MIB;

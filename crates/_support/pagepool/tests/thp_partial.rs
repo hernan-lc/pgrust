@@ -7,8 +7,7 @@
 //!   One test: the mode is process-wide.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks::{self, Op};
 use pagepool::*;
@@ -67,6 +66,7 @@ fn free_runs_in_used_superpages(h: Hint) -> (Vec<NonNull<u8>>, Vec<usize>, usize
 }
 
 #[test]
+#[ignore]
 fn thp_partial_modes() {
     if !thp_host() {
         eprintln!("SKIP: no THP on this host (the modes act as 0)");

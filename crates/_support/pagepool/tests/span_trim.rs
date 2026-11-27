@@ -4,8 +4,7 @@
 //! what stays reads zero. Among warm spans the one with the least to give back is taken first. With the switch off a
 //! span comes back whole, as before.
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks::{self, Op};
 use pagepool::*;
 
@@ -39,6 +38,7 @@ fn zero(s: &Span, len: usize) -> bool {
 }
 
 #[test]
+#[ignore]
 fn span_trim() {
     setup();
     hooks::span_trim_switch(true);

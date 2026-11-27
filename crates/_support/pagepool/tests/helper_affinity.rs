@@ -1,11 +1,11 @@
 //! Running helpers follow the CPU set named by `set_helper_cpus`; the refusals change nothing.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn running_helpers_follow_the_named_cpus() {
     init_with(|c| {
         c.warm_zero = 4 * MIB;

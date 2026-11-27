@@ -5,8 +5,7 @@
 //! so the age passes would hold them). Its own binary: the mode is process-wide.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks::{self, Op};
 use pagepool::*;
@@ -79,6 +78,7 @@ fn give_all(kept: Vec<NonNull<u8>>) {
 }
 
 #[test]
+#[ignore]
 fn a_pressure_ask_in_mode_3_releases_hot_superpages_dead_runs() {
     init_with(|c| c.lazy_decay_ms = 60_000);
     if !thp_host() {

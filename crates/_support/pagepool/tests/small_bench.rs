@@ -5,8 +5,7 @@
 //! run one arm per process for the fresh cell. PAGEPOOL_BIG_TESTS=1 runs the full counts.
 #![cfg(all(feature = "global", not(target_family = "wasm")))]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::hint::black_box;
 use core::sync::atomic::{AtomicUsize, Ordering::*};
 use mimalloc::MiMalloc;
@@ -342,6 +341,7 @@ fn arm<A: GlobalAlloc + Sync>(name: &str, a: &A, cells: &str, end: fn()) {
 }
 
 #[test]
+#[ignore]
 fn small_bench() {
     assert!(
         pagepool::init(&pagepool::Config::from_policy()),

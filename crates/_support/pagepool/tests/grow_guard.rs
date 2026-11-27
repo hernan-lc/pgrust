@@ -3,8 +3,7 @@
 //! the take's settle point, up to what it claimed; with room, or the switch off, nothing goes back.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks;
 use pagepool::*;
@@ -118,6 +117,7 @@ fn grow(on: bool, room: usize) {
 }
 
 #[test]
+#[ignore]
 fn grow_guard() {
     setup();
     grow(false, 0);

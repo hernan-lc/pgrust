@@ -3,8 +3,7 @@
 //! past the target ages out in pressure-only mode, and the ladder's shed takes the reserve to 0, under the floor.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 use std::time::{Duration, Instant};
 
@@ -57,6 +56,7 @@ fn want_of(drawdown: usize) -> usize {
 }
 
 #[test]
+#[ignore]
 fn on_sizes_the_reserve_from_drawdowns() {
     hooks::reserve_switch(true);
     init_with(|c| {

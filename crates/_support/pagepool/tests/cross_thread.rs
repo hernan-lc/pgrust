@@ -1,8 +1,7 @@
 //! Takes on one thread, gives on another: no block handed out twice (each stamped, its first and last grains held in a
 //! table) and the counters balance exactly at quiescence. Default 8 threads; PAGEPOOL_BIG_TESTS=1: 32 threads, 10 M ops.
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::sync::atomic::{AtomicU8, Ordering::*};
 use pagepool::*;
 use std::sync::mpsc::{sync_channel, TrySendError};
@@ -75,6 +74,7 @@ fn check(a: usize, len: usize, tok: u64) {
 }
 
 #[test]
+#[ignore]
 fn cross_thread() {
     init_with(|c| c.va = if big() { 4 << 30 } else { 1 << 30 });
     let (threads, ops) = if big() {

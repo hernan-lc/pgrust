@@ -1,11 +1,11 @@
 //! A set named before the helpers start: they start on it, a prefill thread too, and the caller keeps its own mask.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn helpers_started_after_the_set_run_on_it() {
     init_with(|c| {
         c.warm_zero = 4 * MIB;

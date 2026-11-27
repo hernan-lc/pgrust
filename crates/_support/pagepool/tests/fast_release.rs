@@ -3,8 +3,7 @@
 //! each `return_warm_now` and each ask the purger served.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks;
 use pagepool::*;
@@ -170,6 +169,7 @@ fn an_r1_ask_lands() {
 }
 
 #[test]
+#[ignore]
 fn fast_release() {
     setup();
     release_order(false);

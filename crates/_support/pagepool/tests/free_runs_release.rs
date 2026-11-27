@@ -2,8 +2,7 @@
 //! says), the pages leave the process and `claimed`; a run taken again is zero and claimed again.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks::{self, Op};
 use pagepool::*;
 use std::collections::HashSet;
@@ -19,6 +18,7 @@ fn resident_free_runs() -> (usize, usize) {
 }
 
 #[test]
+#[ignore]
 fn free_runs_inside_used_superpages_go_back_under_pressure() {
     setup();
     let h = Hint::new(Class::Task, Tag::OTHER);

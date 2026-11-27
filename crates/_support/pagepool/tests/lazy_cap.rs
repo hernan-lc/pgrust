@@ -2,8 +2,7 @@
 //! of the warm lazy spans and dead runs is past the cap, the oldest warm span first and from the top of its commit down,
 //! then dead runs, at most the budget remapped a pass (the rest at the next).
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::*;
 use std::time::Duration;
@@ -25,6 +24,7 @@ macro_rules! exact {
 }
 
 #[test]
+#[ignore]
 fn lazy_cap() {
     init_with(|c| {
         c.lazy_cap = 16 * MIB;

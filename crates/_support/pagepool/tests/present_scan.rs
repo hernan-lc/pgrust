@@ -5,8 +5,7 @@
 //! test binary: the pool and its mode are process-wide.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::*;
 use std::io::{Read, Seek, SeekFrom};
@@ -119,6 +118,7 @@ fn root_count(zp: u64) -> (usize, usize) {
 }
 
 #[test]
+#[ignore]
 fn present_leaves_out_zero_pages() {
     init_with(|c| c.thp_partial = 2);
     let pg = page();

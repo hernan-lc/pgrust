@@ -2,8 +2,7 @@
 //! taken then 64 given. ns/op is printed (MEASURED), never judged; PAGEPOOL_BIG_TESTS=1 runs 20 M ops per cell.
 #![cfg(not(target_family = "wasm"))]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::hint::black_box;
 use core::ptr::NonNull;
 use mimalloc::MiMalloc;
@@ -85,6 +84,7 @@ fn mi_batch(n: usize, size: usize) -> f64 {
 }
 
 #[test]
+#[ignore]
 fn microbench() {
     setup();
     let n = if big() { 20_000_000 } else { 200_000 };

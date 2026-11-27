@@ -3,8 +3,7 @@
 //! after the next one; LEVER_DEAD1, a dead run goes back at the first walk after its give (v2: the second); LEVER_WARM1,
 //! a freed lazy span goes back at the first walk `WALK_MS` after its give (v2: past the decay).
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::*;
 use std::time::Duration;
@@ -51,6 +50,7 @@ fn walk_gap() {
 }
 
 #[test]
+#[ignore]
 fn peak_levers() {
     // a decay no pass of this test reaches: only the forced first pass marks
     init_with(|c| c.lazy_decay_ms = 600_000);

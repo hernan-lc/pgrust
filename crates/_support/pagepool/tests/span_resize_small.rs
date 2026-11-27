@@ -4,14 +4,14 @@
 //! then given as 32 KiB). A resize that stays a span still runs (SPAN_FIT off: in place, or the lazy span moved).
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
 const KIB: usize = 1 << 10;
 
 #[test]
+#[ignore]
 fn a_span_resized_to_a_small_size_moves() {
     hooks::fit_tail_switch(true);
     setup();

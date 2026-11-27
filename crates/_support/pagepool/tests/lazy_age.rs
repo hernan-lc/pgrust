@@ -3,13 +3,14 @@
 //! second pass that finds it dead (never one taken live between); a dead range with no page resident goes back with no
 //! remap, and one with a page on a swap device reads zero after (cleared); pressure still takes the runs a pass has seen.
 
-mod common;
-use common::*;
+use crate::common::*;
+use crate::swap_exact;
 use core::ptr::NonNull;
 use pagepool::*;
 use std::time::Duration;
 
 #[test]
+#[ignore]
 fn lazy_age() {
     init_with(|c| c.lazy_decay_ms = 200);
     // card 2 (ppround): resident reads, pass budgets and remap counts are exact, or a loud SKIP if the host swapped

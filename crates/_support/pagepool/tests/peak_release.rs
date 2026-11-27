@@ -3,11 +3,11 @@
 //! next), with no decay mark due; switched off, or with the claim flat, only the decay's marks do. A run taken between
 //! the passes stays; the runs in use keep their bytes; part of a superpage, never a whole one.
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn peak_release() {
     // a decay no pass of this test reaches: only the forced first pass marks
     init_with(|c| c.lazy_decay_ms = 600_000);

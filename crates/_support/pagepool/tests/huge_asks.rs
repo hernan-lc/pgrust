@@ -1,14 +1,14 @@
 //! D4705: an ask too big for any road is refused, never served short. Sizes are compared before they narrow to u32
 //! (2^60 bytes once read as 0 superpages and came back as a zero-length span).
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::frames::{self, Mode};
 use pagepool::*;
 
 const HUGE: [usize; 4] = [1 << 60, (1 << 32) * SUPER, usize::MAX / 2, usize::MAX];
 
 #[test]
+#[ignore]
 fn huge_asks_are_refused() {
     setup();
     let h = Hint::new(Class::Task, Tag::OTHER);

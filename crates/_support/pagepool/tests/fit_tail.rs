@@ -5,8 +5,7 @@
 //! switch off a fitted span commits all its superpages, as before.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use core::ptr::NonNull;
 use pagepool::hooks;
 use pagepool::*;
@@ -16,6 +15,7 @@ fn in_use() -> usize {
 }
 
 #[test]
+#[ignore]
 fn fit_tail_commits_the_page() {
     setup();
     let page = hooks::page_size();

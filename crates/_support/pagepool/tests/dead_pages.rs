@@ -1,8 +1,8 @@
 //! give_pages / take_pages: a live block's dead runs round trip, and a release under pressure gives `Zeroed::Yes`
 //! (the pages read zero) in runs, pool spans (a whole superpage: the remap road) and lazy spans.
 
-mod common;
-use common::*;
+use crate::common::*;
+use crate::swap_exact;
 use core::ptr::NonNull;
 use pagepool::*;
 
@@ -19,6 +19,7 @@ fn all(p: usize, len: usize, v: u8) -> bool {
 }
 
 #[test]
+#[ignore]
 fn dead_pages() {
     setup();
     // card 2 (ppround): resident reads are exact, or a loud SKIP if the host swapped

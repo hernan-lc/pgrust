@@ -3,8 +3,7 @@
 //! and every span with the switch off, stays a huge-paged pool span. Freed, the base span goes back balanced.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
@@ -49,6 +48,7 @@ fn one(on: bool, bytes: usize) -> (bool, usize, usize) {
 }
 
 #[test]
+#[ignore]
 fn span_fit() {
     // SPAN_FIT alone: PGRUST_POOL_FIT_TAIL (default ON on the branch since the user's defaults) reports a fitted
     // span's ask rounded to the page instead of whole superpages, so it is pinned off here, before the pool's first

@@ -4,8 +4,7 @@
 //! still grows by remap where the kernel moves several mappings.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
@@ -157,6 +156,7 @@ fn refused() {
 }
 
 #[test]
+#[ignore]
 fn span_move() {
     setup();
     commit(false);

@@ -48,8 +48,24 @@ libmimalloc-sys = { workspace = true, features = ["override"] }
 # D4855: binaries whose checks read a process-wide pool count run their tests on the main thread (tests/one_thread)
 
 [[test]]
-name = "pagepool_suite"
-path = "tests/pagepool_suite.rs"
+name = "pagepool_suite_a"
+path = "tests/pagepool_suite_a.rs"
+
+[[test]]
+name = "pagepool_suite_b"
+path = "tests/pagepool_suite_b.rs"
+
+[[test]]
+name = "pagepool_suite_c"
+path = "tests/pagepool_suite_c.rs"
+
+[[test]]
+name = "pagepool_suite_d"
+path = "tests/pagepool_suite_d.rs"
+
+[[test]]
+name = "pagepool_suite_e"
+path = "tests/pagepool_suite_e.rs"
 
 [[test]]
 name = "age_claimer"
@@ -64,52 +80,16 @@ name = "by_arch_order"
 path = "tests/by_arch_order.rs"
 
 [[test]]
-name = "commit_rule"
-path = "tests/commit_rule.rs"
-
-[[test]]
-name = "cross_thread"
-path = "tests/cross_thread.rs"
-
-[[test]]
-name = "cve"
-path = "tests/cve.rs"
-
-[[test]]
-name = "dead_pages"
-path = "tests/dead_pages.rs"
-
-[[test]]
 name = "dead_runs_sweep"
 path = "tests/dead_runs_sweep.rs"
-
-[[test]]
-name = "debug_zero"
-path = "tests/debug_zero.rs"
-
-[[test]]
-name = "fast_release"
-path = "tests/fast_release.rs"
 
 [[test]]
 name = "faults"
 path = "tests/faults.rs"
 
 [[test]]
-name = "fit_tail"
-path = "tests/fit_tail.rs"
-
-[[test]]
 name = "frames"
 path = "tests/frames.rs"
-
-[[test]]
-name = "free_present"
-path = "tests/free_present.rs"
-
-[[test]]
-name = "free_runs_release"
-path = "tests/free_runs_release.rs"
 
 [[test]]
 name = "global_alloc"
@@ -146,32 +126,8 @@ name = "global_va_full"
 path = "tests/global_va_full.rs"
 
 [[test]]
-name = "grow_guard"
-path = "tests/grow_guard.rs"
-
-[[test]]
 name = "hatch"
 path = "tests/hatch.rs"
-
-[[test]]
-name = "helper_affinity"
-path = "tests/helper_affinity.rs"
-
-[[test]]
-name = "helper_affinity_early"
-path = "tests/helper_affinity_early.rs"
-
-[[test]]
-name = "helper_affinity_refused"
-path = "tests/helper_affinity_refused.rs"
-
-[[test]]
-name = "hole_fit"
-path = "tests/hole_fit.rs"
-
-[[test]]
-name = "hole_fit_straddle"
-path = "tests/hole_fit_straddle.rs"
 
 [[test]]
 name = "host_press_age"
@@ -180,10 +136,6 @@ path = "tests/host_press_age.rs"
 [[test]]
 name = "host_pressure"
 path = "tests/host_pressure.rs"
-
-[[test]]
-name = "huge_asks"
-path = "tests/huge_asks.rs"
 
 [[test]]
 name = "idle_home"
@@ -202,22 +154,6 @@ name = "idle_tails_held_budgeted"
 path = "tests/idle_tails_held_budgeted.rs"
 
 [[test]]
-name = "lazy_age"
-path = "tests/lazy_age.rs"
-
-[[test]]
-name = "lazy_cap"
-path = "tests/lazy_cap.rs"
-
-[[test]]
-name = "lazy_fence"
-path = "tests/lazy_fence.rs"
-
-[[test]]
-name = "lazy_free_runs"
-path = "tests/lazy_free_runs.rs"
-
-[[test]]
 name = "loom_abandoned"
 path = "tests/loom_abandoned.rs"
 
@@ -234,20 +170,8 @@ name = "loom_small"
 path = "tests/loom_small.rs"
 
 [[test]]
-name = "microbench"
-path = "tests/microbench.rs"
-
-[[test]]
 name = "no_alloc"
 path = "tests/no_alloc.rs"
-
-[[test]]
-name = "peak_levers"
-path = "tests/peak_levers.rs"
-
-[[test]]
-name = "peak_release"
-path = "tests/peak_release.rs"
 
 [[test]]
 name = "peak_warmzero"
@@ -258,20 +182,8 @@ name = "present"
 path = "tests/present.rs"
 
 [[test]]
-name = "present_scan"
-path = "tests/present_scan.rs"
-
-[[test]]
-name = "purger"
-path = "tests/purger.rs"
-
-[[test]]
 name = "reclaim"
 path = "tests/reclaim.rs"
-
-[[test]]
-name = "runs_any_class"
-path = "tests/runs_any_class.rs"
 
 [[test]]
 name = "scatter"
@@ -302,64 +214,12 @@ name = "shuttle_shelf"
 path = "tests/shuttle_shelf.rs"
 
 [[test]]
-name = "sim"
-path = "tests/sim.rs"
-
-[[test]]
-name = "small_bench"
-path = "tests/small_bench.rs"
-
-[[test]]
-name = "span_fit"
-path = "tests/span_fit.rs"
-
-[[test]]
-name = "span_move"
-path = "tests/span_move.rs"
-
-[[test]]
-name = "span_resize_small"
-path = "tests/span_resize_small.rs"
-
-[[test]]
-name = "span_trim"
-path = "tests/span_trim.rs"
-
-[[test]]
 name = "spans"
 path = "tests/spans.rs"
 
 [[test]]
 name = "tenants_default"
 path = "tests/tenants_default.rs"
-
-[[test]]
-name = "thp_cold"
-path = "tests/thp_cold.rs"
-
-[[test]]
-name = "thp_cold_pressure"
-path = "tests/thp_cold_pressure.rs"
-
-[[test]]
-name = "thp_partial"
-path = "tests/thp_partial.rs"
-
-[[test]]
-name = "warm_target"
-path = "tests/warm_target.rs"
-
-[[test]]
-name = "warmres_age"
-path = "tests/warmres_age.rs"
-
-[[test]]
-name = "warmres_off"
-path = "tests/warmres_off.rs"
-
-[[test]]
-name = "warmres_on"
-path = "tests/warmres_on.rs"
 
 [features]
 # P6: the small tier and the global allocator face.

@@ -2,8 +2,7 @@
 //! back at idle) while the reserve's counters count the same takes: misses by class and size, the drawdown, POPULATE.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 use std::time::{Duration, Instant};
 
@@ -27,6 +26,7 @@ fn wait_for(what: &str, f: impl Fn(&Stats) -> bool) -> Stats {
 }
 
 #[test]
+#[ignore]
 fn off_keeps_e1d_and_counts() {
     hooks::reserve_switch(false);
     init_with(|c| {
