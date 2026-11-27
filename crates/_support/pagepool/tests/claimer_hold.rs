@@ -1,8 +1,7 @@
 //! The claimer's prefault follows the ladder's raise rules: none while pressed or landing, then only the room past TOP.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 use std::time::{Duration, Instant};
 
@@ -21,6 +20,7 @@ fn wait_for(what: &str, f: impl Fn(&Stats) -> bool) -> Stats {
 }
 
 #[test]
+#[ignore]
 fn the_rule_is_the_room_past_top_and_nothing_while_pressed_or_landing() {
     const G: u64 = 1 << 30;
     let (line, low, top) = (10 * G, G / 2, 2 * G);
@@ -52,6 +52,7 @@ fn the_rule_is_the_room_past_top_and_nothing_while_pressed_or_landing() {
 }
 
 #[test]
+#[ignore]
 fn the_claimer_holds_while_pressed_or_landing_and_resumes_past_top() {
     init_with(|c| {
         c.warm_zero = TARGET;

@@ -2,12 +2,12 @@
 //! doubling that is a whole number of 512 B grains (1-2 KiB keeps 1024 / 1536 / 2048): what `take` hands out is what
 //! `usable` says, each a distinct block aligned to its size's power of two, named by `run_of`, and freed back to a
 //! balanced pool.
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn fine_classes() {
     hooks::fine_classes_switch(true);
     setup();

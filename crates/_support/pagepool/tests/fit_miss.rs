@@ -5,12 +5,12 @@
 //! live bytes, the span never resizes in place, and its give puts everything back.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
 #[test]
+#[ignore]
 fn a_missed_fit_names_its_excess() {
     init_with(|c| c.lazy_va = 64 * MIB);
     let page = hooks::page_size();

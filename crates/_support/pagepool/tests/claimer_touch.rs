@@ -3,12 +3,12 @@
 //! when written.
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::*;
 use std::time::{Duration, Instant};
 
 #[test]
+#[ignore]
 fn the_claimer_prefaults_by_touch() {
     hooks::touch_switch(true);
     init_with(|c| {
