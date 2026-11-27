@@ -8710,6 +8710,7 @@ dependencies = [
  "pgtz",
  "postgres_seams",
  "syscache_seams",
+ "test_registry",
  "types_core",
  "types_error",
  "types_nodes",

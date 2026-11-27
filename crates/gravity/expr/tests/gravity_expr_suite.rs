@@ -39,21 +39,7 @@ mod t_emit;
 mod t_tail;
 
 pub(crate) fn test_filter_present() -> bool {
-    if std::env::var_os("GRAVITY_EXPR_ISO_CHILD").is_some() {
-        return true;
-    }
-    let mut args = std::env::args().skip(1);
-    while let Some(arg) = args.next() {
-        if matches!(
-            arg.as_str(),
-            "--test-threads" | "--format" | "--color" | "--logfile"
-        ) {
-            args.next();
-        } else if !arg.starts_with('-') {
-            return true;
-        }
-    }
-    false
+    test_registry::test_filter_present("GRAVITY_EXPR_ISO_CHILD")
 }
 
 #[rustfmt::skip]
@@ -68,29 +54,5 @@ const PROCESS_MODULES: &[&str] = &[
 
 #[test]
 fn process_isolated_modules() {
-    let exe = std::env::current_exe().expect("current test executable");
-    let mut failed = Vec::new();
-    for stem in PROCESS_MODULES {
-        let filter = format!("t_{stem}::");
-        let out = std::process::Command::new(&exe)
-            .arg(&filter)
-            .arg("--test-threads=1")
-            .env("CARGO_MANIFEST_DIR", env!("CARGO_MANIFEST_DIR"))
-            .env("GRAVITY_EXPR_ISO_CHILD", "1")
-            .output()
-            .unwrap_or_else(|e| panic!("spawn {stem}: {e}"));
-        if !out.status.success() {
-            failed.push(format!(
-                "{stem} rc={:?}
-stdout:
-{}
-stderr:
-{}",
-                out.status.code(),
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
-            ));
-        }
-    }
-    assert!(failed.is_empty(), "{}", failed.join("\n"));
+    test_registry::assert_process_modules("GRAVITY_EXPR_ISO_CHILD", PROCESS_MODULES);
 }
