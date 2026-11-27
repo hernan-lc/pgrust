@@ -40,6 +40,7 @@ members = [
     "crates/_support/cancelpoll",
     "crates/_support/leader_tls",
     "crates/_support/test_boot",
+    "crates/_support/test_registry",
     "crates/_support/types/types_tuple",
     "crates/_support/types/types_trigger",
     "crates/_support/types/types_trigger_call",
