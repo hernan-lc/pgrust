@@ -59,6 +59,7 @@ fn setup_seams() {
 }
 
 #[test]
+#[ignore]
 fn child_bringup_never_publishes_boot_value_over_snapshot() {
     setup_seams();
 

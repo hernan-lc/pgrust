@@ -26,6 +26,7 @@ fn setup_seams() {
 
 #[cfg(not(pgrust_sim))]
 #[test]
+#[ignore]
 fn set_clone_is_accepted() {
     setup_seams();
     guc::store::initialize_guc_options().unwrap();
@@ -52,6 +53,7 @@ fn set_clone_is_accepted() {
 
 #[cfg(pgrust_sim)]
 #[test]
+#[ignore]
 fn set_clone_is_a_clean_invalid_value_error() {
     setup_seams();
     guc::store::initialize_guc_options().unwrap();

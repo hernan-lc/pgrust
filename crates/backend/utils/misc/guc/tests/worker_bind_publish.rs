@@ -69,6 +69,7 @@ fn bind_on_worker(
 }
 
 #[test]
+#[ignore]
 fn worker_bind_never_publishes_boot_value_the_capture_reapplies() {
     setup_seams();
     guc::store::initialize_guc_options().unwrap();

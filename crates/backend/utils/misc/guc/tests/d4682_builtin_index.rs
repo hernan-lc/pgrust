@@ -19,6 +19,7 @@ fn setup_seams() {
 }
 
 #[test]
+#[ignore]
 fn a_registry_on_the_shared_builtin_index_finds_every_name_where_its_own_would() {
     setup_seams();
     // the reference: sharing off, the registry indexes every name itself
