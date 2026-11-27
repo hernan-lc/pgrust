@@ -342,9 +342,9 @@ fn getnameinfo_system(
             addr.addr.as_ptr().cast::<libc::sockaddr>(),
             addr.salen,
             node_ptr,
-            node_buf.len() as libc::socklen_t,
+            node_buf.len().try_into().unwrap(),
             service_ptr,
-            service_buf.len() as libc::socklen_t,
+            service_buf.len().try_into().unwrap(),
             flags,
         )
     };

@@ -1729,7 +1729,12 @@ mod tests {
             unsafe {
                 *libc::__error() = libc::ENOENT
             };
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(target_os = "android")]
+            // SAFETY: libc returns this thread's errno slot.
+            unsafe {
+                *libc::__errno() = libc::ENOENT
+            };
+            #[cfg(not(any(target_os = "macos", target_os = "android")))]
             // SAFETY: libc returns this thread's errno slot.
             unsafe {
                 *libc::__errno_location() = libc::ENOENT

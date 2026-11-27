@@ -3,6 +3,11 @@ name = "pagegive"
 version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
+
+[[test]]
+name = "pagegive_suite"
+path = "tests/pagegive_suite.rs"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = { workspace = true }

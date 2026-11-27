@@ -113,7 +113,11 @@ fn report_newlocale_failure(localename: &str) -> Box<PgError> {
     err.into()
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "android")]
+unsafe fn errno_location() -> *mut c_int {
+    libc::__errno()
+}
+#[cfg(not(any(target_os = "macos", target_os = "android")))]
 unsafe fn errno_location() -> *mut c_int {
     libc::__errno_location()
 }

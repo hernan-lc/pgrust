@@ -578,13 +578,13 @@ fn file_info_from_stat(st: &libc::stat) -> FileInfo {
     FileInfo {
         size: st.st_size,
         mode: st.st_mode,
-        nlink: st.st_nlink,
+        nlink: st.st_nlink.into(),
         mtime_sec,
         mtime_nsec,
         dev: st.st_dev,
         ino: st.st_ino,
         uid: st.st_uid,
         gid: st.st_gid,
-        blksize: st.st_blksize,
+        blksize: st.st_blksize.into(),
     }
 }

@@ -28,7 +28,10 @@ mod libm {
         #[cfg(any(target_os = "macos", target_os = "ios"))]
         #[link_name = "__error"]
         pub fn errno_location() -> *mut core::ffi::c_int;
-        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+        #[cfg(target_os = "android")]
+        #[link_name = "__errno"]
+        pub fn errno_location() -> *mut core::ffi::c_int;
+        #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
         #[link_name = "__errno_location"]
         pub fn errno_location() -> *mut core::ffi::c_int;
         pub fn erf(x: f64) -> f64;
@@ -246,9 +249,15 @@ fn libm_cbrt() -> unsafe extern "C" fn(f64) -> f64 {
     static CBRT: AtomicPtr<libc::c_void> = AtomicPtr::new(core::ptr::null_mut());
     let mut p = CBRT.load(Ordering::Relaxed);
     if p.is_null() {
+        // Android's libc does not expose RTLD_NEXT; RTLD_DEFAULT is the
+        // closest available lookup scope there.
+        #[cfg(target_os = "android")]
+        let handle = libc::RTLD_DEFAULT;
+        #[cfg(not(target_os = "android"))]
+        let handle = libc::RTLD_NEXT;
         // SAFETY: dlsym with a NUL-terminated name; RTLD_NEXT skips this
         // executable's own definitions. A racing duplicate store is benign.
-        p = unsafe { libc::dlsym(libc::RTLD_NEXT, c"cbrt".as_ptr()) };
+        p = unsafe { libc::dlsym(handle, c"cbrt".as_ptr()) };
         if p.is_null() {
             p = libm::cbrt as unsafe extern "C" fn(f64) -> f64 as *mut libc::c_void;
         }

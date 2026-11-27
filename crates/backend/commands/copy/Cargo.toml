@@ -69,7 +69,6 @@ tableam_vocab = { path = "../../access/table/tableam_vocab" }
 heapam = { path = "../../access/heap/heapam" }
 xact = { path = "../../access/transam/xact" }
 acl_seams = { path = "../../utils/adt/acl_seams" }
-aclchk_seams = { path = "../../catalog/aclchk_seams" }
 rls = { path = "../../utils/misc/rls" }
 miscinit_seams = { path = "../../utils/init/miscinit_seams" }
 namespace_seams = { path = "../../catalog/namespace_seams" }
@@ -95,13 +94,6 @@ waiter = { path = "../../storage/ipc/waiter" }
 parallel = { path = "../../access/transam/parallel" }
 latch = { path = "../../storage/ipc/latch" }
 types_storage = { path = "../../../_support/types/types_storage" }
-# copyfast lever 3 (analyze-during-load): the merge pump reservoir-samples
-# via commands_analyze's Vitter kernels and hands the sample to its
-# standard ANALYZE compute/write half; heaptuple/pg_prng for sample-tuple
-# forming and the leader-drawn reservoir seed.
-commands_analyze = { path = "../analyze" }
-heaptuple = { path = "../../access/common/heaptuple" }
-pg_prng = { path = "../../../common/pg_prng" }
 memchr = { workspace = true, features = ["std"] }
 # FORMAT 'parquet' (fromparquet.rs): the general parquet reader + text-datum
 # construction + type names for schema-mismatch errors.

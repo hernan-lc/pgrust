@@ -669,7 +669,12 @@ fn current_errno() -> i32 {
     // SAFETY: libc returns this thread's errno slot.
     unsafe { *libc::__error() }
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "android")]
+fn current_errno() -> i32 {
+    // SAFETY: libc returns this thread's errno slot.
+    unsafe { *libc::__errno() }
+}
+#[cfg(not(any(target_os = "macos", target_os = "android")))]
 fn current_errno() -> i32 {
     // SAFETY: libc returns this thread's errno slot.
     unsafe { *libc::__errno_location() }

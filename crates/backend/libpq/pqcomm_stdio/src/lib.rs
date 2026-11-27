@@ -23,7 +23,13 @@ fn errno() -> i32 {
     unsafe { *libc::__error() }
 }
 
-#[cfg(all(unix, not(any(target_os = "macos", target_os = "ios"))))]
+#[cfg(target_os = "android")]
+fn errno() -> i32 {
+    // SAFETY: __errno returns this thread's valid errno location.
+    unsafe { *libc::__errno() }
+}
+
+#[cfg(all(unix, not(any(target_os = "macos", target_os = "ios", target_os = "android"))))]
 fn errno() -> i32 {
     // SAFETY: __errno_location returns this thread's valid errno location.
     unsafe { *libc::__errno_location() }

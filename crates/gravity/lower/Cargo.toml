@@ -19,12 +19,9 @@ native-code = ["gravity_backend/native-code"]
 leader_tls = { path = "../../_support/leader_tls" }
 pgsync = { path = "../../_support/pgsync" }
 fires = { path = "../../_support/fires" }
-fmgr_core = { path = "../../backend/utils/fmgr/fmgr_core" }
 gravity_abi = { path = "../abi" }
 gravity_kernels = { path = "../kernels" }
 gravity_fn = { path = "../fn" }
-gravity_dict = { path = "../dict" }
-types_portal = { path = "../../_support/types/portal" }
 gravity_program = { path = "../program" }
 gravity_decompose = { path = "../decompose" }
 gravity_expr = { path = "../expr" }
@@ -35,28 +32,19 @@ mcx = { path = "../../_support/mcx" }
 types_core = { path = "../../_support/types/types_core" }
 types_error = { path = "../../_support/types/types_error" }
 types_nodes = { path = "../../_support/types/nodes" }
-types_storage = { path = "../../_support/types/types_storage" }
-types_tuple = { path = "../../_support/types/types_tuple" }
-typcache = { path = "../../backend/utils/cache/typcache" }
-detoast_seams = { path = "../../backend/access/common/detoast_seams" }
 coerce = { path = "../../backend/parser/coerce" }
-format_type = { path = "../../backend/utils/adt/format_type" }
 
+fmgr_core = { path = "../../backend/utils/fmgr/fmgr_core" }
+types_portal = { path = "../../_support/types/portal" }
+types_tuple = { path = "../../_support/types/types_tuple" }
 [dev-dependencies]
+gravity_dict = { path = "../dict" }
 gravity_lint = { path = "../lint" }
-gravity_tpde = { path = "../backend/tpde" }
-tpde_disarm = { path = "../../tpde/disarm" }
-gravity_exec = { path = "../exec" }
-adt_numeric = { path = "../../backend/utils/adt/numeric" }
 miscinit_seams = { path = "../../backend/utils/init/miscinit_seams" }
 aclchk_seams = { path = "../../backend/catalog/aclchk_seams" }
 syscache_seams = { path = "../../backend/utils/cache/syscache_seams" }
 namespace_seams = { path = "../../backend/catalog/namespace_seams" }
 postgres_seams = { path = "../../backend/tcop/postgres_seams" }
-pg_locale = { path = "../../backend/utils/adt/pg_locale" }
-mbutils = { path = "../../backend/utils/mb/mbutils" }
-regex_core = { path = "../../backend/regex/regex_core" }
-adt_regexp = { path = "../../backend/utils/adt/regexp" }
 
 # The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,
 # gravity_lower_suite (tests/gravity_lower_suite.rs: `#[path = "<stem>.rs"]` and `mod t_<stem>;` per file); ct runs it

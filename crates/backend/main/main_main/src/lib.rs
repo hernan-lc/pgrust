@@ -441,7 +441,12 @@ fn set_errno_zero() {
     unsafe {
         *libc::__error() = 0;
     }
-    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    #[cfg(target_os = "android")]
+    // SAFETY: __errno returns this thread's valid errno location.
+    unsafe {
+        *libc::__errno() = 0;
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
     // SAFETY: __errno_location returns this thread's valid errno location.
     unsafe {
         *libc::__errno_location() = 0;

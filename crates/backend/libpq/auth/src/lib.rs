@@ -679,7 +679,7 @@ fn getpeereid(_sock: i32) -> Result<(libc::uid_t, libc::gid_t), i32> {
 
 #[cfg(not(target_family = "wasm"))]
 fn getpeereid(sock: i32) -> Result<(libc::uid_t, libc::gid_t), i32> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let mut cred: libc::ucred = unsafe { std::mem::zeroed() };
         let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
@@ -697,7 +697,7 @@ fn getpeereid(sock: i32) -> Result<(libc::uid_t, libc::gid_t), i32> {
         }
         Ok((cred.uid, cred.gid))
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     {
         let (mut uid, mut gid) = (0, 0);
         if unsafe { libc::getpeereid(sock, &mut uid, &mut gid) } != 0 {

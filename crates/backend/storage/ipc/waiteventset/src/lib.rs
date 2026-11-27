@@ -21,10 +21,10 @@ use types_storage::waiteventset::{
     WL_SOCKET_MASK,
 };
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[path = "epoll.rs"]
 mod backend;
-#[cfg(not(any(target_os = "linux", target_family = "wasm")))]
+#[cfg(not(any(target_os = "linux", target_os = "android", target_family = "wasm")))]
 #[path = "kqueue.rs"]
 mod backend;
 // wasm32: compile-clean stub; the functional WASI poll_oneoff backend is the

@@ -499,6 +499,15 @@ fn encoding_from_locale(lc_ctype: &str) -> i32 {
         };
         let mut enc = -1;
         if !libc::setlocale(libc::LC_CTYPE, c.as_ptr()).is_null() {
+            #[cfg(target_os = "android")]
+            let cs = {
+                extern "C" {
+                    fn nl_langinfo(item: libc::c_int) -> *mut libc::c_char;
+                }
+                // Bionic's nl_item is int; langinfo.h gives CODESET value 1.
+                nl_langinfo(1)
+            };
+            #[cfg(not(target_os = "android"))]
             let cs = libc::nl_langinfo(libc::CODESET);
             if !cs.is_null() {
                 let cs = std::ffi::CStr::from_ptr(cs)

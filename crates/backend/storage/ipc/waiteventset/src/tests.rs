@@ -390,12 +390,22 @@ fn latch_plus_socket_wakes_on_late_socket_data() {
 // ---------------------------------------------------------------------------
 
 #[cfg(target_os = "linux")]
-fn set_errno(en: i32) {
-    // SAFETY: writes the calling thread's errno.
-    unsafe { *libc::__errno_location() = en }
+fn errno_location() -> *mut libc::c_int {
+    unsafe { libc::__errno_location() }
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(target_os = "android")]
+fn errno_location() -> *mut libc::c_int {
+    unsafe { libc::__errno() }
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn set_errno(en: i32) {
+    // SAFETY: writes the calling thread's errno.
+    unsafe { *errno_location() = en }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
 fn set_errno(en: i32) {
     // SAFETY: writes the calling thread's errno.
     unsafe { *libc::__error() = en }

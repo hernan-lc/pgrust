@@ -3,10 +3,15 @@ name = "rmgrdesc"
 version = "0.0.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "rmgrdesc"
 path = "src/lib.rs"
+
+[[test]]
+name = "rmgrdesc_suite"
+path = "tests/rmgrdesc_suite.rs"
 
 [dependencies]
 mcx = { path = "../../../_support/mcx" }

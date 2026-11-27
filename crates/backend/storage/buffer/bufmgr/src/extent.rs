@@ -574,13 +574,13 @@ pub(crate) fn resident_block_bytes(limit: i32) -> u64 {
     resident
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 unsafe fn mincore_raw(p: *mut u8, len: usize, vec: *mut u8) -> libc::c_int {
     // SAFETY: caller contract.
     unsafe { libc::mincore(p as *mut libc::c_void, len, vec) }
 }
 
-#[cfg(all(not(target_os = "linux"), not(target_family = "wasm")))]
+#[cfg(all(not(target_os = "linux"), not(target_os = "android"), not(target_family = "wasm")))]
 unsafe fn mincore_raw(p: *mut u8, len: usize, vec: *mut u8) -> libc::c_int {
     // SAFETY: caller contract.
     unsafe { libc::mincore(p as *const libc::c_void, len, vec as *mut libc::c_char) }

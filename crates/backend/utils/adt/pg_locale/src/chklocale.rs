@@ -127,8 +127,17 @@ const ENCODING_MATCH_LIST: &[(pg_enc, &str)] = &[
     (PG_SQL_ASCII, "US-ASCII"),
 ];
 
+#[cfg(target_os = "android")]
+type NlItem = libc::c_int;
+#[cfg(not(target_os = "android"))]
+type NlItem = libc::nl_item;
+#[cfg(target_os = "android")]
+const CODESET: NlItem = 1;
+#[cfg(not(target_os = "android"))]
+const CODESET: NlItem = libc::CODESET;
+
 extern "C" {
-    fn nl_langinfo_l(item: libc::nl_item, loc: locale_t) -> *mut c_char;
+    fn nl_langinfo_l(item: NlItem, loc: locale_t) -> *mut c_char;
 }
 
 /// pg_get_encoding_from_locale(ctype, write_message) (chklocale.c:301).
@@ -171,7 +180,7 @@ pub fn pg_get_encoding_from_locale(ctype: Option<&str>, write_message: bool) -> 
     }
     // SAFETY: loc is valid; nl_langinfo_l's result is copied before freelocale.
     let sys = unsafe {
-        let p = nl_langinfo_l(libc::CODESET, loc);
+        let p = nl_langinfo_l(CODESET, loc);
         let s = if p.is_null() {
             None
         } else {

@@ -99,13 +99,13 @@ extern "C" fn crash_handler(sig: i32, info: *mut libc::siginfo_t, uctx: *mut lib
     w.put(name.as_bytes());
     w.put(b"), fault address 0x");
     // SAFETY: siginfo pointer is kernel-provided and valid for SA_SIGINFO.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     let addr = if info.is_null() {
         0
     } else {
         (unsafe { (*info).si_addr() }) as usize
     };
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     let addr = if info.is_null() {
         0
     } else {

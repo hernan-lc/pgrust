@@ -73,6 +73,22 @@ def scan() -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
     return inventory, violations
 
 
+def workspace_hygiene(inventory: dict[str, list[dict[str, Any]]]) -> dict[str, list[str]]:
+    root_data = tomllib.loads((ROOT / "Cargo.toml").read_text())
+    workspace = root_data.get("workspace", {})
+    members = [str(member).rstrip("/") for member in workspace.get("members", [])]
+    counts = collections.Counter(members)
+    duplicate_members = sorted(member for member, count in counts.items() if count > 1)
+
+    workspace_deps = set(workspace.get("dependencies", {}))
+    used_deps = set(inventory)
+    unused_workspace_deps = sorted(workspace_deps - used_deps)
+    return {
+        "duplicate_members": duplicate_members,
+        "unused_workspace_deps": unused_workspace_deps,
+    }
+
+
 def print_inventory(inventory: dict[str, list[dict[str, Any]]]) -> None:
     print(f"external dependency names: {len(inventory)}")
     print(f"external dependency entries: {sum(len(v) for v in inventory.values())}")
@@ -89,6 +105,13 @@ def print_violations(violations: list[dict[str, Any]]) -> None:
         print(f"{row['manifest']}: [{row['section']}] {row['name']} uses local spec {detail!r}")
 
 
+def print_hygiene(hygiene: dict[str, list[str]]) -> None:
+    for member in hygiene["duplicate_members"]:
+        print(f"Cargo.toml: workspace member {member!r} is listed more than once")
+    for name in hygiene["unused_workspace_deps"]:
+        print(f"Cargo.toml: [workspace.dependencies] {name} is not used by any member manifest")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", action="store_true", help="print the external dependency inventory")
@@ -96,14 +119,24 @@ def main() -> int:
     args = parser.parse_args()
 
     inventory, violations = scan()
+    hygiene = workspace_hygiene(inventory)
+    hygiene_errors = sum(len(v) for v in hygiene.values())
     if args.inventory or not args.enforce:
         print_inventory(inventory)
+        print(f"workspace hygiene findings: {hygiene_errors}")
     if violations and (args.inventory or not args.enforce):
         print(f"\nnon-workspace entries outside exceptions: {len(violations)}")
         print_violations(violations)
-    if args.enforce and violations:
+    if hygiene_errors and (args.inventory or not args.enforce):
+        print_hygiene(hygiene)
+    if args.enforce and (violations or hygiene_errors):
         print_violations(violations)
-        print(f"\nerror: {len(violations)} external dependency entries do not use workspace inheritance", file=sys.stderr)
+        print_hygiene(hygiene)
+        print(
+            f"\nerror: {len(violations)} external dependency entries do not use workspace inheritance; "
+            f"{hygiene_errors} workspace hygiene findings",
+            file=sys.stderr,
+        )
         return 1
     return 0
 

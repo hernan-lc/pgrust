@@ -16,7 +16,12 @@ fn errno() -> i32 {
     unsafe { *libc::__error() }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
+#[cfg(target_os = "android")]
+fn errno() -> i32 {
+    unsafe { *libc::__errno() }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
 fn errno() -> i32 {
     unsafe { *libc::__errno_location() }
 }

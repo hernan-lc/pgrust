@@ -64,6 +64,7 @@ oauth-test-validator = [
 # `--no-default-features --features cjk-encodings`.
 pagepool-global = ["pagepool/global", "init_small/pool-global"]
 
+
 [dependencies]
 # Feature carriers for oauth-test-validator (both already in the graph
 # transitively via seams_init / guc).

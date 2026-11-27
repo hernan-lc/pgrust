@@ -432,12 +432,14 @@ fn refuses(f: impl FnOnce() -> PgResult<()>) -> Refusal {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 /// A System V segment standing in for one a C postmaster left behind.
 struct CSegment {
     id: libc::c_int,
     attached: Option<*mut libc::c_void>,
 }
 
+#[cfg(not(target_os = "android"))]
 impl CSegment {
     /// Creates the segment and stamps the header C's PGSharedMemoryCreate
     /// writes for `datadir`, keeping it attached: shm_nattch stays nonzero,
@@ -483,6 +485,7 @@ impl CSegment {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 impl Drop for CSegment {
     fn drop(&mut self) {
         if let Some(addr) = self.attached.take() {
@@ -499,6 +502,7 @@ impl Drop for CSegment {
 
 /// A gone segment id: created and immediately removed, so shmctl reports
 /// EINVAL (or, on Linux, sometimes EIDRM — port/linux.h's known kernel bug).
+#[cfg(not(target_os = "android"))]
 fn removed_segment_id() -> libc::c_int {
     // SAFETY: IPC_PRIVATE mints a fresh key.
     let id = unsafe { libc::shmget(libc::IPC_PRIVATE, 4096, libc::IPC_CREAT | 0o600) };
@@ -510,6 +514,7 @@ fn removed_segment_id() -> libc::c_int {
 
 // C: sprintf(line, "%9lu %9lu", memKey, shmid) — right-aligned in width 9, so
 // the line the parser must cope with carries leading spaces.
+#[cfg(not(target_os = "android"))]
 fn c_shmem_key_line(key: u64, id: libc::c_int) -> String {
     format!("{key:>9} {id:>9}")
 }
@@ -538,6 +543,7 @@ fn create_dd_lock_file(dir: &str) -> PgResult<()> {
 }
 
 #[test]
+#[cfg(not(target_os = "android"))]
 fn c_pidfile_with_a_still_attached_segment_refuses_cleanly() {
     setup();
     let dir = first_contact_dir("cpid_attached");
@@ -574,6 +580,7 @@ fn c_pidfile_with_a_still_attached_segment_refuses_cleanly() {
 }
 
 #[test]
+#[cfg(not(target_os = "android"))]
 fn c_pidfile_with_a_vanished_segment_is_recycled() {
     setup();
     let dir = first_contact_dir("cpid_stale");
@@ -589,6 +596,7 @@ fn c_pidfile_with_a_vanished_segment_is_recycled() {
 }
 
 #[test]
+#[cfg(not(target_os = "android"))]
 fn c_pidfile_whose_segment_belongs_to_another_datadir_is_recycled() {
     setup();
     let other = scratch_dir("cpid_foreign_other");
@@ -621,6 +629,7 @@ fn c_pidfile_with_a_blank_shmem_key_line_is_recycled() {
 }
 
 #[test]
+#[cfg(not(target_os = "android"))]
 fn a_live_owner_refuses_before_the_segment_is_ever_probed() {
     setup();
     let dir = first_contact_dir("cpid_live");

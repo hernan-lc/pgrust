@@ -609,7 +609,12 @@ fn set_errno(v: i32) {
     // SAFETY: libc returns this thread's errno slot.
     unsafe { *libc::__error() = v };
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "android")]
+fn set_errno(v: i32) {
+    // SAFETY: libc returns this thread's errno slot.
+    unsafe { *libc::__errno() = v };
+}
+#[cfg(not(any(target_os = "macos", target_os = "android")))]
 fn set_errno(v: i32) {
     // SAFETY: libc returns this thread's errno slot.
     unsafe { *libc::__errno_location() = v };

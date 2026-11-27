@@ -7,8 +7,14 @@
 [env]
 OPENSSL_SRC_PERL = { value = "scripts/openssl-src-perl.sh", relative = true }
 
-# Day-to-day commands that skip `fuzzgen` (a ~123k-line test-case generator nothing else depends on).
-# `cargo lint` is what CI-style clippy runs minus that crate; `cargo check-dev` is the quick compile check.
+# CI-style commands skip `fuzzgen` (a ~123k-line test-case generator nothing else depends on), but still check every
+# test target and unit-test harness. Use the scoped/lib-only aliases for iteration; keep `lint`/`check-dev` for the
+# broad pre-merge validation lane.
 [alias]
 lint = "clippy --workspace --exclude fuzzgen --all-targets --locked -- -D warnings"
 check-dev = "check --workspace --exclude fuzzgen --all-targets --locked"
+check-libs = "check --workspace --exclude fuzzgen --lib --locked"
+lint-libs = "clippy --workspace --exclude fuzzgen --lib --locked -- -D warnings"
+check-main = "check -p main_main --locked"
+check-fast = "check -p main_main --no-default-features --features main_main/pagepool-global --locked"
+lint-fast = "clippy -p main_main --no-default-features --features main_main/pagepool-global --locked -- -D warnings"

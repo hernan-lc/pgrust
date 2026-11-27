@@ -187,7 +187,12 @@ fn errno_location() -> *mut libc::c_int {
     // SAFETY: libc returns this thread's errno slot (all four fns below).
     unsafe { libc::__error() }
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "android")]
+fn errno_location() -> *mut libc::c_int {
+    // SAFETY: libc returns this thread's errno slot.
+    unsafe { libc::__errno() }
+}
+#[cfg(not(any(target_os = "macos", target_os = "android")))]
 fn errno_location() -> *mut libc::c_int {
     unsafe { libc::__errno_location() }
 }

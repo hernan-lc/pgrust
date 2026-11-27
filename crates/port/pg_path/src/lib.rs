@@ -508,7 +508,12 @@ fn set_errno(value: i32) {
     unsafe {
         *libc::__error() = value;
     }
-    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd")))]
+    #[cfg(target_os = "android")]
+    // SAFETY: writing the calling thread's errno slot.
+    unsafe {
+        *libc::__errno() = value;
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd", target_os = "android")))]
     // SAFETY: writing the calling thread's errno slot.
     unsafe {
         *libc::__errno_location() = value;

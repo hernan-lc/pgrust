@@ -383,9 +383,8 @@ pub fn resolve_password(opts: &[(String, String)]) -> Option<String> {
 
 // libpq's unix-socket connect leg.
 #[cfg(not(target_family = "wasm"))]
-#[cfg(not(target_family = "wasm"))]
 fn peer_uid(sock: RawFd) -> Result<libc::uid_t, String> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let mut cred: libc::ucred = unsafe { std::mem::zeroed() };
         let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
@@ -407,7 +406,7 @@ fn peer_uid(sock: RawFd) -> Result<libc::uid_t, String> {
         }
         Ok(cred.uid)
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     {
         let (mut uid, mut gid) = (0, 0);
         // SAFETY: valid socket fd and out-params.
@@ -933,7 +932,7 @@ fn setup_tcp_socket(fd: RawFd, opts: &[(String, String)]) -> Result<(), String> 
     if use_keepalives {
         setopt(fd, libc::SOL_SOCKET, libc::SO_KEEPALIVE, "SO_KEEPALIVE", 1)?;
         if let Some(idle) = int_opt("keepalives_idle")? {
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             setopt(
                 fd,
                 libc::IPPROTO_TCP,
@@ -951,7 +950,7 @@ fn setup_tcp_socket(fd: RawFd, opts: &[(String, String)]) -> Result<(), String> 
             )?;
         }
         if let Some(interval) = int_opt("keepalives_interval")? {
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
             setopt(
                 fd,
                 libc::IPPROTO_TCP,
@@ -961,7 +960,7 @@ fn setup_tcp_socket(fd: RawFd, opts: &[(String, String)]) -> Result<(), String> 
             )?;
         }
         if let Some(count) = int_opt("keepalives_count")? {
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            #[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
             setopt(
                 fd,
                 libc::IPPROTO_TCP,
@@ -972,7 +971,7 @@ fn setup_tcp_socket(fd: RawFd, opts: &[(String, String)]) -> Result<(), String> 
         }
     }
     if let Some(timeout) = int_opt("tcp_user_timeout")? {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         setopt(
             fd,
             libc::IPPROTO_TCP,

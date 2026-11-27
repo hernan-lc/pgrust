@@ -3,10 +3,15 @@ name = "psql"
 version = "0.0.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [[bin]]
 name = "psql"
 path = "src/main.rs"
+
+[[test]]
+name = "psql_suite"
+path = "tests/psql_suite.rs"
 
 [dependencies]
 libc = { workspace = true }

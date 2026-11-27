@@ -61,14 +61,14 @@ pub fn PGSharedMemoryIsInUse(_id1: u64, id2: u64) -> PgResult<bool> {
     })
 }
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
 fn detach(addr: *mut libc::c_void) -> PgResult<()> {
     detach_at(addr, 324, "PGSharedMemoryIsInUse")
 }
 
 /// C's `if (shmdt(addr) < 0) elog(LOG, "shmdt(%p) failed: %m", addr)`, at the
 /// caller's own line (PGSharedMemoryIsInUse:324, PGSharedMemoryCreate:846).
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
 fn detach_at(addr: *mut libc::c_void, line: i32, func: &'static str) -> PgResult<()> {
     // SAFETY: `addr` is the mapping PGSharedMemoryAttach just returned from
     // shmat, and no reference into it outlives this call.
@@ -86,7 +86,7 @@ fn detach_at(addr: *mut libc::c_void, line: i32, func: &'static str) -> PgResult
 /// over shmctl(IPC_STAT) + shmat, then the DataDir device/inode identity check.
 /// Returns the state and, when we attached, the mapping the caller must detach
 /// (C's `*addr` out-parameter).
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
 pub fn PGSharedMemoryAttach(shmId: libc::c_int) -> (IpcMemoryState, *mut libc::c_void) {
     use types_storage::{PGShmemHeader, PGShmemMagic};
 
@@ -162,7 +162,7 @@ pub fn PGSharedMemoryAttach(shmId: libc::c_int) -> (IpcMemoryState, *mut libc::c
 
 /// The errno arms shared by the shmctl and shmat failures in C's
 /// PGSharedMemoryAttach.
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
 fn errno_state() -> IpcMemoryState {
     let errnum = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
 
@@ -189,15 +189,16 @@ fn errno_state() -> IpcMemoryState {
     IpcMemoryState::AnalysisFailure
 }
 
-// wasm32: WASI p1 has no System V IPC (no shmctl/shmat) and no processes other
-// than this instance, so no foreign segment can exist and none can be attached
-// — C's SHMSTATE_ENOENT arm, reached without a syscall.
-#[cfg(target_family = "wasm")]
+// wasm32 has no System V IPC (no shmctl/shmat) and no processes other than this
+// instance; Android's Bionic likewise has no SysV shared-memory API. On both,
+// no foreign segment can exist through the platform C library — C's
+// SHMSTATE_ENOENT arm, reached without a syscall.
+#[cfg(any(target_family = "wasm", target_os = "android"))]
 pub fn PGSharedMemoryAttach(_shmId: libc::c_int) -> (IpcMemoryState, *mut libc::c_void) {
     (IpcMemoryState::Enoent, std::ptr::null_mut())
 }
 
-#[cfg(target_family = "wasm")]
+#[cfg(any(target_family = "wasm", target_os = "android"))]
 fn detach(_addr: *mut libc::c_void) -> PgResult<()> {
     Ok(())
 }
@@ -288,7 +289,7 @@ pub fn PGSharedMemoryCreate(dsm_cleanup: fn(u32) -> PgResult<()>) -> PgResult<()
 /// than the header): C's SHMSTATE_FOREIGN, the walk advances. Anything else
 /// (ENOSYS: no System V IPC at all) means no Postgres segment can exist for
 /// this key space; C would fail creating its own, pgrust needs none.
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
 fn probe_failure_state(errnum: i32) -> Option<IpcMemoryState> {
     match errnum {
         libc::EACCES | libc::EINVAL => Some(IpcMemoryState::Foreign),
@@ -298,7 +299,7 @@ fn probe_failure_state(errnum: i32) -> Option<IpcMemoryState> {
 
 /// The key-space walk of C `PGSharedMemoryCreate` (sysv_shmem.c:764-855),
 /// seeded with DataDir's inode. See [`PGSharedMemoryCreate`].
-#[cfg(not(target_family = "wasm"))]
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
 pub fn probe_key_space(
     datadir: &str,
     ino: u64,
@@ -383,9 +384,10 @@ pub fn probe_key_space(
     Ok(())
 }
 
-// wasm32: no System V IPC and no other process, so the key space is empty —
-// the walk ends at its first key without a syscall.
-#[cfg(target_family = "wasm")]
+// wasm32 has no System V IPC and no other process; Android's Bionic has no
+// SysV shared-memory API. The key space is therefore empty and the walk ends
+// at its first key without a syscall.
+#[cfg(any(target_family = "wasm", target_os = "android"))]
 pub fn probe_key_space(
     _datadir: &str,
     _ino: u64,
@@ -563,5 +565,5 @@ pub fn init_seams() {
     guc_tables::hooks::check_huge_page_size.install(check_huge_page_size);
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "android")))]
 mod tests;

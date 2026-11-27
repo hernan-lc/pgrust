@@ -1,3 +1,7 @@
+// The pool reservation/trim witnesses exercise the Linux-only pagepool implementation.
+// Android is cfg-distinct from Linux in Rust even though it uses the Linux kernel.
+#![cfg(target_os = "linux")]
+
 //! pagepool P3 (C.11): with PGRUST_POOL_GRAVITY=1 a parked region's bytes are the page pool's. An idle trim
 //! (the idle release on the memory runtime's loop thread, no pressure) gives them back to the pool WARM: no release, and
 //! the next region takes them with ~0 faults. A trim under pressure (the ladder's take) releases them: inline on the loop

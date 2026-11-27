@@ -50,7 +50,12 @@ fn errno_location() -> *mut libc::c_int {
     // SAFETY: returns the thread-local errno lvalue.
     unsafe { libc::__error() }
 }
-#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd")))]
+#[cfg(target_os = "android")]
+fn errno_location() -> *mut libc::c_int {
+    // SAFETY: returns the thread-local errno lvalue.
+    unsafe { libc::__errno() }
+}
+#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd", target_os = "android")))]
 fn errno_location() -> *mut libc::c_int {
     // SAFETY: returns the thread-local errno lvalue.
     unsafe { libc::__errno_location() }

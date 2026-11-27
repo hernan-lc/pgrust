@@ -81,7 +81,13 @@ fn errno() -> i32 {
     unsafe { *libc::__error() }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
+#[cfg(target_os = "android")]
+fn errno() -> i32 {
+    // SAFETY: reads this thread's errno.
+    unsafe { *libc::__errno() }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
 fn errno() -> i32 {
     // SAFETY: reads this thread's errno.
     unsafe { *libc::__errno_location() }
@@ -93,7 +99,13 @@ fn set_errno(v: i32) {
     unsafe { *libc::__error() = v }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
+#[cfg(target_os = "android")]
+fn set_errno(v: i32) {
+    // SAFETY: writes this thread's errno.
+    unsafe { *libc::__errno() = v }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "android")))]
 fn set_errno(v: i32) {
     // SAFETY: writes this thread's errno.
     unsafe { *libc::__errno_location() = v }
