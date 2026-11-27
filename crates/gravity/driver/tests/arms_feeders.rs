@@ -95,6 +95,9 @@ fn classes(arg: u64) -> Vec<(bool, bool)> {
 
 #[test]
 fn a_feeder_between_two_arms_runs_untouched() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(
         classes(3),
         [(true, true), (false, false), (true, false), (false, false)]
@@ -103,6 +106,9 @@ fn a_feeder_between_two_arms_runs_untouched() {
 
 #[test]
 fn a_run_ending_in_a_feeder_is_no_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(classes(2), [(false, false); 4]);
 }
 
@@ -208,6 +214,9 @@ fn paired_node<T>(kind: BreakerKind, f: impl FnOnce(&gravity_driver::Node) -> T)
 /// other end's run is untouched (its pair arm runs, the probe's arm continues).
 #[test]
 fn a_sort_run_ends_at_its_first_arm_when_the_pair_pass_has_no_partition() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (ended, untouched) = (
         [
             (false, false),
@@ -241,6 +250,9 @@ fn a_sort_run_ends_at_its_first_arm_when_the_pair_pass_has_no_partition() {
 /// slot and finishes only itself.
 #[test]
 fn one_arm_finishes_a_run_its_first_when_it_ended_there_else_its_last() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let at = |arm: usize| vec![vec![0], vec![arm], vec![arm], vec![3]]; // alloc: Cold
     assert_eq!(
         paired_finishers(BreakerKind::HashBuild),

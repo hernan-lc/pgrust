@@ -44,6 +44,9 @@ fn trim_over(to: u64) -> u64 {
 
 #[test]
 fn d4829_a_take_leaves_the_budget_at_the_floor_and_a_pass_restores_one_under_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(budget::register(
         Consumer::PartCache,
         Hooks {

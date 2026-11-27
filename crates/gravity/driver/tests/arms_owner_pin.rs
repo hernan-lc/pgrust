@@ -63,6 +63,9 @@ fn program(arms: usize, run: bool) -> Program {
 
 #[test]
 fn an_arms_run_pins_its_owner_fold_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let grant = Grant::of(64 << 20);
     let one = footprint(grant, &program(1, true), 1);
     for arms in [2usize, 64, 4150] {
@@ -88,6 +91,9 @@ fn an_arms_run_pins_its_owner_fold_once() {
 /// 76c757bf60e before the change).
 #[test]
 fn footprint_bytes_are_pinned() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let grant = Grant::of(64 << 20);
     let mut got = Vec::new();
     for (arms, run) in [

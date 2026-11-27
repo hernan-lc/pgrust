@@ -35,6 +35,9 @@ fn drain(open: &Open<'_>, cursor: &AtomicU64, ordinal: u16) -> Result<u64, Error
 
 #[test]
 fn a_grant_splits_across_live_breakers_then_width_with_floor_and_cap() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let g = Grant::of(8 * MIB);
     let s = g.split(2, 4);
     assert_eq!(
@@ -76,6 +79,9 @@ fn a_grant_splits_across_live_breakers_then_width_with_floor_and_cap() {
 /// aggregate beside a top-N sort at work_mem 64kB had 64 kB where PostgreSQL gives it 128 kB.
 #[test]
 fn d2587_a_breaker_share_is_at_least_its_nodes_postgres_budget() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_abi::breaker::BreakerKind;
     const KIB: u64 = 1 << 10;
     let g = Grant::of(128 * KIB).with_floors(64 * KIB, 128 * KIB);
@@ -169,6 +175,9 @@ fn d2587_a_breaker_share_is_at_least_its_nodes_postgres_budget() {
 /// ~270 MiB) and 8 GiB of it went unused. At 8 GiB and under the split is unchanged (D653 is the 2 x T reservation there).
 #[test]
 fn d651_past_8_gib_the_workers_split_what_the_leader_leaves() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const GIB: u64 = 1 << 30;
     let s = Grant::of(16 * GIB).split(1, 16);
     assert_eq!(
@@ -225,6 +234,9 @@ fn d651_past_8_gib_the_workers_split_what_the_leader_leaves() {
 /// odd worker share (64 MiB over 3 live breakers, then 9 ways at W8) put every copied numeric at an odd address.
 #[test]
 fn every_share_a_grant_splits_is_a_multiple_of_8() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for grant in [64 * MIB, 8 * MIB, 64 * MIB + 1000, (1 << 30) / 3, 1 << 40] {
         for live in 1..=8u16 {
             for width in 1..=17u16 {
@@ -309,6 +321,9 @@ fn groups(
 
 #[test]
 fn a_four_mb_grant_sizes_the_tables_from_the_share() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());
     let program = Arc::new(p_group_share(64));
@@ -382,6 +397,9 @@ fn a_four_mb_grant_sizes_the_tables_from_the_share() {
 /// a Node growing to a larger share, so the same share still grows nothing, leader or worker.
 #[test]
 fn a_region_another_statement_took_from_the_depot_is_retaken_not_grown() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());
     let program = Arc::new(p_group_share(64));
@@ -414,6 +432,9 @@ fn a_region_another_statement_took_from_the_depot_is_retaken_not_grown() {
 
 #[test]
 fn a_share_too_small_for_the_groups_refuses_instead_of_overrunning() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = RangeTable::new(200, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());
     let program = Arc::new(p_group_share(64));
@@ -447,6 +468,9 @@ fn a_share_too_small_for_the_groups_refuses_instead_of_overrunning() {
 
 #[test]
 fn slots_open_at_their_producer_and_free_after_their_last_consumer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let table = RangeTable::new(BLOCKS, PER_BLOCK);
     let mut derive = FakeDerive::ranges(table.clone());
     let program = Arc::new(p_two_slots(64));

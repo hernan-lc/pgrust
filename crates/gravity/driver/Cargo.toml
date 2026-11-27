@@ -37,13 +37,13 @@ gravity_driver_rig = { path = "../driver_rig" }
 # a built program's descriptors edited and set back (tests/common `V4Descs::thaw`; D4533: tests and rigs only)
 gravity_program = { path = "../program", features = ["rig"] }
 
-# The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,
-# gravity_driver_suite (tests/gravity_driver_suite.rs: `#[path = "<stem>.rs"]` and `mod t_<stem>;` per file); ct runs it
-# once per module and keys the results as the former targets <stem>. A NEW test file goes there, unless it cannot share
-# a process with the others (tests/registered.rs's rule: a name of ct's serial tail; a #[global_allocator]; text naming
-# process-wide or process-global state; a `pub static` that holds state; a seam set or another process-state call): then
-# it gets a [[test]] entry here, named <stem>. autotests = false, and tests/registered.rs fails until the file is in
-# exactly one of the two places.
+# The integration tests (tests/*.rs). Files that can share one process are ordinary modules of gravity_driver_suite
+# (tests/gravity_driver_suite.rs). Files that need a fresh process but not their own crate root are also modules of
+# that same binary and are listed in its PROCESS_MODULES: an unfiltered cargo run executes only the coordinator for
+# them, which reruns every module in a child process selected by its t_<stem>:: filter. ct already invokes one module
+# filter per process, so ct behavior and result keys stay unchanged. Files needing their own crate root
+# (#[global_allocator], current_exe, or a custom harness) keep a [[test]] entry here named <stem>. autotests = false,
+# and tests/registered.rs fails until every file is in exactly one of those places.
 [[test]]
 name = "gravity_driver_suite"
 path = "tests/gravity_driver_suite.rs"
@@ -53,20 +53,8 @@ name = "arena_reserve"
 path = "tests/arena_reserve.rs"
 
 [[test]]
-name = "arms_feeders"
-path = "tests/arms_feeders.rs"
-
-[[test]]
-name = "arms_owner_pin"
-path = "tests/arms_owner_pin.rs"
-
-[[test]]
 name = "b0_pool_follows_free_room"
 path = "tests/b0_pool_follows_free_room.rs"
-
-[[test]]
-name = "budget"
-path = "tests/budget.rs"
 
 [[test]]
 name = "c11_pool_release"
@@ -79,14 +67,6 @@ path = "tests/c11_ladder_thread.rs"
 [[test]]
 name = "c13_region_exact_charge"
 path = "tests/c13_region_exact_charge.rs"
-
-[[test]]
-name = "c1_cache_floor"
-path = "tests/c1_cache_floor.rs"
-
-[[test]]
-name = "c1_floor_hold"
-path = "tests/c1_floor_hold.rs"
 
 [[test]]
 name = "c8_3c_drawn_byte_counts_once"

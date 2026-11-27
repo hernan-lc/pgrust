@@ -121,6 +121,9 @@ fn arm(floors: bool, part: u64) -> (u64, u64) {
 
 #[test]
 fn c1_a_1gib_ask_beside_a_full_cache_is_served_after_an_inline_eviction() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::mem::reclaim::set_inline_clock_for_test(Some(0));
     assert!(budget::register(
         Consumer::PartCache,
