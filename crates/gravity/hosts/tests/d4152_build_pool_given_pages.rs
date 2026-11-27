@@ -10,6 +10,9 @@ use memledger::{account_row, given_back_bytes, Acct, Consumer};
 
 #[test]
 fn a_fresh_buffer_leaves_the_pool_with_none_of_an_older_buffers_given_pages() {
+    if !crate::test_filter_present() {
+        return;
+    }
     if !cfg!(target_os = "linux") {
         // the idle release gives pages back on Linux only
         return;

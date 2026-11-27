@@ -145,6 +145,9 @@ fn cached(parts: &[Arc<OpenPart>]) -> u64 {
 
 #[test]
 fn a_parked_sources_parts_leave_the_floor_and_come_back_when_a_statement_binds_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the rejoin this test pins is the `kept_parked = 0` arm since the knob defaults on (D4665); the parked arm is
     // d4554_kept_parked's and d4665_kept_defaults'
     consts::set(K::KeptParked, 0);

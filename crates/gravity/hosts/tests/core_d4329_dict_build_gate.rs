@@ -127,6 +127,9 @@ fn read_codes(bf: &BuiltFixture, ino: u64) -> Result<u64, Box<types_error::PgErr
 /// and every byte back once it ended.
 #[test]
 fn a_verbatim_parts_dictionary_build_charges_the_pool_past_its_room() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let bf = verbatim_fixture();
     gravity_driver::POOL.arm(256 << 10);
@@ -162,6 +165,9 @@ fn a_verbatim_parts_dictionary_build_charges_the_pool_past_its_room() {
 /// With room: every row reads as before, the build's draws came from the pool, and every byte is back once it ended.
 #[test]
 fn with_room_the_build_reads_every_row_and_gives_its_draws_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let bf = verbatim_fixture();
     gravity_driver::POOL.arm(1 << 30);

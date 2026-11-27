@@ -63,6 +63,9 @@ fn true_check() -> Rc<[CheckSpec]> {
 
 #[test]
 fn a_write_host_with_check_options_binds_a_thousand_times_in_flat_memory() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);
@@ -94,6 +97,9 @@ fn a_write_host_with_check_options_binds_a_thousand_times_in_flat_memory() {
 /// own copies (node context, taken once: the binds after it stay flat).
 #[test]
 fn a_write_host_owns_its_modified_columns_from_its_first_bind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);
@@ -155,6 +161,9 @@ fn a_write_host_owns_its_modified_columns_from_its_first_bind() {
 
 #[test]
 fn an_index_source_binds_a_thousand_times_in_flat_memory() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);

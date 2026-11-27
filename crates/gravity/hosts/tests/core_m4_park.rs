@@ -60,6 +60,9 @@ fn plan(cmd: Cmd) -> WritePlan {
 /// NOT NULL since (a relcache rebuild the host sees at its next bind) let a NULL through: a value where PG errors.
 #[test]
 fn a_rebound_write_host_reads_the_relations_constraints_of_this_bind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -103,6 +106,9 @@ fn a_rebound_write_host_reads_the_relations_constraints_of_this_bind() {
 /// under `CHECK (a IS NOT NULL)`: four are written, the fifth (a NULL) raises PG's 23514.
 #[test]
 fn a_write_hosts_constraint_state_outlives_its_rows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -144,6 +150,9 @@ fn a_write_hosts_constraint_state_outlives_its_rows() {
 /// check, leave it where the first bind left it.
 #[test]
 fn a_write_host_with_armed_constraints_binds_a_thousand_times_in_flat_memory() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -187,6 +196,9 @@ fn a_write_host_with_armed_constraints_binds_a_thousand_times_in_flat_memory() {
 /// after `epq(false)` and after unbind.
 #[test]
 fn an_epq_recheck_node_does_not_lock_again() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -287,6 +299,9 @@ fn idx_locks() -> (u32, i32) {
 /// a generic plan (no planner lock of its own on the indexes) kept locks PostgreSQL never holds past the statement.
 #[test]
 fn a_write_host_locks_its_indexes_from_the_first_row_to_the_unbind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     LOCK_PREV.get_or_init(|| {
@@ -389,6 +404,9 @@ fn a_write_host_locks_its_indexes_from_the_first_row_to_the_unbind() {
 /// next row op releases the fetched version (its buffer pin).
 #[test]
 fn a_returning_delete_hands_back_the_deleted_version() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -456,6 +474,9 @@ fn a_returning_delete_hands_back_the_deleted_version() {
 /// and an index not yet ready for inserts (CREATE INDEX CONCURRENTLY's first phase) is one PostgreSQL skips too.
 #[test]
 fn a_write_whose_plan_misses_a_ready_index_maintains_it_as_the_executor_does() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -530,6 +551,9 @@ fn unique_plan(cmd: Cmd) -> WritePlan {
 /// and checked uniqueness at the row (UNIQUE_CHECK_YES), where PostgreSQL defers it to the recheck.
 #[test]
 fn a_deferrable_unique_index_takes_a_duplicate_and_names_it_for_the_recheck() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);
@@ -603,6 +627,9 @@ fn a_deferrable_unique_index_takes_a_duplicate_and_names_it_for_the_recheck() {
 /// and recheck list), admitted with M4-TRIG's T1b; V4R-297: a deferrable exclusion constraint too (the CEOUC_NOWAIT probe).
 #[test]
 fn a_deferrable_exclusion_constraint_is_maintained() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     let ctx = MemoryContext::new("h-a2 names");
@@ -689,6 +716,9 @@ fn upsert_plan() -> WritePlan {
 /// value where PG raises 42501).
 #[test]
 fn an_upsert_insert_runs_the_rls_insert_check() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);
@@ -724,6 +754,9 @@ fn an_upsert_insert_runs_the_rls_insert_check() {
 /// conflict itself hands the row back, the check raises PG's 42501 with the USING text.
 #[test]
 fn a_do_update_runs_the_rls_conflict_check_on_the_existing_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);
@@ -762,6 +795,9 @@ fn a_do_update_runs_the_rls_conflict_check_on_the_existing_row() {
 /// the insert; it let the row in: a value where PG raises 44000 with the view's text).
 #[test]
 fn an_upsert_insert_runs_the_view_check_option() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);
@@ -796,6 +832,9 @@ fn an_upsert_insert_runs_the_view_check_option() {
 /// without the statement's updated columns refuses at the bind (its cells are placed by them).
 #[test]
 fn a_delete_over_several_result_relations_takes_each_row_to_its_own_target() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::modifytable::write_route::MultiTargetHost;
     use gravity_program::RouteLeaf;
     let _g = serial();
@@ -899,6 +938,9 @@ fn a_delete_over_several_result_relations_takes_each_row_to_its_own_target() {
 /// shows; each new version lands at the page's next offset (the fixture's heap), where the test reads it.
 #[test]
 fn an_update_over_several_result_relations_forms_each_targets_row_over_its_old_version() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::modifytable::write_constraints::ModifiedCols;
     use gravity_hosts::ops::modifytable::write_route::MultiTargetHost;
     use gravity_program::RouteLeaf;
@@ -1084,6 +1126,9 @@ fn edit_header_in(
 /// traversal, none for `existing`). A lock that does not traverse leaves nothing to hand back.
 #[test]
 fn a_traversed_lock_hands_back_the_newest_version_without_locking_again() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     SAT_PREV.get_or_init(|| {
@@ -1160,6 +1205,9 @@ fn a_traversed_lock_hands_back_the_newest_version_without_locking_again() {
 /// leave the per-bind context where the second row left it.
 #[test]
 fn a_generated_column_computes_a_thousand_rows_in_flat_bind_memory() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);
@@ -1317,6 +1365,9 @@ fn add_100_desc() -> Rc<types_trigger::TriggerDesc<'static>> {
 /// - under `a GENERATED ALWAYS AS (7) STORED` any proposed value conflicts with the existing 7, and EXCLUDED.a is 7.
 #[test]
 fn excluded_is_the_row_execinsert_formed() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     static SEAMS: std::sync::Once = std::sync::Once::new();
@@ -1420,6 +1471,9 @@ fn excluded_is_the_row_execinsert_formed() {
 /// updated to v2 (Recheck, v2's cells and position in t2).
 #[test]
 fn a_lock_takes_the_row_in_the_relation_its_position_names() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     SAT_PREV.get_or_init(|| {
@@ -1492,6 +1546,9 @@ fn a_lock_takes_the_row_in_the_relation_its_position_names() {
 /// MERGE-kind option is never run by a plain UPDATE (G4), and an action's check never runs for the other action.
 #[test]
 fn a_merge_action_runs_the_rls_using_check_on_the_target_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);

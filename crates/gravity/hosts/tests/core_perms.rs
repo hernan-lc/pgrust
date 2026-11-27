@@ -64,6 +64,9 @@ fn calls() -> Vec<String> {
 
 #[test]
 fn table_grant_then_column_grants_then_refusal() {
+    if !crate::test_filter_present() {
+        return;
+    }
     install();
     let ctx = MemoryContext::new("t");
     let mcx = ctx.mcx();

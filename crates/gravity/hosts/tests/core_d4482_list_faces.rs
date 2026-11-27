@@ -71,6 +71,9 @@ const ALL_VERDICTS: u64 = gravity_program::protos::VERDICT_ZONE
 
 #[test]
 fn a_part_lists_faces_are_the_part_caches_from_their_fill_to_the_lists_drop() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let reg = Arc::new(PartRegistry::new(64 << 20));
     let bf = build_fixture(int8_fixture(
         "gravity_d4482_list_faces",

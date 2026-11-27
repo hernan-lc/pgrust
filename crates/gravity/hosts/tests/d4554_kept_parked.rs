@@ -73,6 +73,9 @@ fn pass(src: &mut GranuleRangeSource, claims: &GranuleRange) -> u64 {
 
 #[test]
 fn kept_cursors_stay_parked_while_a_statement_reads_and_its_end_visits_only_the_parts_it_opened() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = build_fixture(int8_fixture(
         "gravity_d4554p",
         REL as u64,

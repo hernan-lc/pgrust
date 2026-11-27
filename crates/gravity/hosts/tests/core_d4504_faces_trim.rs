@@ -73,6 +73,9 @@ const ALL_VERDICTS: u64 = gravity_program::protos::VERDICT_ZONE
 
 #[test]
 fn a_lists_faces_are_their_parts_contents_and_a_trim_lets_them_go_after_the_data() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let reg = Arc::new(PartRegistry::new(64 << 20));
     let bf = build_fixture(int8_fixture(
         "gravity_d4504_faces_trim",

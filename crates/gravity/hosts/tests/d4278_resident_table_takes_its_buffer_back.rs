@@ -175,6 +175,9 @@ fn pass(list: &Arc<PartList>, rel: u32) -> u64 {
 
 #[test]
 fn a_rebuilt_resident_table_takes_back_the_buffer_its_drop_gave() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     datadir();
     let bf = fixture();

@@ -67,6 +67,9 @@ fn load_all(part: &Arc<OpenPart>) -> u64 {
 
 #[test]
 fn a_load_at_the_caches_budget_evicts_finished_parts_before_the_cache_grows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let files = part_files();
     // the server's arming at a statement's start: the cache's hooks; the budget is set below
     gravity_hosts::ops::scan::pgrc::residency::arm_part_cache();

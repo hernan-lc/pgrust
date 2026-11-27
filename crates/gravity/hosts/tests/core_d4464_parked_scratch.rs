@@ -135,6 +135,9 @@ fn statement(
 
 #[test]
 fn a_parked_source_frees_its_bind_sized_buffers_and_the_next_bind_sizes_them_again() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let reg = Arc::new(PartRegistry::new(64 << 20));
     let (_pins, list, recipe) = fixture(&reg, 4464, "gravity_d4464_parked_scratch", 4464);
     let claims = GranuleRange::over_parts(list.granules(), ClaimSize::Fixed(1), list.starts());

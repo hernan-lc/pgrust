@@ -81,6 +81,9 @@ fn owner_keys(parts: &[Arc<OpenPart>]) -> Vec<Vec<(u32, u64)>> {
 
 #[test]
 fn a_rebound_sources_kept_cursors_are_the_binding_statements_uses_and_the_sessions_again_after() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the rejoin this test pins is the `kept_parked = 0` arm since the knob defaults on (D4665); the parked arm is
     // d4554_kept_parked's and d4665_kept_defaults'
     consts::set(K::KeptParked, 0);

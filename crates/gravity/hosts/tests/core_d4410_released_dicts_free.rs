@@ -43,6 +43,9 @@ fn render(src: &mut GranuleRangeSource, p: u32, code: u32) -> Vec<u8> {
 
 #[test]
 fn a_running_statements_released_parts_give_their_dictionaries_back_to_the_trim() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_hosts::ops::scan::pgrc::residency::arm_part_cache();
     partcache::set_budget(u64::MAX);
     let bf = text_fixture();

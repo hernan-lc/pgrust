@@ -118,6 +118,9 @@ fn cached(parts: &[Arc<OpenPart>]) -> u64 {
 
 #[test]
 fn a_deferred_part_is_not_in_the_part_caches_floor() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let reg = Arc::new(PartRegistry::new(64 << 20));
     let (parts, _pins, list) = fixture(&reg);
     // the part cache far inside its budget and the box with room (B's free bytes 12 GiB): D3823's gate defers every part

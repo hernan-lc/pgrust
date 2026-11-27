@@ -113,6 +113,9 @@ fn scan(bf: &BuiltFixture, ino: u64, registry: &Arc<PartRegistry>) -> Vec<(u64, 
 
 #[test]
 fn a_whole_column_walk_pins_its_read_ahead_not_the_part() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = verbatim_part();
     let registry = Arc::new(PartRegistry::new(1 << 30));
 

@@ -1,16 +1,15 @@
-//! gravity_hosts's integration tests (tests/<stem>.rs) that can share one process, as ONE test binary: one module
-//! `t_<stem>` per file, as lowerv4_suite does for lowerv4's tests. As one binary per file, every edit under the package
-//! or a crate it uses compiled and linked each of them again on its own. Now these are one link.
+//! gravity_hosts's integration tests as ONE test binary: one module `t_<stem>` per file, as lowerv4_suite does for
+//! lowerv4's tests. As one binary per file, every edit under the package or a crate it uses compiled and linked each of
+//! them again on its own. Now these are one link.
 //! ct (scripts/gravity-v5/ct_par.py) runs this binary once per module, in its own process, with that module's exact
 //! test names, and keys each result as the former target `<stem>`, so ct keys are the same as with one binary per file.
 //! Run one file with `cargo test -p gravity_hosts --test gravity_hosts_suite t_<stem>::`.
-//! A plain `cargo test -p gravity_hosts` runs every module here in ONE process, so every module must pass beside the
-//! others. A file stays its own [[test]] in Cargo.toml when it cannot share a process (tests/registered.rs's rule): a
-//! name of ct's serial tail (cancel, timeout, ...: it runs alone); a #[global_allocator] or a re-run of its own binary
-//! (current_exe); text naming its state process-wide or process-global; a `pub static` that holds state (STATIC_SRCS);
-//! a seam set or another call that sets or reads process-wide state (PROCESS_STATE, RIG_STATE).
-//! tests/registered.rs (the module t_registered; the same guard in every package built this way) checks that every test
-//! file is in exactly one of the two places, by these rules.
+//! Modules absent from PROCESS_MODULES share the unfiltered `cargo test` process and must pass beside the others. Modules
+//! listed in PROCESS_MODULES need a fresh process: their test bodies return immediately in the unfiltered parent, and
+//! process_isolated_modules reruns each of them here in a child process with its `t_<stem>::` filter. When ct already
+//! supplies that filter, the same bodies execute directly in ct's one-process-per-module invocation. A file stays its
+//! own [[test]] in Cargo.toml only when even that cannot work (its own crate root, a feature-gated target, or a custom
+//! harness). tests/registered.rs checks that every test file is in exactly one of the places by these rules.
 #[path = "agg_d580_bracket.rs"]
 mod t_agg_d580_bracket;
 #[path = "agg_v4_m1.rs"]
@@ -35,3 +34,150 @@ mod t_scan_pgrc_granule_late;
 mod t_scan_pgrc_merged;
 #[path = "scan_pgrc_sel_exact_window.rs"]
 mod t_scan_pgrc_sel_exact_window;
+
+#[path = "c11_memory_settings.rs"]
+mod t_c11_memory_settings;
+#[path = "core_cachepolicy_tinylfu.rs"]
+mod t_core_cachepolicy_tinylfu;
+#[path = "core_cvdict_row_codes_owner.rs"]
+mod t_core_cvdict_row_codes_owner;
+#[path = "core_d263_scratch.rs"]
+mod t_core_d263_scratch;
+#[path = "core_d3994_parked_evict.rs"]
+mod t_core_d3994_parked_evict;
+#[path = "core_d3994_parked_floor.rs"]
+mod t_core_d3994_parked_floor;
+#[path = "core_d3994_rebind_owner.rs"]
+mod t_core_d3994_rebind_owner;
+#[path = "core_d3994_release_short.rs"]
+mod t_core_d3994_release_short;
+#[path = "core_d4315_deferred_floor.rs"]
+mod t_core_d4315_deferred_floor;
+#[path = "core_d4315_unpin_behind.rs"]
+mod t_core_d4315_unpin_behind;
+#[path = "core_d4315_walk_unpin.rs"]
+mod t_core_d4315_walk_unpin;
+#[path = "core_d4329_dict_build_gate.rs"]
+mod t_core_d4329_dict_build_gate;
+#[path = "core_d4347_walks_read_once.rs"]
+mod t_core_d4347_walks_read_once;
+#[path = "core_d4410_released_dicts_free.rs"]
+mod t_core_d4410_released_dicts_free;
+#[path = "core_d4464_parked_scratch.rs"]
+mod t_core_d4464_parked_scratch;
+#[path = "core_d4464_scratch_owner.rs"]
+mod t_core_d4464_scratch_owner;
+#[path = "core_d4482_list_faces.rs"]
+mod t_core_d4482_list_faces;
+#[path = "core_d4504_faces_trim.rs"]
+mod t_core_d4504_faces_trim;
+#[path = "core_d4732_row_codes_flight.rs"]
+mod t_core_d4732_row_codes_flight;
+#[path = "core_loadgate_evicts_before_growing.rs"]
+mod t_core_loadgate_evicts_before_growing;
+#[path = "core_m4_park.rs"]
+mod t_core_m4_park;
+#[path = "core_park_salt.rs"]
+mod t_core_park_salt;
+#[path = "core_perms.rs"]
+mod t_core_perms;
+#[path = "d2939_epq_read_one_block.rs"]
+mod t_d2939_epq_read_one_block;
+#[path = "d4152_build_pool_given_pages.rs"]
+mod t_d4152_build_pool_given_pages;
+#[path = "d4278_resident_table_takes_its_buffer_back.rs"]
+mod t_d4278_resident_table_takes_its_buffer_back;
+#[path = "d4554_kept_decay.rs"]
+mod t_d4554_kept_decay;
+#[path = "d4554_kept_parked.rs"]
+mod t_d4554_kept_parked;
+#[path = "d4665_kept_defaults.rs"]
+mod t_d4665_kept_defaults;
+#[path = "d4681_claim_bind_owner.rs"]
+mod t_d4681_claim_bind_owner;
+#[path = "d4709_claim_stats_fold.rs"]
+mod t_d4709_claim_stats_fold;
+#[path = "d4709_fetch_depot_accounts.rs"]
+mod t_d4709_fetch_depot_accounts;
+
+pub(crate) fn test_filter_present() -> bool {
+    if std::env::var_os("GRAVITY_HOSTS_ISO_CHILD").is_some() {
+        return true;
+    }
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if matches!(
+            arg.as_str(),
+            "--test-threads" | "--format" | "--color" | "--logfile"
+        ) {
+            args.next();
+        } else if !arg.starts_with('-') {
+            return true;
+        }
+    }
+    false
+}
+
+const PROCESS_MODULES: &[&str] = &[
+    "c11_memory_settings",
+    "core_cachepolicy_tinylfu",
+    "core_cvdict_row_codes_owner",
+    "core_d263_scratch",
+    "core_d3994_parked_evict",
+    "core_d3994_parked_floor",
+    "core_d3994_rebind_owner",
+    "core_d3994_release_short",
+    "core_d4315_deferred_floor",
+    "core_d4315_unpin_behind",
+    "core_d4315_walk_unpin",
+    "core_d4329_dict_build_gate",
+    "core_d4347_walks_read_once",
+    "core_d4410_released_dicts_free",
+    "core_d4464_parked_scratch",
+    "core_d4464_scratch_owner",
+    "core_d4482_list_faces",
+    "core_d4504_faces_trim",
+    "core_d4732_row_codes_flight",
+    "core_loadgate_evicts_before_growing",
+    "core_m4_park",
+    "core_park_salt",
+    "core_perms",
+    "d2939_epq_read_one_block",
+    "d4152_build_pool_given_pages",
+    "d4278_resident_table_takes_its_buffer_back",
+    "d4554_kept_decay",
+    "d4554_kept_parked",
+    "d4665_kept_defaults",
+    "d4681_claim_bind_owner",
+    "d4709_claim_stats_fold",
+    "d4709_fetch_depot_accounts",
+];
+
+#[test]
+fn process_isolated_modules() {
+    let exe = std::env::current_exe().expect("current test executable");
+    let mut failed = Vec::new();
+    for stem in PROCESS_MODULES {
+        let filter = format!("t_{stem}::");
+        let out = std::process::Command::new(&exe)
+            .arg(&filter)
+            .arg("--test-threads=1")
+            .env("CARGO_MANIFEST_DIR", env!("CARGO_MANIFEST_DIR"))
+            .env("GRAVITY_HOSTS_ISO_CHILD", "1")
+            .output()
+            .unwrap_or_else(|e| panic!("spawn {stem}: {e}"));
+        if !out.status.success() {
+            failed.push(format!(
+                "{stem} rc={:?}
+stdout:
+{}
+stderr:
+{}",
+                out.status.code(),
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

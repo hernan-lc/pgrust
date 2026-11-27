@@ -115,6 +115,9 @@ fn scan(list: &Arc<PartList>, registry: &Arc<PartRegistry>) -> Vec<(u64, u64)> {
 
 #[test]
 fn a_whole_part_claim_pins_its_read_ahead_not_the_part() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let list = list();
     let registry = Arc::new(PartRegistry::new(1 << 30));
 

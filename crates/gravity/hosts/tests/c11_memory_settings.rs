@@ -20,6 +20,9 @@ fn row<'a>(rows: &'a [Row], kind: &str, name: &str) -> &'a Row {
 
 #[test]
 fn every_knob_is_one_row_with_its_value_default_and_source() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = pgsync::lock(&TEST_LOCK);
     reset();
     let before = all();
@@ -72,6 +75,9 @@ fn every_knob_is_one_row_with_its_value_default_and_source() {
 
 #[test]
 fn the_memory_switches_read_back_through_their_readers_with_their_source() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = pgsync::lock(&TEST_LOCK);
     let rows = all();
     let env: Vec<&Row> = rows.iter().filter(|r| r.kind == "env").collect();

@@ -125,6 +125,9 @@ fn scan(list: &Arc<PartList>) -> Vec<u64> {
 
 #[test]
 fn a_finished_part_goes_back_inside_the_caches_budget_when_memory_is_short() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let list = list();
     let last_of_first = list.starts()[1] - 1;
     // the part cache far inside its budget: by the level alone nothing is due

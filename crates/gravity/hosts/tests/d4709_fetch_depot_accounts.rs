@@ -136,6 +136,9 @@ fn residues() -> [memledger::owner_end::Totals; 3] {
 
 #[test]
 fn a_parked_fetch_set_is_the_depots_and_never_its_ended_sessions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::thread::spawn(|| {
         let reg = Arc::new(PartRegistry::new(64 << 20));
         let (_pins, list) = fixture(&reg);

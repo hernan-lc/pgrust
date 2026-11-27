@@ -60,6 +60,9 @@ fn pass(src: &mut GranuleRangeSource, claims: &GranuleRange) -> u64 {
 
 #[test]
 fn a_sources_cursors_over_parts_its_last_binds_did_not_read_close_and_reopen_when_read_again() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = build_fixture(int8_fixture(
         "gravity_d4554",
         REL as u64,

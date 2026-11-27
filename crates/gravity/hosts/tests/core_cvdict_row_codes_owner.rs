@@ -97,6 +97,9 @@ fn codes(bf: &BuiltFixture, ino: u64, owner: BuildOwner) -> Vec<Vec<u32>> {
 
 #[test]
 fn a_verbatim_parts_dictionary_build_is_its_owners_while_it_runs() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = Arc::new(verbatim_fixture());
     let plain = codes(&bf, 4_431_000, None);
     assert_eq!(plain.iter().map(Vec::len).sum::<usize>() as u64, ROWS);

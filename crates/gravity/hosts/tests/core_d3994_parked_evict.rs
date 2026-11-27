@@ -153,6 +153,9 @@ fn open() -> bool {
 
 #[test]
 fn a_trim_evicts_a_parked_sources_parts_only_through_the_gate_and_a_rebind_reads_the_same_rows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let reg = Arc::new(PartRegistry::new(64 << 20));
     let (parts, _pins, list, recipe) = fixture(&reg, 4510, "gravity_d3994_evict", 970);
     let claims = GranuleRange::over_parts(list.granules(), ClaimSize::Fixed(1), list.starts());

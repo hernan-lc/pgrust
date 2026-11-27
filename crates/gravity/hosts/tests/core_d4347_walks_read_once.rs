@@ -126,6 +126,9 @@ fn trim_hook() {
 
 #[test]
 fn a_column_walked_twice_is_read_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = verbatim_part();
     let registry = Arc::clone(REGISTRY.get_or_init(|| Arc::new(PartRegistry::new(1 << 30))));
     pgrc_read::partcache::set_trim_hook(trim_hook);

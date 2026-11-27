@@ -40,6 +40,9 @@ fn recipe(mcx: mcx::Mcx<'_>) -> RangeRecipe {
 
 #[test]
 fn an_epq_substitution_past_the_first_block_reads_that_block_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();

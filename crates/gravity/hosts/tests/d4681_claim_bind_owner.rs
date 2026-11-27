@@ -72,6 +72,9 @@ fn pass(src: &mut GranuleRangeSource, claims: &GranuleRange) -> u64 {
 
 #[test]
 fn a_source_bound_on_a_claiming_thread_homes_its_kept_uses_on_the_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = build_fixture(int8_fixture(
         "gravity_d4681",
         REL as u64,

@@ -52,6 +52,9 @@ fn run(policy: u64) -> (u64, [u64; 7]) {
 
 #[test]
 fn cachepolicy_tinylfu_a_hot_set_survives_a_one_off_scan_that_lru_keeps_none_of() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _s = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let (kept, d) = run(2);
     assert_eq!(
@@ -91,6 +94,9 @@ fn cachepolicy_tinylfu_a_hot_set_survives_a_one_off_scan_that_lru_keeps_none_of(
 /// and the memory budget's trim takes probation before the window and protected.
 #[test]
 fn cachepolicy_tinylfu_a_frequent_entry_gets_in_and_the_trim_takes_probation_first() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _s = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let (kept, _) = run(2);
     assert_eq!(kept, HOT);

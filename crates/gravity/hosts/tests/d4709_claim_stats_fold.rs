@@ -16,6 +16,9 @@ use pgrc_read::PartRegistry;
 
 #[test]
 fn a_claim_over_four_lanes_adds_to_the_stat_totals_once_per_moved_total() {
+    if !crate::test_filter_present() {
+        return;
+    }
     if !cfg!(debug_assertions) {
         eprintln!("skipped: the RMW witness counts in debug builds");
         return;

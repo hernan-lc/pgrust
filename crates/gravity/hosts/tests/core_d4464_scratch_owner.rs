@@ -73,6 +73,9 @@ fn ctx_bytes(o: Owner) -> i64 {
 
 #[test]
 fn an_index_sources_scratch_follows_its_node_to_the_binding_statement_and_the_slot_depot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();

@@ -61,6 +61,9 @@ fn pass(src: &mut GranuleRangeSource, claims: &GranuleRange) -> u64 {
 
 #[test]
 fn at_the_defaults_a_repeated_statements_bind_takes_no_kept_use_however_many_parts_are_kept() {
+    if !crate::test_filter_present() {
+        return;
+    }
     consts::reset();
     let bf = build_fixture(int8_fixture(
         "gravity_d4665",

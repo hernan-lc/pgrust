@@ -111,6 +111,9 @@ fn waits_reach(n: u64) {
 #[test]
 fn a_parts_ranks_build_once_for_racing_openers_a_waiter_cancels_and_a_failed_build_leaves_it_to_a_waiter(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = verbatim_fixture();
 
     // racing openers: six openers of one part's table while its build is in flight wait; one builds when it ends with no

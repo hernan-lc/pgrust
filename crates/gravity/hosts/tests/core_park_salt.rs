@@ -38,6 +38,9 @@ fn recipe(
 
 #[test]
 fn equal_recipes_salt_equal_and_any_held_difference_salts_differently() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -83,6 +86,9 @@ fn equal_recipes_salt_equal_and_any_held_difference_salts_differently() {
 
 #[test]
 fn a_recipe_with_a_filter_is_never_salted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -97,6 +103,9 @@ fn a_recipe_with_a_filter_is_never_salted() {
 /// answers `recipe` and not `bitmap_site`.
 #[test]
 fn a_bitmap_entry_answers_no_park_recipe() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -127,6 +136,9 @@ fn a_bitmap_entry_answers_no_park_recipe() {
 /// worker slot's, both on the leader's thread), and a registry without one files nothing.
 #[test]
 fn a_bitmap_recheck_is_filed_for_each_bind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
