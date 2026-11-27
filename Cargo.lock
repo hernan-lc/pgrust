@@ -12504,6 +12504,7 @@ dependencies = [
  "pg_clock",
  "pg_errno",
  "shuttle",
+ "test_registry",
 ]
 
 [[package]]
