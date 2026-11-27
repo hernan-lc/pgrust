@@ -3,6 +3,7 @@ name = "seams_init"
 version = "0.0.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "seams_init"
@@ -112,6 +113,11 @@ contrib = [
 ]
 # Snowball stemmers for every language (English is always built).
 snowball-languages = ["dict_snowball/all-languages"]
+
+
+[[test]]
+name = "seams_init_suite"
+path = "tests/seams_init_suite.rs"
 
 [dependencies]
 pgrc_companion = { path = "../../backend/catalog/pgrc_companion" }

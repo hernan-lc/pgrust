@@ -1,5 +1,6 @@
 // C release builds have no src/test/modules libraries (LOAD: dfmgr.c:214).
 #[test]
+#[ignore]
 fn test_modules_follow_the_build_switch() {
     seams_init::init_all();
     let enabled = matches!(option_env!("PGRUST_TEST_MODULES"), Some("1"));

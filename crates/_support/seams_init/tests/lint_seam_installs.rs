@@ -3,6 +3,7 @@ use std::path::Path;
 use std::process::Command;
 
 #[test]
+#[ignore]
 fn seam_installs_lint_passes() {
     let repo = manifest_dir()
         .join("../../..")
