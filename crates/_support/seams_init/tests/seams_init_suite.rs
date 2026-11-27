@@ -27,6 +27,15 @@ const PROCESS_MODULES: &[&str] = &[
     "test_modules",
 ];
 
+pub(crate) fn test_filter_present() -> bool {
+    test_registry::test_filter_present("SEAMS_INIT_ISO_CHILD")
+}
+
+#[test]
+fn process_isolated_modules() {
+    test_registry::assert_process_modules("SEAMS_INIT_ISO_CHILD", PROCESS_MODULES);
+}
+
 #[test]
 fn registered() {
     let mut files = Vec::new();
@@ -45,30 +54,4 @@ fn registered() {
     let mut registered: Vec<_> = PROCESS_MODULES.to_vec();
     registered.sort();
     assert_eq!(files, registered, "every tests/*.rs file must be registered");
-}
-
-#[test]
-fn process_isolated_modules() {
-    let manifest_dir = std::env::var_os("CARGO_MANIFEST_DIR")
-        .expect("CARGO_MANIFEST_DIR unset: run under cargo test");
-    let exe = std::env::current_exe().expect("current test executable");
-    let mut failed = Vec::new();
-    for stem in PROCESS_MODULES {
-        let filter = format!("t_{stem}::");
-        let out = std::process::Command::new(&exe)
-            .arg(&filter)
-            .arg("--ignored")
-            .env("CARGO_MANIFEST_DIR", &manifest_dir)
-            .output()
-            .unwrap_or_else(|e| panic!("spawn {stem}: {e}"));
-        if !out.status.success() {
-            failed.push(format!(
-                "{stem} rc={:?}\nstdout:\n{}\nstderr:\n{}",
-                out.status.code(),
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
-            ));
-        }
-    }
-    assert!(failed.is_empty(), "{}", failed.join("\n"));
 }

@@ -51,8 +51,10 @@ fn synthetic(dir: &std::path::Path, src: &str) -> (PathBuf, PathBuf) {
 }
 
 #[test]
-#[ignore]
 fn alloc_lint_passes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (ok, report) = run_lint(None, None);
     assert!(
         ok,
@@ -66,8 +68,10 @@ fn alloc_lint_passes() {
 }
 
 #[test]
-#[ignore]
 fn new_sites_fail_per_category() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("newsite");
     let (tree, allow) = synthetic(
         &dir,
@@ -97,8 +101,10 @@ fn new_sites_fail_per_category() {
 }
 
 #[test]
-#[ignore]
 fn budget_growth_fails_ratchet() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("ratchet");
     let (tree, _) = synthetic(
         &dir,
@@ -123,8 +129,10 @@ fn budget_growth_fails_ratchet() {
 }
 
 #[test]
-#[ignore]
 fn sanctioned_idioms_and_constants_are_clean() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("clean");
     let (tree, allow) = synthetic(
         &dir,
@@ -163,8 +171,10 @@ fn sanctioned_idioms_and_constants_are_clean() {
 }
 
 #[test]
-#[ignore]
 fn stale_rows_warn_and_review_markers_are_checked() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("markers");
     let (tree, _) = synthetic(
         &dir,

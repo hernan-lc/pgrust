@@ -2,8 +2,10 @@
 //! builtin tables are installed: no earlier extra table holds 9070..=9076 (the first table with an oid wins its lookup).
 
 #[test]
-#[ignore]
 fn the_memory_broker_view_functions_own_their_reserved_oids() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams_init::register_builtin_tables();
     for b in gravity_exec::MEMBROKER_BUILTINS {
         let by_oid = fmgr_core::fmgr_isbuiltin(b.foid).map(|x| x.name);

@@ -19,8 +19,10 @@ fn setup_seams() {
 }
 
 #[test]
-#[ignore]
 fn a_registry_on_the_shared_builtin_index_finds_every_name_where_its_own_would() {
+    if !crate::test_filter_present() {
+        return;
+    }
     setup_seams();
     // the reference: sharing off, the registry indexes every name itself
     guc::store::initialize_guc_options().unwrap();

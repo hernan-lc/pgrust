@@ -476,6 +476,7 @@ typecmds = { path = "../../backend/commands/typecmds" }
 
 
 [dev-dependencies]
+test_registry = { path = "../test_registry" }
 dfmgr = { path = "../../backend/utils/fmgr/dfmgr" }
 
 # `pgrust_sim` (non-default cfg): P4 sim arms live behind it; empty/absent

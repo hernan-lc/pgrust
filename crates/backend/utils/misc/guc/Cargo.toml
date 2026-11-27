@@ -47,6 +47,7 @@ timestamp_seams = { path = "../../adt/timestamp_seams" }
 pgtz = { path = "../../../timezone/pgtz" }
 
 [dev-dependencies]
+test_registry = { path = "../../../../_support/test_registry" }
 conffiles_seams = { path = "../conffiles_seams" }
 
 # `pgrust_sim` mirrors vfs's declaration (contract §1.2): non-default cfg set

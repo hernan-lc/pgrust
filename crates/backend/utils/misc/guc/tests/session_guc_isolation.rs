@@ -52,8 +52,10 @@ fn spawn_session(
 }
 
 #[test]
-#[ignore]
 fn session_set_is_private_and_survives_child_bringup() {
+    if !crate::test_filter_present() {
+        return;
+    }
     setup_seams();
     guc::store::initialize_guc_options().unwrap();
     assert!(enable_incremental_sort());

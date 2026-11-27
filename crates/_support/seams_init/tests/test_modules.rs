@@ -1,7 +1,9 @@
 // C release builds have no src/test/modules libraries (LOAD: dfmgr.c:214).
 #[test]
-#[ignore]
 fn test_modules_follow_the_build_switch() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams_init::init_all();
     let enabled = matches!(option_env!("PGRUST_TEST_MODULES"), Some("1"));
     assert!(dfmgr::is_builtin_library("pg_trgm"));

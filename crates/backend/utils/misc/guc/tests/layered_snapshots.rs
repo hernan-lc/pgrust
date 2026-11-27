@@ -104,8 +104,10 @@ fn spawn_session(
 }
 
 #[test]
-#[ignore]
 fn reload_diff_hazard_is_fixed_by_layered_bases() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     guc::layers::reset_layers_for_tests();
     setup_seams();
@@ -228,8 +230,10 @@ fn reload_diff_hazard_is_fixed_by_layered_bases() {
 }
 
 #[test]
-#[ignore]
 fn query_pin_caches_per_statement_window_and_ignores_republish() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     guc::layers::reset_layers_for_tests();
     setup_seams();
@@ -299,8 +303,10 @@ fn query_pin_caches_per_statement_window_and_ignores_republish() {
 }
 
 #[test]
-#[ignore]
 fn query_pin_remint_dedup_preserves_identity_on_content_equal_state() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     guc::layers::reset_layers_for_tests();
     setup_seams();
@@ -355,8 +361,10 @@ fn query_pin_remint_dedup_preserves_identity_on_content_equal_state() {
 }
 
 #[test]
-#[ignore]
 fn worker_pin_bind_reproduces_leader_state_and_base() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     guc::layers::reset_layers_for_tests();
     setup_seams();
@@ -411,8 +419,10 @@ fn worker_pin_bind_reproduces_leader_state_and_base() {
 // source, and registry end-state — and adopts the base as its started-with
 // view. Mirrors postmaster_child_launch's base_share_enabled arm.
 #[test]
-#[ignore]
 fn child_bringup_from_shared_base_matches_postmaster_state() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _lock = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     guc::layers::reset_layers_for_tests();
     setup_seams();

@@ -3,8 +3,10 @@ use std::path::Path;
 use std::process::Command;
 
 #[test]
-#[ignore]
 fn walker_arms_lint_passes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let repo = manifest_dir()
         .join("../../..")
         .canonicalize()
