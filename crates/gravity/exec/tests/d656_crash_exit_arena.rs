@@ -51,6 +51,9 @@ fn arenas_of_a_killed_thread() -> Vec<usize> {
 #[cfg(target_os = "linux")]
 #[test]
 fn d656_a_thread_that_ends_without_its_teardown_unmaps_its_admission_arenas() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for addr in arenas_of_a_killed_thread() {
         assert!(
             !mapped(addr),

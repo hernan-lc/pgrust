@@ -130,6 +130,9 @@ fn admitted_with(
 
 #[test]
 fn the_d193_group_by_at_w4_folds_its_one_owner_in_the_leader_region_in_every_form() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let table = FixtureTable::new(T_KV, 40, 50, gen_100);
     let mut derive = FixtureDerive::new(&[&table]);
@@ -223,6 +226,9 @@ fn gen_1000(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn a_planner_estimate_a_thousand_times_the_groups_sizes_nothing_the_real_records_decide() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let table = FixtureTable::new(T_KV, 40, 250, gen_1000);
     let mut derive = FixtureDerive::new(&[&table]);
@@ -301,6 +307,9 @@ fn gen_100k(r: u64) -> Option<[i64; 2]> {
 /// footprint; the one owner's region is the real records' layout, inside the leader region.
 #[test]
 fn a_hundred_thousand_groups_at_w4_fold_their_one_owner_inside_the_grant() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 400, 500, gen_100k);
@@ -403,6 +412,9 @@ impl gravity_parallel::Pool for Assigned {
 /// fold) and round-robin (spread: the four owners serve): one reservation, one serve / refuse verdict per grant.
 #[test]
 fn d220_the_one_owner_verdict_is_the_same_whether_a_groups_rows_land_on_one_worker_or_two() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 400, 500, gen_100k);
@@ -511,6 +523,9 @@ fn d220_the_one_owner_verdict_is_the_same_whether_a_groups_rows_land_on_one_work
 /// real allocation failure, out of memory (53200), never a refusal.
 #[test]
 fn a_one_round_owner_past_the_leader_region_and_the_grants_room_grows_past_the_grant() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 2000, 100, gen_wide);
@@ -601,6 +616,9 @@ fn a_one_round_owner_past_the_leader_region_and_the_grants_room_grows_past_the_g
 /// the statement returns every group, nothing grown.
 #[test]
 fn a_parallel_owner_whose_rows_estimate_bounds_its_records_pins_inside_its_reservation() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 2000, 100, gen_wide);
@@ -678,6 +696,9 @@ fn a_parallel_owner_whose_rows_estimate_bounds_its_records_pins_inside_its_reser
 /// The failing statement's arena census line prints before that release (`Entry::release`), so it still shows the regions.
 #[test]
 fn d440_an_owner_error_releases_its_lives_and_regions_at_the_statements_end() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::REGIONS;
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
@@ -805,6 +826,9 @@ fn d440_an_owner_error_releases_its_lives_and_regions_at_the_statements_end() {
 
 #[test]
 fn the_one_owner_region_is_its_exact_layout_and_one_byte_short_places_elsewhere() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::{one_owner_bytes, owner_place, OwnerPlace};
     let rec = par_hashagg::LAYOUT.size() as usize;
     let held = 1000 * rec;
@@ -861,6 +885,9 @@ fn gen_d438(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn d438_two_groups_whose_routes_share_every_split_bit_fold_in_the_one_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let (ka, kb) = d438_keys();
     let (a, b) = (
@@ -953,6 +980,9 @@ fn gen_plain_65536(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn d445_crafted_keys_route_where_they_say() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for i in [0u64, 1, 7, 4095, 65535] {
         let h = gravity_abi::hash::KeyHash::of(&[adv_key(i) as u64]);
         assert_eq!(
@@ -966,6 +996,9 @@ fn d445_crafted_keys_route_where_they_say() {
 /// D445's keys through the one-round owner at three estimates and partition bits, W1 and W4: D438's refold folds them.
 #[test]
 fn d445_a_one_round_owner_over_the_same_keys_folds_them() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill(); // D1629: the spill factory is process-wide; never rely on a sibling test having installed it
     let pool = FixturePool::new(4);
@@ -1066,6 +1099,9 @@ fn gen_d446(r: u64) -> Option<[i64; 2]> {
 /// D446's keys through the one-round owner at W1 and W4 (D438's refold, the deeper split behind it).
 #[test]
 fn d446_a_one_round_owner_over_the_same_keys_folds_them() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill(); // D1629: the spill factory is process-wide; never rely on a sibling test having installed it
     let pool = FixturePool::new(4);

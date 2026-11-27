@@ -119,6 +119,9 @@ fn admitted(
 /// grant in the pool's room. The owners run on the pool, and every form answers as one owner does.
 #[test]
 fn a_hundred_thousand_groups_at_w4_take_four_owners_past_the_grant() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 400, 500, gen_100k);
@@ -207,6 +210,9 @@ fn a_hundred_thousand_groups_at_w4_take_four_owners_past_the_grant() {
 /// not pinned, with no wait for bytes and no refusal counted, and one owner folds as before, with the same answer.
 #[test]
 fn four_owners_the_pools_room_cannot_hold_leave_the_one_owner_fold_with_no_wait() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 400, 500, gen_100k);

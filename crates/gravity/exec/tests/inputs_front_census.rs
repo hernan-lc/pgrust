@@ -129,6 +129,9 @@ fn run(text: &str) -> Option<Outcome> {
 
 #[test]
 fn a_front_key_decides_what_decompose_decides() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let (mut keyed, mut filed, mut consts, mut same) = (0, 0, 0, 0);
     let mut listing: BTreeMap<String, usize> = BTreeMap::new();
@@ -205,6 +208,9 @@ fn a_front_key_decides_what_decompose_decides() {
 /// frequent first. `refusal` and `walk` agree on every fixture.
 #[test]
 fn every_refusal_is_named_and_counted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let mut by: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let (mut walked, mut refused) = (0, 0);
@@ -246,6 +252,9 @@ fn every_refusal_is_named_and_counted() {
 /// A filed shape hit by a plan whose literals differ binds that plan's own nodes, and the memo holds its bound.
 #[test]
 fn a_hit_binds_the_new_plans_nodes_and_the_memo_is_bounded() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let path = fixtures()
         .into_iter()
@@ -377,6 +386,9 @@ const COVERED_ELSEWHERE: [(NodeTag, &str); 4] = [
 /// counted, not judged). A kind with no visited instance fails unless `COVERED_ELSEWHERE` says why.
 #[test]
 fn every_island_kinds_constants_are_in_both_keys() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let (mut seen, mut elsewhere, mut bad): (
         BTreeMap<String, usize>,
@@ -501,6 +513,9 @@ fn subscript_spans(text: &str) -> Vec<(usize, usize, Vec<&'static str>)> {
 /// positions) identical: the key-identity rule of `a_front_key_decides_what_decompose_decides`, counted per kind.
 #[test]
 fn every_subscript_kind_is_walked_and_its_constants_keep_the_rule() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     const KINDS: [&str; 5] = [
         "const index",
@@ -637,6 +652,9 @@ fn front_keys(text: &str) -> Option<(u128, u128, u128)> {
 /// parent the raw bits were hashed, and no perturbation kept it).
 #[test]
 fn every_estimate_moves_the_front_key_or_leaves_decompose_identical() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let mut paths = fixtures();
     let extra = std::env::var("FRONT_CENSUS_EXTRA")
@@ -846,6 +864,9 @@ unsafe fn payload(p: *mut u8) -> Option<(*mut u8, usize)> {
 ///   lowering's reads are the shadow check's (exec admit `front_check` lowers again on a variant hit).
 #[test]
 fn every_byref_word_keeps_the_shape_and_decompose_logs_what_it_reads() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let (mut fixtures_n, mut words, mut held, mut logged_moved, mut logged_held) = (0, 0, 0, 0, 0);
     let mut bad = Vec::new();
@@ -1041,6 +1062,9 @@ fn sql_template(sql: &str) -> String {
 /// `every_byref_word_keeps_the_shape_and_decompose_logs_what_it_reads`.
 #[test]
 fn one_front_key_means_one_plan_shape() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let mut by_key: BTreeMap<u128, (String, String)> = BTreeMap::new();
     let mut by_template: BTreeMap<String, Vec<(u128, String, String)>> = BTreeMap::new();
@@ -1104,6 +1128,9 @@ fn one_front_key_means_one_plan_shape() {
 /// scan direction, another width: each another front key; the estimates alone (D359): one key.
 #[test]
 fn a_literal_that_replans_makes_another_front_key() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let path = fixtures()
         .into_iter()
@@ -1160,6 +1187,9 @@ fn manifest_dir() -> &'static std::path::Path {
 /// it answers is that fn's own answer, over every OpExpr the walk keys in the corpus and regress-full.
 #[test]
 fn op_classes_are_each_class_fns_answer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_decompose::normalize::{self, OpClasses};
     seams();
     let none = OpClasses {

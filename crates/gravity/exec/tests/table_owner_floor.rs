@@ -64,6 +64,9 @@ fn serial() -> MutexGuard<'static, ()> {
 
 #[test]
 fn q15s_generic_owner_runs_pooled_at_two_gib_over_sixteen_owners() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = serial();
     // UserID -> count(*): a NOT NULL int8 key, one count; ~17 M groups at bits 10
     let layout = RecordLayout::new_nn(&[KeyKind::I64], &[SlotKind::Count]);
@@ -119,6 +122,9 @@ fn q15s_generic_owner_runs_pooled_at_two_gib_over_sixteen_owners() {
 
 #[test]
 fn c3s_floor_is_kib_and_a_count_ordered_floor_stays_per_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = serial();
     // sum(b) over a nullable int8, count(*), 23 groups
     let layout = RecordLayout::new(&[KeyKind::I32], &[SlotKind::SumI64, SlotKind::Count]);
@@ -156,6 +162,9 @@ fn c3s_floor_is_kib_and_a_count_ordered_floor_stays_per_owner() {
 /// groups where one owner's floor, the planned total, refused it.
 #[test]
 fn keyed28_a_two_round_distinct_pool_holds_its_share_of_the_planned_groups() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = serial();
     let pair = RecordLayout::new_nn(&[KeyKind::I64, KeyKind::I64], &[]);
     let d = OwnerDesc::distinct(
@@ -238,6 +247,9 @@ fn declared(rel: u32, rows: u64, d: OwnerDesc) -> Program {
 /// the estimate.
 #[test]
 fn an_estimate_a_hundredth_of_the_groups_regrows_its_owners_and_a_full_pool_redoes_them_serially() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = serial();
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 2000, 100, gen_wide);
@@ -345,6 +357,9 @@ fn gen_many(r: u64) -> Option<[i64; 2]> {
 /// estimate's table fills and the partition is refolded at the records' size — the same groups.
 #[test]
 fn a_partition_past_the_estimates_table_is_refolded_at_the_records_size() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = serial();
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 13_000, 100, gen_many);

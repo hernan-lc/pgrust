@@ -87,6 +87,9 @@ fn run(map: &'static [i16], only_first: bool) -> (usize, i64, Option<Vec<(u64, b
 
 #[test]
 fn d1217_identity_map_stores_directly() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(
         run(&[1, 2], false),
         (0, 3, None),

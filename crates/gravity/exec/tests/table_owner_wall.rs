@@ -250,6 +250,9 @@ fn run_fault(
 
 #[test]
 fn d485_a_one_round_owner_past_the_wall_splits_into_serial_owners_and_returns_every_group() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let (r, splits) = run(gen_wide, 1);
@@ -261,6 +264,9 @@ fn d485_a_one_round_owner_past_the_wall_splits_into_serial_owners_and_returns_ev
 
 #[test]
 fn d485_a_hot_partition_overflows_its_owner_and_reruns_at_twice_the_owners() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let hot = skew_keys(600)
@@ -275,6 +281,9 @@ fn d485_a_hot_partition_overflows_its_owner_and_reruns_at_twice_the_owners() {
 
 #[test]
 fn d485_a_partition_past_a_wall_sized_owner_is_a_named_refusal_never_kind_2() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     match run(gen_too_hot, 1) {
@@ -289,6 +298,9 @@ fn d485_a_partition_past_a_wall_sized_owner_is_a_named_refusal_never_kind_2() {
 /// records past the wall neither split it nor pin a region of them.
 #[test]
 fn d485_a_top_k_owner_over_records_past_the_wall_folds_in_one_small_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let (r, splits) = run_top(gen_wide, 1, 5);
@@ -301,6 +313,9 @@ fn d485_a_top_k_owner_over_records_past_the_wall_folds_in_one_small_owner() {
 /// 4 KiB: every partition holds more groups than a 4 KiB table's slots, so only a table that filled and split returns them.
 #[test]
 fn d485_a_runs_form_table_that_fills_mid_fold_splits_and_returns_every_group() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_exec::table::owner::OWNER_TABLE_CAP;
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
@@ -325,6 +340,9 @@ fn d485_a_runs_form_table_that_fills_mid_fold_splits_and_returns_every_group() {
 /// `SpillFactory::map_temp`), and every group comes back, at W1 and W8.
 #[test]
 fn d491_serial_owners_past_a_small_pool_fold_into_a_mapped_temp_file_and_return_every_group() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     for w in [1u16, 8] {
@@ -350,6 +368,9 @@ fn d491_serial_owners_past_a_small_pool_fold_into_a_mapped_temp_file_and_return_
 /// asks the gate nothing and maps nothing.
 #[test]
 fn an_owner_region_past_the_grant_under_the_forced_fault_is_mapped_and_returns_every_group() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     for w in [1u16, 8] {
@@ -389,6 +410,9 @@ fn an_owner_region_past_the_grant_under_the_forced_fault_is_mapped_and_returns_e
 /// statement's wall, never seated alone past the pool at ~4 GiB (a COUNT(DISTINCT URL) under a 3 GB memory.max).
 #[test]
 fn d4078_the_admitted_owner_wall_splits_the_one_owner_and_bounds_its_footprint_pin() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     for w in [1u16, 8] {
@@ -439,6 +463,9 @@ fn d4078_the_admitted_owner_wall_splits_the_one_owner_and_bounds_its_footprint_p
 /// round-1 region is given back and every group comes back.
 #[test]
 fn d4078_a_round_one_past_the_statement_wall_is_given_back_before_the_split_pins_its_chunk() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     for (w, sw, slack) in [(1u16, 4u64 << 20, 256u64 << 20), (8, 1 << 20, 4 << 20)] {

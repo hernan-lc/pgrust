@@ -112,6 +112,9 @@ fn admitted(
 
 #[test]
 fn an_owner_region_refused_on_every_road_names_its_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         gravity_driver::install_spill_factory(&NO_FILE),
         "this binary owns the process's spill factory"

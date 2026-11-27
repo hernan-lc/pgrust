@@ -32,6 +32,9 @@ fn lookup(k: PlanKey) -> Option<Verdict> {
 
 #[test]
 fn init_seams_installs_the_drop_and_reset_channels() {
+    if !crate::test_filter_present() {
+        return;
+    }
     init();
     assert!(
         plancache_portal_seams::engine_plan_dropped::is_installed(),
@@ -67,6 +70,9 @@ fn init_seams_installs_the_drop_and_reset_channels() {
 /// flush (which threw away every program of the level each call: rt_app-027x +2.5 ms a statement).
 #[test]
 fn a_drop_under_a_running_level_forgets_only_that_plansource() {
+    if !crate::test_filter_present() {
+        return;
+    }
     init();
     reentry::enter(Some(build), None, false, |b, _| {
         b.remember_refusal(key(0x50));

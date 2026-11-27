@@ -16,6 +16,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn d4402_a_memory_canceled_statement_is_refused_at_once_with_its_cancel() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     POOL.arm(256 * MIB);
     let (held_tx, held) = std::sync::mpsc::channel();

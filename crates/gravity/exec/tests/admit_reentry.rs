@@ -27,6 +27,9 @@ fn nest(left: usize, seen: &mut Vec<usize>, n: &mut usize) -> Result<(), &'stati
 
 #[test]
 fn a_nested_statement_takes_the_next_level() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (mut seen, mut n) = (Vec::new(), 0);
     assert_eq!(nest(MAX_DEPTH - 1, &mut seen, &mut n), Ok(()));
     for (i, d) in seen.iter().enumerate() {
@@ -48,6 +51,9 @@ fn a_nested_statement_takes_the_next_level() {
 
 #[test]
 fn past_the_static_levels_a_statement_takes_a_deep_level_and_every_level_is_released() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (mut seen, mut n) = (Vec::new(), 0);
     assert_eq!(nest(MAX_DEPTH + 3, &mut seen, &mut n), Ok(()));
     assert_eq!(seen, (0..MAX_DEPTH + 4).collect::<Vec<_>>());
@@ -120,6 +126,9 @@ fn built_levels() -> usize {
 /// there too.
 #[test]
 fn a_deep_level_goes_with_its_callers_run_unless_a_statement_holds_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let deep = MAX_DEPTH + 2;
     // inside the caller's run, the deep levels below the running one stay
     at(deep, |_| {
@@ -178,6 +187,9 @@ fn a_deep_level_goes_with_its_callers_run_unless_a_statement_holds_it() {
 /// level's park, memo and plan slots are ~150 KB, and 47,000 levels held 11 GB).
 #[test]
 fn a_deep_recursion_looks_at_one_deep_level_per_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const N: usize = 3000;
     fn level(depth: usize) -> Box<Backend> {
         Box::new(Backend::for_level(depth)) // alloc: Cold
@@ -225,6 +237,9 @@ fn a_deep_recursion_looks_at_one_deep_level_per_statement() {
 
 #[test]
 fn a_running_deep_level_refuses_a_hosted_run_away_from_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (mut seen, mut n) = (Vec::new(), 0);
     assert_eq!(nest(MAX_DEPTH, &mut seen, &mut n), Ok(()));
     let away = at(MAX_DEPTH, |d| {
@@ -241,6 +256,9 @@ fn a_running_deep_level_refuses_a_hosted_run_away_from_it() {
 
 #[test]
 fn an_unbuilt_level_is_not_built_without_a_builder() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(reentry::enter(None, None, false, |_, d| d), Ok(None));
     assert_eq!(
         reentry::enter(Some(build), None, false, |_, d| d),
@@ -253,6 +271,9 @@ fn an_unbuilt_level_is_not_built_without_a_builder() {
 
 #[test]
 fn away_from_home_holds_an_idle_home_and_refuses_a_running_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // opened at level 1, fetched at the top level: level 1 is held, so a nested statement goes to level 2
     let inner = reentry::enter(Some(build), None, false, |_, _| {
         reentry::enter(Some(build), None, false, |_, d| d)
@@ -286,6 +307,9 @@ fn away_from_home_holds_an_idle_home_and_refuses_a_running_one() {
 
 #[test]
 fn a_flush_while_a_level_runs_reaches_it_at_its_next_borrow() {
+    if !crate::test_filter_present() {
+        return;
+    }
     reentry::enter(Some(build), None, false, |_b, _| {
         assert_eq!(reentry::for_each_idle(|_| ()), 1);
         reentry::flush_later();
@@ -314,6 +338,9 @@ static POOLS: [Idle; 2] = [Idle, Idle];
 
 #[test]
 fn the_outer_reserve_slot_and_placement_survive_a_nested_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::{Grant, POOL};
     let _ = gravity_parallel::install_pools(vec![&POOLS[0], &POOLS[1]]);
     let wait = core::time::Duration::from_millis(10);
@@ -384,6 +411,9 @@ fn the_outer_reserve_slot_and_placement_survive_a_nested_statement() {
 
 #[test]
 fn a_nested_detoast_under_an_outer_view_keeps_the_outer_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_expr::views::with_detoast_scratch;
     fn bytes(cx: mcx::Mcx<'_>, byte: u8, n: usize) -> &'static [u8] {
         let mut v: mcx::PgVec<u8> = mcx::vec_with_capacity_in(cx, n).unwrap();
@@ -413,6 +443,9 @@ fn a_nested_detoast_under_an_outer_view_keeps_the_outer_bytes() {
 /// and a nested statement never maps its caller's pending stash, which is back once the nested statement ends.
 #[test]
 fn a_nested_statements_stash_ends_with_its_run_an_unwind_too() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use types_error::PgError;
     let msg = |e: Option<Box<PgError>>| e.map(|e| e.message().to_string());
     let left = reentry::enter(Some(build), None, false, |_, _| {

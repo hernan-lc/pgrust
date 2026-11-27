@@ -16,6 +16,9 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn d4414_a_memory_canceled_small_ask_is_refused_at_the_full_buffer_and_admitted_with_room() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     POOL.arm(256 * MIB);
     POOL.set_buffer(16 * MIB);

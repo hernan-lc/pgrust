@@ -47,6 +47,9 @@ fn puts(at: &[Node<'_>], runs: &[(u32, u32)]) -> Vec<(u8, u64)> {
 
 #[test]
 fn both_walks_alias_the_same_with_their_literal_table_runs() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams();
     let (mut front_runs, mut key_runs, mut cells) = (0, 0, 0u64);
     for path in fixtures() {

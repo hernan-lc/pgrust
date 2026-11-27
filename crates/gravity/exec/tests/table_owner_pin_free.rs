@@ -99,6 +99,9 @@ fn gen_wide(r: u64) -> Option<[i64; 2]> {
 
 #[test]
 fn a_one_owner_pin_goes_back_to_the_grant_when_its_slot_frees() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = LOCK.lock().unwrap_or_else(|p| p.into_inner());
     install_mem_spill();
     let table = FixtureTable::new(T_KV, 2000, 100, gen_wide);

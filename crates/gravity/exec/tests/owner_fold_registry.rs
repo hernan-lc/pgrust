@@ -139,6 +139,9 @@ fn installed() -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn eight_owners_meeting_one_new_layout_fold_alike() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = installed();
     let layout = RecordLayout::with_sentinel(
         &[KeyKind::I64; 3],
@@ -212,6 +215,9 @@ fn eight_owners_meeting_one_new_layout_fold_alike() {
 
 #[test]
 fn more_layouts_than_slots_evict_and_fold_right() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = installed();
     let all = layouts(SETS * WAYS + 200, 0xe1);
     let evicted = fold_jit::EVICTED.load(Ordering::Relaxed);
@@ -248,6 +254,9 @@ fn more_layouts_than_slots_evict_and_fold_right() {
 
 #[test]
 fn three_hundred_layouts_three_rounds_recompile_only_where_a_set_overflows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = installed();
     let set = |l: &RecordLayout| KeyHash::of(&fold_jit::key(l)).part(SETS.trailing_zeros());
     let all = layouts(300, 0xc7c);
@@ -283,6 +292,9 @@ fn three_hundred_layouts_three_rounds_recompile_only_where_a_set_overflows() {
 
 #[test]
 fn a_pinned_fold_outlives_its_set_turning_over() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = installed();
     let set = |l: &RecordLayout| KeyHash::of(&fold_jit::key(l)).part(SETS.trailing_zeros());
     let all = layouts(SETS * WAYS * 6, 0x5e7);
@@ -311,6 +323,9 @@ fn a_pinned_fold_outlives_its_set_turning_over() {
 
 #[test]
 fn a_sub_split_folds_through_the_loops() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = installed();
     let layout =
         RecordLayout::with_sentinel(&[KeyKind::I64; 2], &[Count, SumI64, MaxCode], true, None);

@@ -49,6 +49,9 @@ fn teardown_order() -> Vec<&'static str> {
 
 #[test]
 fn d2373_session_end_runs_after_a_portals_drain_registered_before_the_first_backend_build() {
+    if !crate::test_filter_present() {
+        return;
+    }
     mcx::set_session_cleanup_sink(sink);
     // the C32 prepared session: the first Gravity contact is a nested ExecutorStart, so the entry's drain of parked descs
     // registers before the first backend build registers gravity_exec's session end

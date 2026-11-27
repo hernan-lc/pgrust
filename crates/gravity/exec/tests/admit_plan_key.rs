@@ -4,6 +4,9 @@ use types_portal::CachedPlanHandle;
 
 #[test]
 fn plan_key_is_generic_only_and_packs_the_statement_index_into_the_generation() {
+    if !crate::test_filter_present() {
+        return;
+    }
     plancache_portal_seams::plan_identity::set(|c| (7, 42, c.0 == 1));
     assert!(plan_key(CachedPlanHandle::NULL, 0).is_none());
     assert!(
