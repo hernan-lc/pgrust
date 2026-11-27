@@ -210,28 +210,12 @@ name = "core_zero_alloc"
 path = "tests/core_zero_alloc.rs"
 
 [[test]]
-name = "pins_fp_table_scan_holds"
-path = "tests/pins_fp_table_scan_holds.rs"
-
-[[test]]
 name = "d4635_page_hints_forget"
 path = "tests/d4635_page_hints_forget.rs"
 
 [[test]]
-name = "d4802_trim_real_frees"
-path = "tests/d4802_trim_real_frees.rs"
-
-[[test]]
-name = "dict_d767_bpchar_fp"
-path = "tests/dict_d767_bpchar_fp.rs"
-
-[[test]]
 name = "dict_fp_cache_identity"
 path = "tests/dict_fp_cache_identity.rs"
-
-[[test]]
-name = "dict_cond_table_switch"
-path = "tests/dict_cond_table_switch.rs"
 
 [[test]]
 name = "dict_fp_seed"
@@ -242,133 +226,21 @@ name = "dict_fp_stmt_memo"
 path = "tests/dict_fp_stmt_memo.rs"
 
 [[test]]
-name = "dict_lowerv2_fp128_cache"
-path = "tests/dict_lowerv2_fp128_cache.rs"
-
-[[test]]
-name = "dict_derived_fingerprint"
-path = "tests/dict_derived_fingerprint.rs"
-
-[[test]]
-name = "dict_r1b_reuse"
-path = "tests/dict_r1b_reuse.rs"
-
-[[test]]
-name = "facts_d860_relcache_tls"
-path = "tests/facts_d860_relcache_tls.rs"
-
-[[test]]
-name = "facts_index_opc"
-path = "tests/facts_index_opc.rs"
-
-[[test]]
-name = "facts_range"
-path = "tests/facts_range.rs"
-
-[[test]]
-name = "lockrows_lock"
-path = "tests/lockrows_lock.rs"
-
-[[test]]
 name = "membroker_tail_refresh_allocates_nothing"
 path = "tests/membroker_tail_refresh_allocates_nothing.rs"
-
-[[test]]
-name = "modifytable_trigger"
-path = "tests/modifytable_trigger.rs"
-
-[[test]]
-name = "modifytable_write"
-path = "tests/modifytable_write.rs"
-
-[[test]]
-name = "pool_build_buffers"
-path = "tests/pool_build_buffers.rs"
-
-[[test]]
-name = "scan_device_probe"
-path = "tests/scan_device_probe.rs"
-
-[[test]]
-name = "scan_device_probe_lazy"
-path = "tests/scan_device_probe_lazy.rs"
-
-[[test]]
-name = "scan_heap_source"
-path = "tests/scan_heap_source.rs"
 
 [[test]]
 name = "scan_index_source"
 path = "tests/scan_index_source.rs"
 
 [[test]]
-name = "scan_pglfast_c5_bitmap_park"
-path = "tests/scan_pglfast_c5_bitmap_park.rs"
-
-[[test]]
-name = "scan_pgrc_cond_counts_heap"
-path = "tests/scan_pgrc_cond_counts_heap.rs"
-
-[[test]]
-name = "scan_pgrc_granule_census"
-path = "tests/scan_pgrc_granule_census.rs"
-
-[[test]]
-name = "scan_pgrc_unread_switch"
-path = "tests/scan_pgrc_unread_switch.rs"
-
-[[test]]
-name = "scan_pgrc_granule_inplace"
-path = "tests/scan_pgrc_granule_inplace.rs"
-
-[[test]]
-name = "scan_pgrc_granule_packed"
-path = "tests/scan_pgrc_granule_packed.rs"
-
-[[test]]
-name = "scan_pgrc_granule_shred_codes"
-path = "tests/scan_pgrc_granule_shred_codes.rs"
-
-[[test]]
 name = "scan_pgrc_granule_source"
 path = "tests/scan_pgrc_granule_source.rs"
-
-[[test]]
-name = "scan_pgrc_granule_verdicts"
-path = "tests/scan_pgrc_granule_verdicts.rs"
 
 [[test]]
 name = "scan_pgrc_granule_zoneread"
 path = "tests/scan_pgrc_granule_zoneread.rs"
 
 [[test]]
-name = "scan_pgrc_share_held"
-path = "tests/scan_pgrc_share_held.rs"
-
-[[test]]
-name = "scan_pgrc_prime_dirs"
-path = "tests/scan_pgrc_prime_dirs.rs"
-
-[[test]]
 name = "scan_pgrc_residency"
 path = "tests/scan_pgrc_residency.rs"
-
-[[test]]
-name = "scan_v4_m2_bitmap"
-path = "tests/scan_v4_m2_bitmap.rs"
-
-[[test]]
-name = "scan_v4_m2_heap"
-path = "tests/scan_v4_m2_heap.rs"
-
-[[test]]
-name = "scan_v4_m2_index"
-path = "tests/scan_v4_m2_index.rs"
-
-[[test]]
-name = "scan_v4_m2_tid_sample"
-path = "tests/scan_v4_m2_tid_sample.rs"
-
-[[test]]
-name = "scan_v4_m2_tz"
-path = "tests/scan_v4_m2_tz.rs"

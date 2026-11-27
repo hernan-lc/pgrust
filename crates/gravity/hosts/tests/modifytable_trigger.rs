@@ -102,6 +102,9 @@ fn desc<'m>(mcx: Mcx<'m>, triggers: Vec<Trigger<'m>>) -> TriggerDesc<'m> {
 
 #[test]
 fn the_trigger_kinds_classify_by_command_and_the_lattice_names_the_first_unserved_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let ctx = MemoryContext::new("t");
     let mcx = ctx.mcx();
     let ar_iu = TRIGGER_TYPE_ROW | TRIGGER_TYPE_INSERT | TRIGGER_TYPE_UPDATE;
@@ -208,6 +211,9 @@ thread_local! {
 
 #[test]
 fn the_trigger_host_binds_under_after_row_triggers_and_refuses_the_other_kinds_by_name() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     desc_seam();
@@ -284,6 +290,9 @@ fn the_trigger_host_binds_under_after_row_triggers_and_refuses_the_other_kinds_b
 /// actions were).
 #[test]
 fn a_merge_binds_the_statement_triggers_of_its_actions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     desc_seam();
@@ -346,6 +355,9 @@ fn a_merge_binds_the_statement_triggers_of_its_actions() {
 /// taken once; a relation without triggers is not filed; `drop_targets_from` forgets the level.
 #[test]
 fn a_served_target_files_its_bind_time_descriptor_per_level() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::modifytable::trigger_stmt::{drop_targets_from, take_targets, target};
     let _g = serial();
     install();

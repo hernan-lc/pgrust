@@ -214,6 +214,9 @@ fn delta(a: (u64, u64, u64), b: (u64, u64, u64)) -> (u64, u64, i64) {
 
 #[test]
 fn the_switch_decides_whether_a_condition_table_crosses_statements() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     fp_seed();
     let bf = fixture();
@@ -321,6 +324,9 @@ fn the_switch_decides_whether_a_condition_table_crosses_statements() {
 /// switch's (it stays resident either way).
 #[test]
 fn dict_filter_cache_off_keeps_no_condition_table_in_any_mode() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     fp_seed();
     let bf = fixture();

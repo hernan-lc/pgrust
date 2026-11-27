@@ -191,6 +191,9 @@ fn pass(
 #[test]
 fn a_bpchar_table_is_hashbpchars_image_with_its_own_cache_entry_and_the_padded_table_is_unchanged()
 {
+    if !crate::test_filter_present() {
+        return;
+    }
     fp_seed();
     let bf = bpchar_fixture();
     let dd = scratch();
@@ -289,6 +292,9 @@ fn a_bpchar_table_is_hashbpchars_image_with_its_own_cache_entry_and_the_padded_t
 
 #[test]
 fn declare_table_links_the_bpchar_form_to_its_code_lane_and_the_host_builds_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let st = Arena::new(1 << 16);
     for (decl, func) in [
         (TableDecl::fingerprint_bpchar(1), TableFn::FingerprintBpchar),

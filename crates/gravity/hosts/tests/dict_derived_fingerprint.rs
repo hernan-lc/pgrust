@@ -152,6 +152,9 @@ fn want(v: &[u8], prefix: &[u8]) -> Vec<u8> {
 
 #[test]
 fn derived_fingerprint_tables() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // every regexp build compiles once through the fmgr call first (D354), the open-coded program's too
     fmgr_regexp_setup();
     each_statement_builds_its_own_derived_fingerprint_tables();
@@ -544,6 +547,9 @@ fn a_faulted_entry_is_zero_with_no_fault_bitmap_and_a_cancel_mid_build_publishes
 /// whole-fault one and the frame-lazy one (the production election; a frame-served arm has no slice and keeps the cursor).
 #[test]
 fn the_payload_view_hands_on_the_cursors_entries() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::dict::text_hosts::DictView;
     use pgrc_read::{DictFaultMode, DictHandle, MemPartIo, OpenPart};
     use std::sync::atomic::Ordering::Relaxed;

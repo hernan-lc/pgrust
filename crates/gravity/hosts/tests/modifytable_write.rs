@@ -67,6 +67,9 @@ fn plan(cmd: Cmd) -> WritePlan {
 
 #[test]
 fn insert_update_delete_round_trip_with_index_maintenance_and_duplicate_key_text() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);

@@ -32,6 +32,9 @@ fn binding_ref(snap: &Rc<SnapshotData<'static>>) -> BindingRef<'static> {
 
 #[test]
 fn lock_a_live_row_then_a_deleted_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(false);

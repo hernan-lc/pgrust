@@ -88,6 +88,9 @@ fn tid_source(
 
 #[test]
 fn tid_points_ranges_recheck_and_current_of() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_tid();
     reset_fixture();
@@ -279,6 +282,9 @@ fn tid_points_ranges_recheck_and_current_of() {
 
 #[test]
 fn tablesample_is_repeatable_and_bounded() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_tid();
     reset_fixture();

@@ -80,6 +80,9 @@ fn serial_scan(mcx: mcx::Mcx<'static>, snap: &Rc<SnapshotData<'static>>) -> Vec<
 
 #[test]
 fn range_claims_cover_the_relation_once_and_match_the_serial_scan() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -124,6 +127,9 @@ fn range_claims_cover_the_relation_once_and_match_the_serial_scan() {
 
 #[test]
 fn a_claim_reads_its_run_as_combined_reads_to_the_claim_end() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -172,6 +178,9 @@ fn a_claim_reads_its_run_as_combined_reads_to_the_claim_end() {
 
 #[test]
 fn a_pool_out_of_block_order_is_pinned_through_the_shared_hints() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -221,6 +230,9 @@ fn a_pool_out_of_block_order_is_pinned_through_the_shared_hints() {
 
 #[test]
 fn a_rescan_pins_its_pages_through_the_recent_buffer_guess() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -257,6 +269,9 @@ fn a_rescan_pins_its_pages_through_the_recent_buffer_guess() {
 
 #[test]
 fn a_stopped_claim_releases_its_page_and_the_source_rebinds() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -311,6 +326,9 @@ fn a_stopped_claim_releases_its_page_and_the_source_rebinds() {
 /// and the re-seek does not clear the substitution.
 #[test]
 fn a_substituted_position_serves_that_row_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -367,6 +385,9 @@ fn a_substituted_position_serves_that_row_alone() {
 
 #[test]
 fn the_recipe_refuses_what_a_worker_cannot_deform() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     let ctx: &'static MemoryContext = Box::leak(Box::new(MemoryContext::new("heap-source-test-3")));
@@ -396,6 +417,9 @@ fn the_recipe_refuses_what_a_worker_cannot_deform() {
 
 #[test]
 fn windows_match_the_row_protocol_with_the_offset_lane_and_hold_one_pin_each() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -499,6 +523,9 @@ fn kill_line(blk: u32, off: u16) {
 /// skipped on both.
 #[test]
 fn an_all_visible_page_is_answered_from_its_line_pointers() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -574,6 +601,9 @@ fn an_all_visible_page_is_answered_from_its_line_pointers() {
 /// pointers, its headers unread (`PAGE_UNREAD`, V4R-371).
 #[test]
 fn a_raw_window_carries_the_page_and_its_flags_from_the_one_walk() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -648,6 +678,9 @@ fn a_raw_window_carries_the_page_and_its_flags_from_the_one_walk() {
 /// walk at its next row; with the byte clear it reads every row.
 #[test]
 fn a_canceled_rows_road_window_stops_at_its_next_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::am_rows::{AmRowsRecipe, AmRowsSource};
     fn window(src: &mut AmRowsSource, byte: &AtomicU8) -> Result<u32, Error> {
         let mut lanes = [Lane::NONE; MAX_LANES];

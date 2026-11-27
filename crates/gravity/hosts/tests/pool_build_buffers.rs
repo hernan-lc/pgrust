@@ -17,6 +17,9 @@ fn pool_bytes(a: Acct) -> i64 {
 
 #[test]
 fn a_build_buffer_is_the_pools_and_its_kept_runs_go_dead_at_the_idle_release() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::env::set_var("PGRUST_POOL_GRAVITY", "1");
     assert!(
         pagepool::switches().gravity,

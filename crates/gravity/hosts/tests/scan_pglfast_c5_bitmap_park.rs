@@ -91,6 +91,9 @@ fn substituted(src: &mut BitmapSource, pos: ScanPos, key: u64) -> bool {
 
 #[test]
 fn a_parked_bitmap_source_rechecks_with_each_executions_qual_and_charges_its_buffers() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_bitmap();
     reset_fixture();

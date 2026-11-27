@@ -5,6 +5,9 @@ use gravity_hosts::ops::scan::pgrc::prime::columnar_dirs;
 
 #[test]
 fn columnar_dirs_finds_base_and_tablespace_tables_in_path_order() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let root = std::env::temp_dir().join(format!("gravity-prime-dirs-{}", std::process::id()));
     let spc = std::env::temp_dir().join(format!("gravity-prime-spc-{}", std::process::id()));
     for d in [

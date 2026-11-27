@@ -162,6 +162,9 @@ fn verdict_recipe(rel: u32, registry: Arc<PartRegistry>) -> GranuleRecipe {
 
 #[test]
 fn a_bloom_skips_a_zone_mixed_granule_that_lacks_the_value_and_keeps_one_that_has_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sparse_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -215,6 +218,9 @@ fn a_bloom_skips_a_zone_mixed_granule_that_lacks_the_value_and_keeps_one_that_ha
 
 #[test]
 fn psma_narrows_a_zone_mixed_granule_and_every_operator_keeps_the_plain_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -264,6 +270,9 @@ fn psma_narrows_a_zone_mixed_granule_and_every_operator_keeps_the_plain_count() 
 
 #[test]
 fn a_miss_publishes_on_the_next_advance_and_the_next_execution_hits_or_skips() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -323,6 +332,9 @@ fn a_miss_publishes_on_the_next_advance_and_the_next_execution_hits_or_skips() {
 /// no words of the frame's (which elides the covered steps there), and the next execution hits it.
 #[test]
 fn a_zone_allmatch_window_the_zone_covers_publishes_allmatch() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -353,6 +365,9 @@ fn a_zone_allmatch_window_the_zone_covers_publishes_allmatch() {
 
 #[test]
 fn a_miss_never_publishes_across_a_seek_and_another_literal_never_hits() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let recipe = verdict_recipe(REL_SORTED, Arc::new(PartRegistry::new(64 << 20)));
@@ -389,6 +404,9 @@ fn a_miss_never_publishes_across_a_seek_and_another_literal_never_hits() {
 
 #[test]
 fn a_reopened_part_never_reads_the_old_generation_s_words_and_a_temp_relation_never_caches() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -445,6 +463,9 @@ fn a_reopened_part_never_reads_the_old_generation_s_words_and_a_temp_relation_ne
 
 #[test]
 fn a_join_s_runtime_filter_skips_the_granules_no_build_key_reaches_and_never_filters_a_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -515,6 +536,9 @@ fn a_join_s_runtime_filter_skips_the_granules_no_build_key_reaches_and_never_fil
 /// were an operator residue; now the execution's last rt claim frees them before that end.
 #[test]
 fn a_source_lets_go_of_the_runtime_filters_it_took_at_its_unbind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -554,6 +578,9 @@ fn a_source_lets_go_of_the_runtime_filters_it_took_at_its_unbind() {
 /// key set past one run a granule keeps only the granules its runs meet. No row is filtered.
 #[test]
 fn a_site_s_runtime_filters_skip_a_granule_when_any_one_rules_it_out() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -628,6 +655,9 @@ fn a_site_s_runtime_filters_skip_a_granule_when_any_one_rules_it_out() {
 /// nothing, and the run after it skips again.
 #[test]
 fn a_rerun_source_skips_by_each_run_s_filter_and_never_an_earlier_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -678,6 +708,9 @@ fn a_rerun_source_skips_by_each_run_s_filter_and_never_an_earlier_one() {
 /// LEGACY (every granule decodes, the rows unchanged); the cell is owned again only after every claim has ended.
 #[test]
 fn a_word_zone_prunes_for_its_claimant_and_a_second_live_claim_contests_the_cell() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -766,6 +799,9 @@ fn a_word_zone_prunes_for_its_claimant_and_a_second_live_claim_contests_the_cell
 /// TID scan's granule range (the LEGACY run below would then scan granules [40 000, total): none).
 #[test]
 fn open_time_zone_keys_prune_from_each_seeks_values_and_are_never_the_tid_range() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -830,6 +866,9 @@ fn open_time_zone_keys_prune_from_each_seeks_values_and_are_never_the_tid_range(
 #[test]
 fn a_dense_condition_cache_hit_decodes_its_lane_whole_at_the_rows_positions_and_a_sparse_one_gathers(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = sorted_fixture();
     let list = part_list(&bf);
     let total = list.granules();
@@ -912,6 +951,9 @@ fn a_dense_condition_cache_hit_decodes_its_lane_whole_at_the_rows_positions_and_
 /// without zone columns (no `resolve`) opens every part.
 #[test]
 fn a_serial_seek_jumps_the_parts_its_zone_census_proves_dead_without_opening_them() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use pgrc_am::footer::ZoneFacts;
     use pgrc_format::zonemap::ZoneMap;
     let bf = sorted_fixture();
@@ -977,6 +1019,9 @@ fn a_serial_seek_jumps_the_parts_its_zone_census_proves_dead_without_opening_the
 /// the plain scan's, with and without the zone census, PSMA and bloom on.
 #[test]
 fn a_counting_recipe_skips_parts_and_granules_counts_their_rows_and_selects_no_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use pgrc_am::footer::ZoneFacts;
     use pgrc_format::zonemap::ZoneMap;
     let bf = sorted_fixture();
@@ -1082,6 +1127,9 @@ fn a_counting_recipe_skips_parts_and_granules_counts_their_rows_and_selects_no_r
 /// are still the table's, each once, and the passing count is unchanged.
 #[test]
 fn a_counting_recipe_whose_scan_runs_whole_counts_the_rows_its_selection_drops() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use pgrc_am::footer::ZoneFacts;
     use pgrc_format::zonemap::ZoneMap;
     let bf = sorted_fixture();

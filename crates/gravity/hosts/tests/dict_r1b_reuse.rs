@@ -62,6 +62,9 @@ fn tables(d: &Words) -> (Vec<[u64; 2]>, Vec<i64>) {
 
 #[test]
 fn a_table_built_over_a_reused_dirty_buffer_reads_as_one_built_over_a_fresh_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     gravity_dict::fp::install(0x1234, 0x5678);
     let d = dict();
@@ -96,6 +99,9 @@ fn a_table_built_over_a_reused_dirty_buffer_reads_as_one_built_over_a_fresh_one(
 /// (the old 768 MiB floor kept more than it), unknown RAM leaves the grant pool, and nothing is kept when neither is known.
 #[test]
 fn the_pool_cap_is_the_ram_and_grant_pool_fraction_with_no_floor() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     assert_eq!(
         (
@@ -134,6 +140,9 @@ fn the_pool_cap_is_the_ram_and_grant_pool_fraction_with_no_floor() {
 
 #[test]
 fn the_resident_tables_cap_is_an_eighth_of_the_machine_under_any_grant_pool() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     use gravity_hosts::dict::text_hosts::fp_cache_cap;
     use gravity_program::cost::resident_tables_cap;
@@ -192,6 +201,9 @@ fn the_resident_tables_cap_is_an_eighth_of_the_machine_under_any_grant_pool() {
 /// and grant pool, and to 18 / 64 where the pool does not bind; unknown RAM leaves the pool's bound alone.
 #[test]
 fn the_four_process_caches_stay_within_their_shares_of_ram_under_any_grant_pool() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::cost::{
         build_pool_cap, condition_cache_cap, process_caches_cap, resident_tables_cap,
         zone_store_cap,
@@ -280,6 +292,9 @@ fn the_four_process_caches_stay_within_their_shares_of_ram_under_any_grant_pool(
 
 #[test]
 fn kept_buffers_are_released_after_the_pool_is_idle() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     reuse::set_idle_ms(100);
     let mut b = reuse::take(1 << 16);
@@ -312,6 +327,9 @@ fn kept_buffers_are_released_after_the_pool_is_idle() {
 /// tenth of the kept words could serve is a tail hit, one a newer buffer serves too is not.
 #[test]
 fn broker_value_counts_the_pool_s_frees_ghosts_and_tail_takes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use memledger::{value, Consumer::BuildPool};
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let words = gravity_program::cost::DICT_POOL_MIN_WORDS * 3;

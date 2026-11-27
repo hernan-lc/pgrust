@@ -141,6 +141,9 @@ fn step_doc(i: u64) -> Option<String> {
 
 #[test]
 fn a_text_path_is_a_code_lane_over_the_dictionary_its_part_sealed_at_the_path() {
+    if !crate::test_filter_present() {
+        return;
+    }
     for (exec_ok, relfile, rel) in [(true, 7321u32, 4281u32), (false, 7322, 4282)] {
         let bf = lane_fixture(relfile as u64, name_doc, &lane_dict(exec_ok));
         // the part sealed the path's codes executable (the nullable twin) or storage-only (the pre-P-a form)
@@ -253,6 +256,9 @@ fn a_text_path_is_a_code_lane_over_the_dictionary_its_part_sealed_at_the_path() 
 
 #[test]
 fn a_shred_lanes_zone_verdicts_read_its_paths_stats_and_never_the_catalog() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let bf = lane_fixture(7323, step_doc, &lane_dict(true));
     let list = part_list(&bf);
     let total = list.granules();

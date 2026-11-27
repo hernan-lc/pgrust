@@ -102,6 +102,9 @@ fn drain_nulls(
 
 #[test]
 fn a_paged_bitmap_serves_one_heap_page_per_window() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_bitmap();
     reset_fixture();
@@ -138,6 +141,9 @@ fn a_paged_bitmap_serves_one_heap_page_per_window() {
 /// nothing (D2180).
 #[test]
 fn a_bitmap_tree_intersects_and_unions_its_probes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_bitmap();
     reset_fixture();
@@ -215,6 +221,9 @@ fn a_bitmap_tree_intersects_and_unions_its_probes() {
 /// hold the previous seek's arguments, so a rescan must not bring back the earlier key's rows.
 #[test]
 fn a_null_key_empties_its_own_leaf_only() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_bitmap();
     reset_fixture();
@@ -346,6 +355,9 @@ fn a_null_key_empties_its_own_leaf_only() {
 /// context the unbind resets, never in the host's own context (rv Q2 on pgrcolumnar at W8 grew 1.9 GB per worker lane).
 #[test]
 fn a_rebound_bitmap_source_holds_one_binds_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install_bitmap();
     reset_fixture();

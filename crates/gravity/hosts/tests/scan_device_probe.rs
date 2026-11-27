@@ -4,6 +4,9 @@ use gravity_hosts::ops::scan::heap_window::device_probed;
 
 #[test]
 fn kick_off_probes_the_device_before_any_bind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(!device_probed());
     gravity_hosts::ops::scan::pgrc::prime::kick_off(&|_job| false);
     assert!(device_probed(), "server ready probed the device");

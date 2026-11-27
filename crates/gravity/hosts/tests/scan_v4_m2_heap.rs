@@ -152,6 +152,9 @@ unsafe fn lp_at(base: *mut u8, off: usize) -> *mut u32 {
 /// The all-visible flag rides only on a page answered from its line pointers; the raw window names its pinned buffer.
 #[test]
 fn the_all_visible_flag_marks_only_the_pages_answered_from_their_line_pointers() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -197,6 +200,9 @@ fn the_all_visible_flag_marks_only_the_pages_answered_from_their_line_pointers()
 /// a line pointer whose length the header-reading walk refuses as corrupt is counted here, and the attribute walk refuses it.
 #[test]
 fn a_count_only_walk_reads_no_tuple_header() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -238,6 +244,9 @@ fn a_count_only_walk_reads_no_tuple_header() {
 /// answers "visible" to every tuple, so the census tells the two paths apart.
 #[test]
 fn the_hint_bits_answer_only_below_the_snapshot_xmin() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -286,6 +295,9 @@ fn the_hint_bits_answer_only_below_the_snapshot_xmin() {
 /// request over the same selection keeps them; a plain request deforms every row; a row outside the window is refused.
 #[test]
 fn a_late_lane_is_deformed_for_the_survivors_only() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -350,6 +362,9 @@ fn a_late_lane_is_deformed_for_the_survivors_only() {
 /// keeps the trivial flags.
 #[test]
 fn an_all_visible_page_of_normal_line_pointers_is_answered_unread() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
@@ -397,6 +412,9 @@ fn an_all_visible_page_of_normal_line_pointers_is_answered_unread() {
 /// short tuple).
 #[test]
 fn an_all_visible_page_with_other_line_pointers_takes_the_header_walk() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();

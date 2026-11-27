@@ -64,6 +64,9 @@ fn estimate(stats: Option<Vec<(i16, u32, Vec<i64>)>>) -> (Option<(i64, i64)>, Op
 
 #[test]
 fn heap_att_estimate_is_the_statistics_bounds_and_att_range_stays_none() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();

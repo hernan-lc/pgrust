@@ -19,6 +19,9 @@ static FLAG: AtomicU8 = AtomicU8::new(0);
 
 #[test]
 fn a_heap_scan_fills_no_condition_cache_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();

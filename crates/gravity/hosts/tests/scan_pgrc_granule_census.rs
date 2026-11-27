@@ -16,6 +16,9 @@ static SERIAL: Mutex<()> = Mutex::new(());
 
 #[test]
 fn a_sparse_recipe_opens_its_dictionaries_block_by_block_and_the_image_is_the_parts() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     use gravity_hosts::ops::scan::pgrc::granule_source::dict_census;
     let bf = text_fixture();
@@ -63,6 +66,9 @@ fn a_sparse_recipe_opens_its_dictionaries_block_by_block_and_the_image_is_the_pa
 #[test]
 fn a_site_opens_its_dictionaries_by_the_bound_on_its_renders_and_a_declared_probe_site_stays_at_block_grain(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     use gravity_hosts::ops::scan::pgrc::granule_source::dict_census;
     let run = |name: &'static str, rel: u32, renders: Option<u64>| {
@@ -117,6 +123,9 @@ fn a_site_opens_its_dictionaries_by_the_bound_on_its_renders_and_a_declared_prob
 /// undecoded and carries `FLAG_LANE_ALL_MATCH`; the lane the granule is `Mixed` on decodes as before.
 #[test]
 fn a_filter_only_lane_stays_undecoded_where_its_own_predicate_holds_inside_a_mixed_granule() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     use gravity_abi::ctx::lane as lf;
     use gravity_hosts::ops::scan::pgrc::granule_source::lane_elided_census;
@@ -338,6 +347,9 @@ fn granule_values(
 /// that passes publishes the program's words (TH14 L1); a delete mask on the granule publishes nothing.
 #[test]
 fn a_psma_window_with_no_passing_row_is_cached_none_and_a_passing_row_or_a_delete_mask_is_not() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::{PartIoSpec, PartList, PartSpec};
     use gravity_program::protos::{VERDICT_COND, VERDICT_PSMA, VERDICT_ZONE};
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
@@ -460,6 +472,9 @@ fn a_psma_window_with_no_passing_row_is_cached_none_and_a_passing_row_or_a_delet
 /// publishes.
 #[test]
 fn a_sparse_hit_selects_from_the_kept_list_and_a_delete_mask_takes_the_words() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::{PartIoSpec, PartList, PartSpec};
     use gravity_program::protos::{VERDICT_COND, VERDICT_ZONE};
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
@@ -587,6 +602,9 @@ fn a_sparse_hit_selects_from_the_kept_list_and_a_delete_mask_takes_the_words() {
 /// matches (case 3) and stages the whole granule for the many (case 2). TH14 L2: a hit leaves a filter-only lane undecoded and selects the same rows.
 #[test]
 fn the_cached_words_are_the_quals_verdict_whether_a_psma_window_or_the_whole_granule_filled_them() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::lane_elided_census;
     use gravity_program::protos::{VERDICT_COND, VERDICT_ELIDE, VERDICT_PSMA, VERDICT_ZONE};
     use std::collections::BTreeMap;
@@ -788,6 +806,9 @@ fn the_cached_words_are_the_quals_verdict_whether_a_psma_window_or_the_whole_gra
 /// with a delete vector stays granule by granule (its counts less the deleted rows).
 #[test]
 fn an_unread_hit_is_a_plain_window_of_its_survivors_count_and_decodes_no_lane() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::{
         unread_census, PartIoSpec, PartList, PartSpec,
     };
@@ -959,6 +980,9 @@ fn an_unread_hit_is_a_plain_window_of_its_survivors_count_and_decodes_no_lane() 
 /// the Mixed granule 1's; the next execution's hits leave both lanes undecoded and select exactly the quals' rows.
 #[test]
 fn an_elide_hit_site_elides_only_in_a_hit_and_answers_no_zone_allmatch_window() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::granule_census;
     use gravity_program::protos::VERDICT_ELIDE_HIT;
     use gravity_program::protos::{VERDICT_COND, VERDICT_ELIDE, VERDICT_ZONE};
@@ -1066,6 +1090,9 @@ fn an_elide_hit_site_elides_only_in_a_hit_and_answers_no_zone_allmatch_window() 
 /// undecoded, selecting exactly the qual's rows.
 #[test]
 fn a_hit_only_site_with_no_zone_predicate_elides_in_a_hit_and_prunes_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::granule_census;
     use gravity_program::protos::VERDICT_ELIDE_HIT;
     use gravity_program::protos::{VERDICT_COND, VERDICT_ELIDE};
@@ -1166,6 +1193,9 @@ fn a_hit_only_site_with_no_zone_predicate_elides_in_a_hit_and_prunes_nothing() {
 /// counts, a source a stop left mid-claim (a LIMIT) included.
 #[test]
 fn a_parallel_scans_census_deltas_are_its_sources_counts_after_unbind() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::granule_census;
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let bf = sorted_fixture();
@@ -1274,6 +1304,9 @@ fn const_run(
 /// delete mask on part 0's granule 1 unmarks that granule alone; the bit off marks nothing and asks nothing.
 #[test]
 fn a_constant_key_window_marks_its_key_lane_and_publishes_the_key() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::{
         const_key_census, PartIoSpec, PartList, PartSpec,
     };
@@ -1504,6 +1537,9 @@ fn unread_claims(
 /// miss that evaluates every row again.
 #[test]
 fn whole_part_counts_need_a_claim_over_the_part_and_its_own_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let policy = pgrc_write::writer::PartCutPolicy {
         max_rows: 20_000,
@@ -1554,6 +1590,9 @@ fn whole_part_counts_need_a_claim_over_the_part_and_its_own_owner() {
 /// decodes its lane.
 #[test]
 fn a_count_only_site_counts_live_rows_per_part_and_decodes_no_lane() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_hosts::ops::scan::pgrc::granule_source::{PartIoSpec, PartList, PartSpec};
     use gravity_program::protos::VERDICT_COUNT_ONLY;
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());

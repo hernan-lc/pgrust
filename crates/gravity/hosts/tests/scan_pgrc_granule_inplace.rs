@@ -207,6 +207,9 @@ fn walk(list: &Arc<PartList>, attnos: &[i16], preds: &[ZonePred]) -> (Vec<usize>
 /// the BYTE_FOR lane beside it copies (G4: not VERBATIM). The results are the oracle's either way.
 #[test]
 fn a_verbatim_word_lane_reads_in_place_and_a_byte_for_lane_copies() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let bf = fixture();
     let l = list(&bf, false);
@@ -236,6 +239,9 @@ fn a_verbatim_word_lane_reads_in_place_and_a_byte_for_lane_copies() {
 /// copy; a delete mask keeps the whole-granule decode, so its lane stays in place and presents the surviving rows.
 #[test]
 fn a_zone_lane_and_a_gathered_lane_copy_and_a_delete_mask_stays_in_place() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let bf = fixture();
     let l = list(&bf, false);

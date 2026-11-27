@@ -189,6 +189,9 @@ fn int8(
 
 #[test]
 fn a_width_1_byte_for_lane_with_nulls_publishes_frames_that_read_back_the_eager_decode() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (r, list) = int8(
         7341,
         Some(ForcedPlan::ByteFor {
@@ -202,6 +205,9 @@ fn a_width_1_byte_for_lane_with_nulls_publishes_frames_that_read_back_the_eager_
 
 #[test]
 fn a_width_2_byte_for_lane_with_nulls_publishes_frames_that_read_back_the_eager_decode() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (r, list) = int8(
         7342,
         Some(ForcedPlan::ByteFor {
@@ -215,12 +221,18 @@ fn a_width_2_byte_for_lane_with_nulls_publishes_frames_that_read_back_the_eager_
 
 #[test]
 fn a_const_lane_with_nulls_publishes_width_0_frames_of_its_value() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (r, list) = int8(7343, None, |i| (i % 5 != 0).then_some(-42));
     check(&r, list, Some(0));
 }
 
 #[test]
 fn a_width_4_byte_for_lane_is_never_packed_and_decodes_as_before() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (r, list) = int8(
         7344,
         Some(ForcedPlan::ByteFor {
@@ -235,6 +247,9 @@ fn a_width_4_byte_for_lane_is_never_packed_and_decodes_as_before() {
 /// An int4 column crossing zero inside frames: the reference and every value are sign-extended words.
 #[test]
 fn a_signed_int4_lane_crossing_zero_publishes_sign_extended_references() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rel = 7345u32;
     let v = |i: u64| (i % 11 != 6).then(|| -30_000 + (i % 50_000) as i32 - (i % 3) as i32);
     let col = ColSchema {
@@ -275,6 +290,9 @@ fn a_signed_int4_lane_crossing_zero_publishes_sign_extended_references() {
 /// bounds the values past 2^31 - 1.
 #[test]
 fn an_unsigned_oid_lane_past_2_31_publishes_zero_extended_frames() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rel = 7346u32;
     let v = |i: u64| {
         (i % 13 != 5).then(|| {
@@ -328,6 +346,9 @@ fn an_unsigned_oid_lane_past_2_31_publishes_zero_extended_frames() {
 /// reads the eager values. A second lane of the column, no candidate, gives the eager path a rest lane to select for.
 #[test]
 fn a_zone_lane_that_is_a_packed_candidate_is_neither_decoded_first_nor_selected() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rel = 7346u32;
     let v = |i: u64| (i % 7 != 3).then(|| 5_000_000 - (i % 40_000) as i64);
     let bf = build_fixture(int8_fixture(

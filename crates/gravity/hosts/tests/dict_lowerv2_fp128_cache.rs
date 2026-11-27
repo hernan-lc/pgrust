@@ -112,6 +112,9 @@ fn pass(
 
 #[test]
 fn a_parts_fingerprint_table_is_built_once_served_resident_rebuilt_alike_and_never_written() {
+    if !crate::test_filter_present() {
+        return;
+    }
     fp_seed();
     let bf = text_fixture();
     let root = std::env::temp_dir().join(format!("gravity-fp128-cache-{}", std::process::id()));

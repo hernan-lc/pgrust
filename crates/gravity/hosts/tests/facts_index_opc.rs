@@ -293,6 +293,9 @@ fn passes(indexid: Oid) -> bool {
 
 #[test]
 fn an_initdb_int4_btree_column_passes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(
         opc(80001),
         IndexOpc {
@@ -311,6 +314,9 @@ fn an_initdb_int4_btree_column_passes() {
 
 #[test]
 fn each_condition_fails_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(!opc(80002).known, "(a) an extension AM's index is unknown");
     assert!(
         !passes(80003),
@@ -339,6 +345,9 @@ fn each_condition_fails_alone() {
 
 #[test]
 fn a_member_over_a_user_type_does_not_fail_its_family() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         passes(80011),
         "equivclass.sql's int8alias1 rows in integer_ops"
@@ -351,6 +360,9 @@ fn a_member_over_a_user_type_does_not_fail_its_family() {
 
 #[test]
 fn a_user_or_dispatching_opcintype_fails() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert!(
         !passes(80013),
         "W1: a gist opclass FOR TYPE zb (a domain over box) in box_ops, STORAGE box"
@@ -371,6 +383,9 @@ fn a_user_or_dispatching_opcintype_fails() {
 
 #[test]
 fn two_keys_and_an_include_column() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let o = opc(80019);
     assert_eq!((o.known, o.nkeys), (true, 2));
     assert!(!o.col(0) && o.col(1) && !o.col(2), "{o:?}");
@@ -392,6 +407,9 @@ fn two_keys_and_an_include_column() {
 
 #[test]
 fn a_busy_lock_or_a_failed_read_is_unknown() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(opc(BUSY), IndexOpc::UNKNOWN);
     assert_eq!(opc(80012), IndexOpc::UNKNOWN);
 }

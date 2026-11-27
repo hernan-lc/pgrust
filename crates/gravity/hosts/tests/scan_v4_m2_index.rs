@@ -78,6 +78,9 @@ fn windows(src: &mut IndexSource) -> Vec<(u32, Vec<i32>, Vec<ScanPos>)> {
 
 #[test]
 fn a_batched_index_only_walk_doubles_its_windows_and_keeps_every_rows_position() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();

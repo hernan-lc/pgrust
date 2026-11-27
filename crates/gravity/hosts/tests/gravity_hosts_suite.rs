@@ -100,6 +100,71 @@ mod t_d4709_claim_stats_fold;
 #[path = "d4709_fetch_depot_accounts.rs"]
 mod t_d4709_fetch_depot_accounts;
 
+#[path = "d4802_trim_real_frees.rs"]
+mod t_d4802_trim_real_frees;
+#[path = "dict_cond_table_switch.rs"]
+mod t_dict_cond_table_switch;
+#[path = "dict_d767_bpchar_fp.rs"]
+mod t_dict_d767_bpchar_fp;
+#[path = "dict_derived_fingerprint.rs"]
+mod t_dict_derived_fingerprint;
+#[path = "dict_lowerv2_fp128_cache.rs"]
+mod t_dict_lowerv2_fp128_cache;
+#[path = "dict_r1b_reuse.rs"]
+mod t_dict_r1b_reuse;
+#[path = "facts_d860_relcache_tls.rs"]
+mod t_facts_d860_relcache_tls;
+#[path = "facts_index_opc.rs"]
+mod t_facts_index_opc;
+#[path = "facts_range.rs"]
+mod t_facts_range;
+#[path = "lockrows_lock.rs"]
+mod t_lockrows_lock;
+#[path = "modifytable_trigger.rs"]
+mod t_modifytable_trigger;
+#[path = "modifytable_write.rs"]
+mod t_modifytable_write;
+#[path = "pins_fp_table_scan_holds.rs"]
+mod t_pins_fp_table_scan_holds;
+#[path = "pool_build_buffers.rs"]
+mod t_pool_build_buffers;
+#[path = "scan_device_probe.rs"]
+mod t_scan_device_probe;
+#[path = "scan_device_probe_lazy.rs"]
+mod t_scan_device_probe_lazy;
+#[path = "scan_heap_source.rs"]
+mod t_scan_heap_source;
+#[path = "scan_pglfast_c5_bitmap_park.rs"]
+mod t_scan_pglfast_c5_bitmap_park;
+#[path = "scan_pgrc_cond_counts_heap.rs"]
+mod t_scan_pgrc_cond_counts_heap;
+#[path = "scan_pgrc_granule_census.rs"]
+mod t_scan_pgrc_granule_census;
+#[path = "scan_pgrc_granule_inplace.rs"]
+mod t_scan_pgrc_granule_inplace;
+#[path = "scan_pgrc_granule_packed.rs"]
+mod t_scan_pgrc_granule_packed;
+#[path = "scan_pgrc_granule_shred_codes.rs"]
+mod t_scan_pgrc_granule_shred_codes;
+#[path = "scan_pgrc_granule_verdicts.rs"]
+mod t_scan_pgrc_granule_verdicts;
+#[path = "scan_pgrc_prime_dirs.rs"]
+mod t_scan_pgrc_prime_dirs;
+#[path = "scan_pgrc_share_held.rs"]
+mod t_scan_pgrc_share_held;
+#[path = "scan_pgrc_unread_switch.rs"]
+mod t_scan_pgrc_unread_switch;
+#[path = "scan_v4_m2_bitmap.rs"]
+mod t_scan_v4_m2_bitmap;
+#[path = "scan_v4_m2_heap.rs"]
+mod t_scan_v4_m2_heap;
+#[path = "scan_v4_m2_index.rs"]
+mod t_scan_v4_m2_index;
+#[path = "scan_v4_m2_tid_sample.rs"]
+mod t_scan_v4_m2_tid_sample;
+#[path = "scan_v4_m2_tz.rs"]
+mod t_scan_v4_m2_tz;
+
 pub(crate) fn test_filter_present() -> bool {
     if std::env::var_os("GRAVITY_HOSTS_ISO_CHILD").is_some() {
         return true;
@@ -151,6 +216,38 @@ const PROCESS_MODULES: &[&str] = &[
     "d4681_claim_bind_owner",
     "d4709_claim_stats_fold",
     "d4709_fetch_depot_accounts",
+    "d4802_trim_real_frees",
+    "dict_cond_table_switch",
+    "dict_d767_bpchar_fp",
+    "dict_derived_fingerprint",
+    "dict_lowerv2_fp128_cache",
+    "dict_r1b_reuse",
+    "facts_d860_relcache_tls",
+    "facts_index_opc",
+    "facts_range",
+    "lockrows_lock",
+    "modifytable_trigger",
+    "modifytable_write",
+    "pins_fp_table_scan_holds",
+    "pool_build_buffers",
+    "scan_device_probe",
+    "scan_device_probe_lazy",
+    "scan_heap_source",
+    "scan_pglfast_c5_bitmap_park",
+    "scan_pgrc_cond_counts_heap",
+    "scan_pgrc_granule_census",
+    "scan_pgrc_granule_inplace",
+    "scan_pgrc_granule_packed",
+    "scan_pgrc_granule_shred_codes",
+    "scan_pgrc_granule_verdicts",
+    "scan_pgrc_prime_dirs",
+    "scan_pgrc_share_held",
+    "scan_pgrc_unread_switch",
+    "scan_v4_m2_bitmap",
+    "scan_v4_m2_heap",
+    "scan_v4_m2_index",
+    "scan_v4_m2_tid_sample",
+    "scan_v4_m2_tz",
 ];
 
 #[test]

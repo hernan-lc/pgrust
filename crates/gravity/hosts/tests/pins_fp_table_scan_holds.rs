@@ -188,6 +188,9 @@ fn step(scan: &mut Scan) -> u32 {
 
 #[test]
 fn a_scan_holding_an_evicted_table_counts_it_pinned_and_a_cursor_keeps_its_row() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     datadir();
     let bf = fixture();
@@ -294,6 +297,9 @@ fn a_scan_holding_an_evicted_table_counts_it_pinned_and_a_cursor_keeps_its_row()
 /// never drops a held entry, and its bytes stay on the holder's pins_evicted until the scan ends.
 #[test]
 fn an_evicted_table_a_scan_holds_stays_out_of_every_freeable_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::mem::budget::{hooks, Consumer};
     use gravity_driver::mem::reclaim::{
         backstop_bytes, fast_bytes, ladder_elastic, ladder_protected,
@@ -369,6 +375,9 @@ fn an_evicted_table_a_scan_holds_stays_out_of_every_freeable_count() {
 /// budget, counted. Either way droppable is what a trim to 0 frees.
 #[test]
 fn the_fp_cap_passes_over_a_table_a_scan_holds_with_cache_fp_cap_pins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_driver::mem::budget::{hooks, Consumer};
     use gravity_hosts::dict::text_hosts::{
         fp_cache_trim_to, fp_cap_evicted_bytes, fp_over_cap_pinned, fp_pinned_bytes,

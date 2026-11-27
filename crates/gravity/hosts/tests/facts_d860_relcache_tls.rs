@@ -22,6 +22,9 @@ const ROUNDS: usize = 400;
 
 #[test]
 fn a_test_thread_s_relcache_teardown_does_not_race_another_thread_s_relation_opens() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     set_unique_index(true);

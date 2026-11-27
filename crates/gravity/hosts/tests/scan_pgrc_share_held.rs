@@ -118,6 +118,9 @@ fn other_part(bf: &BuiltFixture, ino: u64) -> (Arc<pgrc_read::OpenPart>, usize) 
 
 #[test]
 fn a_clone_held_across_its_parts_key_eviction_counts_against_the_share_level() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let (bf, recipe, grow) = setup();
     let base = census();
@@ -156,6 +159,9 @@ fn a_clone_held_across_its_parts_key_eviction_counts_against_the_share_level() {
 
 #[test]
 fn a_clone_held_past_its_parts_drop_counts_against_the_share_level() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let (bf, recipe, grow) = setup();
     let base = census();

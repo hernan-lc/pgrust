@@ -44,6 +44,9 @@ fn code_trim(to: u64) -> u64 {
 
 #[test]
 fn held_faces_free_nothing_so_the_cut_is_over_and_the_ladder_walks_on_to_the_tail() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // the server's part cache setting, 1 MiB (read once, at the first arming)
     std::env::set_var("PGRUST_GRAVITY_PART_CACHE_MB", "1");
     set(K::TrimRealFrees, 1);

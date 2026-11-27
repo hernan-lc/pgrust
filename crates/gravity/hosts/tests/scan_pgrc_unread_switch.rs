@@ -92,6 +92,9 @@ fn run_mode(
 
 #[test]
 fn the_switch_decides_whether_a_repeated_count_reads_its_columns() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let policy = pgrc_write::writer::PartCutPolicy {
         max_rows: 20_000,
@@ -155,6 +158,9 @@ fn the_switch_decides_whether_a_repeated_count_reads_its_columns() {
 
 #[test]
 fn granule_mode_rechecks_possible_matches_and_skips_only_empty_granules() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let policy = pgrc_write::writer::PartCutPolicy {
         max_rows: 20_000,
