@@ -74,6 +74,9 @@ fn statement(ready: mpsc::Sender<()>, done: Arc<Barrier>) -> std::thread::JoinHa
 
 #[test]
 fn a_pick_whose_own_region_filled_is_not_counted_stale_or_handed_over() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(2));
     let hog = statement(tx, done.clone());

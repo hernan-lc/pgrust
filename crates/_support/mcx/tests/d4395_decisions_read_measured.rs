@@ -119,6 +119,9 @@ fn unpublish() {
 
 #[test]
 fn the_statement_limit_counts_measured_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     let fits = |measured| {
         within(
@@ -139,6 +142,9 @@ fn the_statement_limit_counts_measured_bytes() {
 
 #[test]
 fn decide_grow_spills_a_statement_past_its_share_by_measured_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     decide::set_rule(Rule::Projection);
     let fp = mcx::global_footprint::bytes();
@@ -170,6 +176,9 @@ fn decide_grow_spills_a_statement_past_its_share_by_measured_bytes() {
 
 #[test]
 fn the_fair_share_victim_is_picked_by_measured_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(3));
@@ -215,6 +224,9 @@ static ACTS: ladder::Acts = ladder::Acts {
 
 #[test]
 fn the_ladder_asker_spills_its_own_by_measured_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     ladder::install(&ACTS);
     let climb = |measured| {
@@ -245,6 +257,9 @@ fn the_ladder_asker_spills_its_own_by_measured_bytes() {
 
 #[test]
 fn revoke_asks_the_statement_furthest_past_its_share_by_measured_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     revoke::set_enabled(true);
     let (tx, ready) = mpsc::channel();

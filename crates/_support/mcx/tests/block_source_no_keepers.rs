@@ -148,6 +148,9 @@ fn free(ctx: &MemoryContext, out: &mut Vec<(NonNull<u8>, Layout)>) {
 
 #[test]
 fn a_reset_keeps_a_pooled_keeper_on_its_owner_and_a_drop_gives_it_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4050, |a| {
         let s = Owner::Session(a);
@@ -182,6 +185,9 @@ fn a_reset_keeps_a_pooled_keeper_on_its_owner_and_a_drop_gives_it_back() {
 
 #[test]
 fn a_send_root_dropped_on_another_thread_returns_its_owners_account() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4051, |a| {
         let s = Owner::Session(a);

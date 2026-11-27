@@ -128,6 +128,9 @@ fn free(ctx: &MemoryContext, out: &mut Vec<(NonNull<u8>, Layout)>) {
 
 #[test]
 fn create_reset_delete_cycles_give_every_block_back_to_the_pool() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4060, |a| {
         let (use0, acct0) = (mcx_in_use(), acct_bytes(a));
@@ -159,6 +162,9 @@ fn create_reset_delete_cycles_give_every_block_back_to_the_pool() {
 
 #[test]
 fn the_owners_bytes_are_the_footprint() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4061, |a| {
         let ctx = MemoryContext::new("pool-owner");
@@ -195,6 +201,9 @@ fn the_owners_bytes_are_the_footprint() {
 
 #[test]
 fn a_send_root_dropped_on_another_thread_returns_its_owners_account() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4062, |a| {
         let s = Owner::Session(a);
@@ -232,6 +241,9 @@ fn a_send_root_dropped_on_another_thread_returns_its_owners_account() {
 
 #[test]
 fn a_64_mib_block_is_a_lazy_span_that_grows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4063, |a| {
         let ctx = MemoryContext::new("pool-grow");

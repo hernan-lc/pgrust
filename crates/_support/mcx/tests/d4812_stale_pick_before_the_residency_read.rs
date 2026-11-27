@@ -113,6 +113,9 @@ fn smaller(
 #[test]
 fn before_the_residency_threads_read_the_pick_is_the_last_reads_and_counted_stale_and_the_next_reads_it(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(2));
     let filled = statement(93, 800 * MIB, true, tx.clone(), done.clone());

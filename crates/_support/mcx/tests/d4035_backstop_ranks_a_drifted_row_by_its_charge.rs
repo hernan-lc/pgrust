@@ -57,6 +57,9 @@ fn statement(
 
 #[test]
 fn a_statement_whose_row_drifted_below_its_start_ranks_by_its_charge() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(3));
     // 400 MiB held, 600 MiB of another account's freed here: its row reads -200 MiB

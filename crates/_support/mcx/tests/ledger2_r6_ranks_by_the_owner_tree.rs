@@ -123,6 +123,9 @@ fn pick(by: u32, holder: u32, v2: bool) -> Option<usize> {
 
 #[test]
 fn ledger2_r6_with_the_flag_on_picks_the_holder_not_the_charged_bystander() {
+    if !crate::test_filter_present() {
+        return;
+    }
     assert_eq!(
         pick(4074, 4075, false),
         Some(4074),

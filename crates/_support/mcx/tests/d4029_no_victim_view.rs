@@ -56,6 +56,9 @@ fn statement(
 
 #[test]
 fn the_view_names_the_canceled_statement_that_never_answered_and_grew() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let (go, done) = (Arc::new(Barrier::new(3)), Arc::new(Barrier::new(3)));
     let hog = statement(

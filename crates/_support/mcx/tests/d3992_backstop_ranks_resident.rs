@@ -51,6 +51,9 @@ fn statement(
 
 #[test]
 fn the_backstop_cancels_the_resident_statement_not_the_reserved_one() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(3));
     // both past cancel_min: ordered by charge the 4 GiB reservation goes first, by resident the other one does

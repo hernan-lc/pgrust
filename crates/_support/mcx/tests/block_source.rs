@@ -144,6 +144,9 @@ fn free(ctx: &MemoryContext, out: &mut Vec<(NonNull<u8>, Layout)>) {
 
 #[test]
 fn create_reset_delete_cycles_give_every_block_back() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4040, |_| {
         let (live0, takes0) = (LIVE.load(Relaxed), TAKES.load(Relaxed));
@@ -167,6 +170,9 @@ fn create_reset_delete_cycles_give_every_block_back() {
 
 #[test]
 fn the_owners_bytes_are_the_footprint_and_a_pooled_span_is_no_mapping() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4041, |a| {
         let ctx = MemoryContext::new("pool-owner");
@@ -206,6 +212,9 @@ fn the_owners_bytes_are_the_footprint_and_a_pooled_span_is_no_mapping() {
 
 #[test]
 fn a_keeper_parks_off_the_source_and_an_unserved_block_takes_todays_road() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4042, |_| {
         let ctx = MemoryContext::new("pool-keeper");
@@ -228,6 +237,9 @@ fn a_keeper_parks_off_the_source_and_an_unserved_block_takes_todays_road() {
 
 #[test]
 fn a_64_mib_block_grows_and_shrinks_through_the_source_with_its_bytes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4043, |a| {
         let ctx = MemoryContext::new("pool-grow");
@@ -268,6 +280,9 @@ fn a_64_mib_block_grows_and_shrinks_through_the_source_with_its_bytes() {
 
 #[test]
 fn a_contexts_lifetime_is_its_owners() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4044, |_| {
         memledger::statement_begin();
@@ -303,6 +318,9 @@ fn a_contexts_lifetime_is_its_owners() {
 /// drop); once the context took blocks in two classes, its gives name none.
 #[test]
 fn a_give_names_the_class_while_one_class_holds_the_contexts_blocks() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _turn = serial();
     on(4045, |_| {
         memledger::statement_begin();

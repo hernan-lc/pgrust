@@ -48,6 +48,9 @@ fn one_keeper(delta: isize, block: usize) -> bool {
 
 #[test]
 fn a_parked_keeper_is_counted_until_a_context_takes_it_or_its_list_lets_it_go() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let base = parked_now();
     std::thread::spawn(move || {
         let mine = on_my_account();

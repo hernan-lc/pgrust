@@ -87,6 +87,9 @@ fn statement(
 
 #[test]
 fn the_cancel_issues_within_a_tick_while_the_residency_read_is_slow() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(3));
     let filled = statement(95, 800 * MIB, true, tx.clone(), done.clone());

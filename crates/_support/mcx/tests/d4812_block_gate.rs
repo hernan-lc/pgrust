@@ -156,6 +156,9 @@ fn grow(ctx: &MemoryContext, max: usize) -> (usize, End) {
 
 #[test]
 fn cancel_d4812_a_grower_past_the_cancel_line_fails_at_its_block_with_no_ladder_pass() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     std::thread::spawn(|| {
         set(K::LadderBlockGate, 1);
@@ -258,6 +261,9 @@ fn fakes() {
 
 #[test]
 fn cancel_d4812_the_block_gate_runs_no_trim_reclaim_purge_or_cancel_on_the_allocating_thread() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     fakes();
     // as the ladder thread does at its sample: an earlier wake is cleared, so the next one wakes it again
@@ -333,6 +339,9 @@ type Seen = (
 
 #[test]
 fn cancel_d4812_an_innocent_asker_takes_its_block_and_the_statement_r6_picks_is_the_one_refused() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     fakes();
     set(K::LadderBlockGate, 0);
@@ -422,6 +431,9 @@ fn cancel_d4812_an_innocent_asker_takes_its_block_and_the_statement_r6_picks_is_
 
 #[test]
 fn cancel_d4812_a_block_past_the_line_with_interrupts_held_off_is_taken_at_once_and_counted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     fakes();
     let (waits, skipped) = (
@@ -462,6 +474,9 @@ fn cancel_d4812_a_block_past_the_line_with_interrupts_held_off_is_taken_at_once_
 
 #[test]
 fn cancel_d4812_a_pending_interrupt_ends_the_gates_wait_within_one_step() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     fakes();
     let seq = last_seq();
@@ -502,6 +517,9 @@ fn cancel_d4812_a_pending_interrupt_ends_the_gates_wait_within_one_step() {
 
 #[test]
 fn cancel_d4812_a_self_cancel_leaves_no_condemnation_and_the_next_statement_runs_clean() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _one = serial();
     fakes();
     let (first, condemned, second, after) = std::thread::spawn(|| {

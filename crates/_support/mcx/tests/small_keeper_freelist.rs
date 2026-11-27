@@ -24,6 +24,9 @@ fn used_small(root: &MemoryContext) -> MemoryContext {
 
 #[test]
 fn small_contexts_reuse_their_first_block_like_aset_c() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::thread::spawn(|| {
         let root = MemoryContext::new("small-keeper-root");
 

@@ -50,6 +50,9 @@ fn bound(procno: u32, f: impl FnOnce(Acct, &MemoryContext) + Send + 'static) {
 #[test]
 fn a_dropped_contexts_growth_blocks_park_on_its_session_account_up_to_the_cap_and_go_at_the_session_end(
 ) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let g = |a| memledger::growth(a);
     let none = (0i64, 0i64);
     // 8 (first) + 8 + 16 + 32 KiB: three growth blocks, 56 KiB

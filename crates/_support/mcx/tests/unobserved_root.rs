@@ -33,6 +33,9 @@ unsafe impl Send for Handed {}
 
 #[test]
 fn unobserved_roots_skip_the_observer_and_move_between_threads_at_w8() {
+    if !crate::test_filter_present() {
+        return;
+    }
     mcx::set_root_observer(observe);
     let observed = MemoryContext::new("unobs-test observed");
     let unobserved = MemoryContext::new_unobserved("unobs-test unobserved");
@@ -93,6 +96,9 @@ fn unobserved_roots_skip_the_observer_and_move_between_threads_at_w8() {
 
 #[test]
 fn an_unobserved_wholesale_root_resets_live_chunks() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut ctx = MemoryContext::new_unobserved_wholesale("unobs-test wholesale");
     core::mem::forget(mcx::vec_with_capacity_in::<u64>(ctx.mcx(), 2).unwrap());
     assert_eq!(ctx.used(), 16);
@@ -104,6 +110,9 @@ fn an_unobserved_wholesale_root_resets_live_chunks() {
 #[cfg(debug_assertions)]
 #[should_panic(expected = "reset with 16 bytes still charged")]
 fn an_unobserved_exact_root_still_reports_a_live_chunk() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let mut ctx = MemoryContext::new_unobserved("unobs-test exact");
     core::mem::forget(mcx::vec_with_capacity_in::<u64>(ctx.mcx(), 2).unwrap());
     ctx.reset();

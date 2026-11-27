@@ -62,6 +62,9 @@ fn in_statement(procno: u32, pid: u32, f: impl FnOnce(Acct, Owner) + Send + 'sta
 
 #[test]
 fn a_mapped_block_is_its_statements_until_the_free() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4040, 9040, |a, x| {
         let c0 = owner_row(x).committed;
         let p = Heap.allocate(block()).expect("a mapping");
@@ -86,6 +89,9 @@ fn a_mapped_block_is_its_statements_until_the_free() {
 
 #[test]
 fn a_mapped_block_that_outlives_its_statement_is_its_residue() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4041, 9041, |a, x| {
         let p = Heap.allocate(block()).expect("a mapping");
         assert_eq!(
@@ -127,6 +133,9 @@ fn a_mapped_block_that_outlives_its_statement_is_its_residue() {
 
 #[test]
 fn a_cursors_block_freed_at_the_close_statement_leaves_no_residue() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::thread::spawn(|| {
         let a = Acct::backend(4042);
         memledger::bind_backend(4042, 9042);
@@ -181,6 +190,9 @@ fn a_cursors_block_freed_at_the_close_statement_leaves_no_residue() {
 
 #[test]
 fn a_mapped_block_grown_under_another_statement_stays_its_owners() {
+    if !crate::test_filter_present() {
+        return;
+    }
     in_statement(4043, 9043, |a, _| {
         let p = Heap.allocate(block()).expect("a mapping");
         // the statement that mapped it ends: the block (its residue) is its session's

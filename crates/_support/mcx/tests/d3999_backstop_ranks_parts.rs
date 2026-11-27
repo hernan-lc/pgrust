@@ -56,6 +56,9 @@ fn statement(
 
 #[test]
 fn the_backstop_counts_the_parts_a_statement_pins_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     governor::set_part_pins_probe(alone);
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(4));

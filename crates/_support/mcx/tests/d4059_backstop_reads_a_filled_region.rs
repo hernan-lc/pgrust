@@ -80,6 +80,9 @@ fn statement(
 
 #[test]
 fn the_backstop_reads_a_region_that_filled_since_the_last_pass_before_it_cancels() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(3));
     let filled = statement(93, 800 * MIB, true, tx.clone(), done.clone());

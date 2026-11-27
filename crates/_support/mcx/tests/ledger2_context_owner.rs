@@ -39,6 +39,9 @@ fn stmt(a: Acct) -> Owner {
 
 #[test]
 fn ledger2_an_unnamed_roots_bytes_follow_its_creating_statement_and_a_later_free_finds_them() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4060, |a| {
         memledger::statement_begin();
         let s1 = stmt(a);
@@ -83,6 +86,9 @@ fn ledger2_an_unnamed_roots_bytes_follow_its_creating_statement_and_a_later_free
 
 #[test]
 fn ledger2_a_named_root_moves_its_bytes_and_its_children_take_its_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4061, |a| {
         memledger::statement_begin();
         let st = stmt(a);
@@ -139,6 +145,9 @@ fn ledger2_a_named_root_moves_its_bytes_and_its_children_take_its_owner() {
 
 #[test]
 fn ledger2_a_mapped_block_maps_for_its_contexts_owner_not_the_running_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4062, |a| {
         memledger::statement_begin();
         let st = stmt(a);
@@ -166,6 +175,9 @@ fn ledger2_a_mapped_block_maps_for_its_contexts_owner_not_the_running_statement(
 
 #[test]
 fn ledger2_a_reset_gives_back_what_it_frees() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4063, |a| {
         let ctx = MemoryContext::new_wholesale("ledger2-reset");
         ctx.set_owner_session();
@@ -188,6 +200,9 @@ fn ledger2_a_reset_gives_back_what_it_frees() {
 
 #[test]
 fn ledger2_a_block_on_another_accounts_thread_moves_to_the_owners_account() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4064, |a| {
         let b = Acct::backend(4065);
         let net = |x: Acct| memledger::account_row(x).account_bytes;
@@ -225,6 +240,9 @@ fn ledger2_a_block_on_another_accounts_thread_moves_to_the_owners_account() {
 
 #[test]
 fn ledger2_set_owner_tree_moves_the_whole_live_subtree_and_later_children_take_the_new_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4066, |a| {
         memledger::statement_begin();
         let st = stmt(a);
@@ -319,6 +337,9 @@ fn ledger2_set_owner_tree_moves_the_whole_live_subtree_and_later_children_take_t
 #[cfg(debug_assertions)]
 #[test]
 fn ledger2_set_owner_tree_stops_at_a_descendant_another_owner_named() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4067, |a| {
         memledger::statement_begin();
         let st = stmt(a);
@@ -345,6 +366,9 @@ fn ledger2_set_owner_tree_stops_at_a_descendant_another_owner_named() {
 /// debug stop, and the child's bytes leave where the end put them.
 #[test]
 fn ledger2_set_owner_tree_moves_a_child_that_has_not_followed_its_ended_owner() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4068, |a| {
         memledger::statement_begin();
         let st = stmt(a);

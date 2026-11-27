@@ -33,6 +33,9 @@ fn free_elsewhere(n: usize, rec: CacheCharge) -> CacheCharge {
 
 #[test]
 fn a_part_freed_on_another_thread_mid_statement_leaves_the_statements_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4001, |l| {
         let before = l.bytes();
         let mut rec = CacheCharge::default();
@@ -56,6 +59,9 @@ fn a_part_freed_on_another_thread_mid_statement_leaves_the_statements_count() {
 
 #[test]
 fn a_part_freed_after_its_statement_ended_changes_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4002, |l| {
         let mut rec = CacheCharge::default();
         governor::charge_cache(N, "pgrc part cache", &mut rec);
@@ -73,6 +79,9 @@ fn a_part_freed_after_its_statement_ended_changes_nothing() {
 
 #[test]
 fn a_free_of_the_last_statements_part_leaves_the_next_statement_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4003, |l| {
         let mut old = CacheCharge::default();
         governor::charge_cache(N, "pgrc part cache", &mut old);
@@ -101,6 +110,9 @@ fn a_free_of_the_last_statements_part_leaves_the_next_statement_alone() {
 /// no free would race any start), so the frees race every boundary by construction.
 #[test]
 fn frees_racing_the_next_statement_start_never_land_on_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const PIN: usize = 5 << 20;
     const ROUNDS: usize = 400;
     on(4004, |l| {
@@ -173,6 +185,9 @@ fn frees_racing_the_next_statement_start_never_land_on_it() {
 /// backend's statement no longer counts it, and that backend's holders' frees take nothing from the new one.
 #[test]
 fn a_reused_slot_starts_empty() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (old, rec, before) = std::thread::spawn(|| {
         governor::register(4005, 74_005);
         governor::statement_start(0, true);

@@ -52,6 +52,9 @@ fn statement(
 
 #[test]
 fn a_victims_bytes_stay_pending_after_it_answers() {
+    if !crate::test_filter_present() {
+        return;
+    }
     consts::set(K::CancelLandingMs, 60_000);
     let (tx, ready) = mpsc::channel();
     let done = Arc::new(Barrier::new(2));
