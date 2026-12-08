@@ -1194,6 +1194,16 @@ void mi_cdecl mi_process_done(void) mi_attr_noexcept {
 }
 
 void mi_cdecl _mi_auto_process_done(void) mi_attr_noexcept {
+#if defined(__ANDROID__) && defined(MI_MALLOC_OVERRIDE)
+  // pgrust (Android/Termux): with malloc overridden, LLVM's emulated TLS may still
+  // materialize a thread variable through malloc during thread/pthread TLS teardown,
+  // after this destructor has run. Once mi_process_done has shut the allocator down,
+  // that malloc returns NULL and __emutls_get_address aborts the process. There is no
+  // later exit hook that is guaranteed to run after those TLS destructors, so keep the
+  // allocator usable until process death; the kernel reclaims its memory.
+  return;
+#else
   if (_mi_option_get_fast(mi_option_destroy_on_exit)>1) return;
   mi_process_done();
+#endif
 }

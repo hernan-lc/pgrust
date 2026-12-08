@@ -1085,7 +1085,10 @@ strip = false
 # Eighth (macfix 2026-10-21, macOS only): c_src/mimalloc/v3/src/prim/osx/alloc-override-zone.c gives the malloc zone's
 # introspection table the `reinit_lock` hook a version >= 9 zone must have (libmalloc's fork child handler calls it
 # unchecked; NULL crashed every fork() on macOS 26). The file is compiled only for Apple targets.
-# A mimalloc bump ports all eight.
+# Ninth (Android/Termux exit, Android only): c_src/mimalloc/v3/src/init.c skips `_mi_auto_process_done` when mimalloc
+# overrides malloc. LLVM's emulated TLS can still malloc during TLS teardown after the destructor; if the allocator is
+# already shut down, `__emutls_get_address` aborts what should be a clean exit. Process death performs the final reclaim.
+# A mimalloc bump ports all nine.
 # allocator-api2 0.2.21 as published, vendored so its Vec grow path can carry std's inline attributes (one out-of-line grow
 # per element type and one cold finish_grow per allocator, instead of the whole path inlined at every push / reserve site).
 [patch.crates-io]
