@@ -12,6 +12,7 @@ OPENSSL_SRC_PERL = { value = "scripts/openssl-src-perl.sh", relative = true }
 # broad pre-merge validation lane. The explicit target list lets crates with no unit tests opt out of the duplicate
 # lib-test harness with `[lib] test = false`; `--all-targets` would force that harness even for those crates.
 [alias]
+xtask = "run --locked -p xtask --quiet --"
 lint = "clippy --workspace --exclude fuzzgen --lib --bins --examples --tests --benches --locked -- -D warnings"
 check-dev = "check --workspace --exclude fuzzgen --lib --bins --examples --tests --benches --locked"
 check-libs = "check --workspace --exclude fuzzgen --lib --locked"

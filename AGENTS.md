@@ -43,7 +43,7 @@ Do not enable this when `RUSTC_WRAPPER` is already needed for another tool; `scr
 Workspace hygiene check:
 
 ```bash
-python3 scripts/check-workspace-deps.py --enforce
+cargo xtask check workspace-deps --enforce
 ```
 
 Test suites that use `autotests = false` have a `tests/registered.rs` guard. New integration-test files must be added either to the suite root or as an explicit `[[test]]` target. Do not merge tests that use global allocators, process-wide seam state, environment mutation, `/proc`, cwd changes, custom harnesses, or incompatible pool/memory configuration.
@@ -56,4 +56,4 @@ DRY test infrastructure:
 - New `autotests = false` integration suites must use `test_registry` for registration guards and process-isolated child runners. Do not copy `standalone_reason`, `pub_statics`, `process_module_stems`, or coordinator implementations into a suite.
 - `gravity_lowerv4_it` uses the same `test_registry` implementation with a cross-package `RegistryPaths` layout. Its guard intentionally remains a standalone `registered` target, and its `StandalonePolicy::RootOnly` means process-wide state must use `PROCESS_MODULES`; only crate-root requirements such as a global allocator or `current_exe` may justify standalone targets.
 - Use `pg_errno` for new Unix/Windows-libc errno access instead of adding another `__errno`/`__errno_location`/`__error` cfg copy. Existing raw bindings in `common/ip`, `init_small::oom`, and `adt_float` are platform/FFI-special cases; migrate them only with target-specific validation.
-- Run `python3 scripts/check-test-registry-dry.py` after touching consolidated test suites.
+- Run `cargo xtask check test-registry` after touching consolidated test suites.

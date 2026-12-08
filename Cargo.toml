@@ -293,6 +293,7 @@ members = [
     "crates/bin/pg_combinebackup",
     "crates/bin/pg_walsummary",
     "crates/bin/psql",
+    "crates/bin/xtask",
     "crates/backend/access/transam/xlogutils",
     "crates/backend/access/table/tableam_vocab",
     "crates/backend/access/table/tableam",
@@ -950,7 +951,7 @@ members = [
 # inherit with `workspace = true`; they may add `optional` or extra features,
 # but not another version. Internal path dependencies deliberately stay local:
 # they do not duplicate registry packages and centralizing them would only add
-# indirection. scripts/check-workspace-deps.py --enforce is the tripwire.
+# indirection. `cargo xtask check workspace-deps --enforce` is the tripwire.
 libc = "0.2.189"
 rustc-hash = { version = "2", default-features = false }
 allocator-api2 = { version = "0.2", default-features = false, features = ["alloc"] }
@@ -987,6 +988,7 @@ pkg-config = "0.3"
 serde_json = "1"
 shuttle = "0.9"
 snap = "1"
+toml = "1.2.2"
 
 [workspace.package]
 edition = "2021"
