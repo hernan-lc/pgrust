@@ -34,7 +34,7 @@ impl Datum {
     }
 
     pub const fn as_usize(self) -> usize {
-        self.0
+        self.0 as usize
     }
 
     pub const fn from_bool(value: bool) -> Self {
