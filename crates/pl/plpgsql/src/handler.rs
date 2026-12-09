@@ -641,7 +641,6 @@ fn do_compile(
     let fn_retisdomain;
     let fn_rettyplen;
     let fn_retbyval;
-    
 
     let fn_is_trigger = if is_dml_trigger {
         if !proc.argtypes.is_empty() {

@@ -42,7 +42,7 @@ fn silent_server() -> (u16, std::thread::JoinHandle<()>) {
         s.read_exact(&mut len).unwrap();
         let mut body = vec![0u8; u32::from_be_bytes(len) as usize - 4];
         s.read_exact(&mut body).unwrap();
-        let mut out = vec![b'R'];
+        let mut out = b"R".to_vec();
         out.extend_from_slice(&8i32.to_be_bytes());
         out.extend_from_slice(&0i32.to_be_bytes());
         out.push(b'Z');

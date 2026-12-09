@@ -131,7 +131,7 @@ extern "C" fn crash_handler(sig: i32, info: *mut libc::siginfo_t, uctx: *mut lib
     // link register (aarch64), the rest are return addresses along the
     // frame-pointer chain — the instruction after each call.
     let mut frames = [0usize; MAX_FRAMES];
-    
+
     w.put(b"pgrust: crash handler at 0x");
     w.hex(crash_handler as *const () as usize as u64);
     w.put(b", ");

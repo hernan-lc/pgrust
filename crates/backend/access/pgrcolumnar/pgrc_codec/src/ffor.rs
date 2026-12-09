@@ -194,7 +194,10 @@ type WordScratch = [u64; 64 * bitpack::LANES];
 
 fn unpack_frame(f: &Frame<'_>, words: &mut WordScratch, out: &mut [u64; VEC]) {
     let nwords = bitpack::packed_words(f.bw);
-    for (slot, ch) in words[..nwords].iter_mut().zip(f.words.as_chunks::<8>().0.iter()) {
+    for (slot, ch) in words[..nwords]
+        .iter_mut()
+        .zip(f.words.as_chunks::<8>().0.iter())
+    {
         *slot = u64::from_le_bytes(*ch);
     }
     bitpack::unpack(&words[..nwords], f.bw, out);

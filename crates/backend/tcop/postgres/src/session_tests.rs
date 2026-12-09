@@ -1054,7 +1054,7 @@ fn extended_query_session_matches_live_pg_trace() {
             // Error text carries file/line provenance; compare the protocol
             // shape and the C-parity fields instead of raw bytes.
             let types: Vec<u8> = got.iter().map(|(t, _)| *t).collect();
-            assert_eq!(types, vec![b'E', b'Z'], "{name}: reply shape");
+            assert_eq!(types, b"EZ".to_vec(), "{name}: reply shape");
             let (_, body) = &got[0];
             assert_eq!(error_field(body, b'S').as_deref(), Some("ERROR"), "{name}");
             assert_eq!(error_field(body, b'C').as_deref(), Some("26000"), "{name}");
@@ -1117,11 +1117,7 @@ fn generic_plan_reads_param_extern_from_bind() {
     let all = frames(&wire);
 
     let types: Vec<u8> = all.iter().map(|(t, _)| *t).collect();
-    assert_eq!(
-        types,
-        vec![b'Z', b'1', b'2', b'D', b'C', b'Z'],
-        "reply shape"
-    );
+    assert_eq!(types, b"Z12DCZ".to_vec(), "reply shape");
     let datarow = &all[3].1;
     let mut exp = Vec::new();
     exp.extend(1u16.to_be_bytes());
@@ -1569,11 +1565,7 @@ fn execute_commit_with_bound_param_logs_context_and_survives_commit() {
     let all = frames(&wire);
 
     let types: Vec<u8> = all.iter().map(|f| f.0).collect();
-    assert_eq!(
-        types,
-        vec![b'Z', b'1', b'2', b'N', b'C', b'Z'],
-        "frame types: {types:?}"
-    );
+    assert_eq!(types, b"Z12NCZ".to_vec(), "frame types: {types:?}");
     let notice = &all[3].1;
     assert_eq!(error_field(notice, b'C').as_deref(), Some("25P01"));
     assert_eq!(
@@ -1603,11 +1595,7 @@ fn execute_without_param_logging_adds_no_portal_context() {
     let all = frames(&wire);
 
     let types: Vec<u8> = all.iter().map(|f| f.0).collect();
-    assert_eq!(
-        types,
-        vec![b'Z', b'1', b'2', b'N', b'C', b'Z'],
-        "frame types: {types:?}"
-    );
+    assert_eq!(types, b"Z12NCZ".to_vec(), "frame types: {types:?}");
     let notice = &all[3].1;
     assert_eq!(error_field(notice, b'C').as_deref(), Some("25P01"));
     assert_eq!(

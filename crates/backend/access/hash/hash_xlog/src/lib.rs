@@ -770,8 +770,7 @@ fn hash_xlog_move_page_contents(record: &mut XLogReaderState) -> PgResult<()> {
     let is_prim_bucket_same_wrt = xldata[2] != 0;
 
     let mut bucketbuf = InvalidBuffer;
-    
-    
+
     let (action, writebuf) = if is_prim_bucket_same_wrt {
         let (a, w) = XLogReadBufferForRedoExtended(record, 1, ReadBufferMode::Normal, true)?;
         (a, w)
@@ -991,8 +990,7 @@ fn hash_xlog_delete(record: &mut XLogReaderState) -> PgResult<()> {
     let is_primary_bucket_page = xldata[1] != 0;
 
     let mut bucketbuf = InvalidBuffer;
-    
-    
+
     let (action, deletebuf) = if is_primary_bucket_page {
         let (a, d) = XLogReadBufferForRedoExtended(record, 1, ReadBufferMode::Normal, true)?;
         (a, d)

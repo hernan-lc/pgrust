@@ -434,7 +434,6 @@ impl SnapBuild {
             xlrec.combocid,
         );
 
-        
         let cid: CommandId = if xlrec.cmin != InvalidCommandId && xlrec.cmax != InvalidCommandId {
             xlrec.cmin.max(xlrec.cmax)
         } else if xlrec.cmax != InvalidCommandId {

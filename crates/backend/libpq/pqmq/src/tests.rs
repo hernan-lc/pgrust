@@ -393,7 +393,7 @@ fn parse_errornotice_int_fields_use_pg_strtoint32() {
     use types_error::{ERRCODE_INVALID_TEXT_REPRESENTATION, ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE};
     let ctx = mcx::MemoryContext::new("pqmq-test");
 
-    for code in [b'P', b'p', b'L'] {
+    for code in *b"PpL" {
         let mut msg = errnotice_msg(&ctx, &[(b'M', b"m"), (code, b"9999999999")]);
         let err = pq_parse_errornotice(&mut msg).unwrap_err();
         assert_eq!(

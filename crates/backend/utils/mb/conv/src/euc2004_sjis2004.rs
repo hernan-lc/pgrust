@@ -152,7 +152,7 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
         } else if l == 2 {
             let c2 = src[pos + 1] as i32;
             let mut plane = 1;
-            
+
             let ten;
             let ku = if (0x81..=0x9f).contains(&c1) {
                 let (t, kubun) = get_ten(c2);

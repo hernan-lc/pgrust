@@ -208,8 +208,8 @@ fn fuzz_parity_vs_interpreter() {
                     assert_eq!(jn[c], 0, "row isnull col {c}");
                     assert!(!inl[c]);
                 }
-                for c in ncols..jn.len() {
-                    assert_eq!(jn[c], 0xAA, "isnull overrun at {c}");
+                for (i, &b) in jn[ncols..].iter().enumerate() {
+                    assert_eq!(b, 0xAA, "isnull overrun at {}", ncols + i);
                 }
 
                 const STRIDE_CELLS: usize = 61;

@@ -101,7 +101,7 @@ fn run(acc: Accessor, c: Cell, retain_until: Until) -> Vec<(Option<Refusal>, usi
                         RetainHome::Record(LifeId(0)),
                     )),
                     (Accessor::Datum, _) => {
-                        drop(rep::block(&mut cx, cr, &t, BlockRef { elem: p, rows: p }))
+                        let _ = rep::block(&mut cx, cr, &t, BlockRef { elem: p, rows: p });
                     }
                     (Accessor::Hash, 0) => drop(rep::hash_image(&mut cx, cr, &t, Scope::Program)),
                     (Accessor::Hash, _) => drop(rep::eq(
@@ -115,7 +115,7 @@ fn run(acc: Accessor, c: Cell, retain_until: Until) -> Vec<(Option<Refusal>, usi
                         &t,
                     )),
                     (Accessor::Order, _) => {
-                        drop(rep::order_words(&mut cx, cr, &t, KeyColl::of(100)))
+                        let _ = rep::order_words(&mut cx, cr, &t, KeyColl::of(100));
                     }
                 })
             };

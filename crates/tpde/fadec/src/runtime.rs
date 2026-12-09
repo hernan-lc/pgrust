@@ -228,7 +228,7 @@ impl Encode2Runtime for Runtime {
             return 0;
         }
         let vex3 = (base | idx) & 8 != 0 || opcode & 0xfc00 != 0x0400;
-        
+
         let length = if vex3 {
             buf[0] = 0xc4;
             let mut byte1 = (opcode & VEX_MMM_MASK) >> VEX_MMM_SHIFT;

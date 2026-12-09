@@ -98,7 +98,7 @@ fn coerce_fn_result_column<'mcx>(
         .as_target_entry()
         .expect("tlist holds TargetEntries");
     let pstate = parser_small1::make_parsestate(mcx, None);
-    
+
     let new_tle_expr: Node<'mcx> = if tlist_is_modifiable && src_tle.ressortgroupref == 0 {
         let cast = coerce::coerce_to_target_type(
             mcx,

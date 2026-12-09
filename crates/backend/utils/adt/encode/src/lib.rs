@@ -286,7 +286,7 @@ fn b64_decode(src: &[u8], out: &mut PgVec<'_, u8>) -> PgResult<()> {
         if c == b' ' || c == b'\t' || c == b'\n' || c == b'\r' {
             continue;
         }
-        
+
         let b: i32 = if c == b'=' {
             if end == 0 {
                 if pos == 2 {

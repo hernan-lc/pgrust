@@ -908,7 +908,7 @@ fn match_rowcompare_to_indexcol<'mcx>(
 
     // Match on operator opfamily membership, not the RowCompareExpr's own
     // opfamilies (reverse-sort families make those a matter of chance).
-    
+
     let var_on_left = if match_index_to_operand(run, leftop, indexcol, index)?
         && !vars::pull_varnos(run.mcx, rightop)?.is_member(index_relid as i32)
         && !clauses::contain_volatile_functions(rightop)?
@@ -1781,7 +1781,6 @@ fn match_clause_to_ordering_op<'mcx>(
         return Ok(None);
     }
 
-    
     let commuted = if match_index_to_operand(run, leftop, indexcol, index)?
         && !vars::contain_var_clause(rightop)?
         && !clauses::contain_volatile_functions(rightop)?

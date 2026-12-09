@@ -364,7 +364,7 @@ pub(crate) fn fc_gist_page_items(
                     nbtree::itup::index_getattr(itup, (i + 1) as i16, &tupdesc, &mut isnull)
                 };
                 let value = if isnull {
-                    vec![b'n', b'u', b'l', b'l']
+                    b"null".to_vec()
                 } else {
                     // gistfuncs.c:309: resolved per printed value, never for
                     // an attribute the page has no value of.
@@ -463,7 +463,7 @@ mod tests {
 
     #[test]
     fn record_out_quotes_only_c_delimiters() {
-        for ch in [b'"', b'\\', b'(', b')', b',', b' ', b'\t'] {
+        for ch in *b"\"\\(), \t" {
             assert!(record_out_needs_quotes(ch));
         }
         for ch in [b'a', b'1', 0xe9u8, 0xffu8] {

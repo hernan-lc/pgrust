@@ -1285,7 +1285,6 @@ fn SummarizeXlogRecord(xlogreader: &XLogReaderState<'_>) -> PgResult<Option<bool
     let info = xlogreader.XLogRecGetInfo() & !XLR_INFO_MASK;
     let data = xlogreader.XLogRecGetData();
 
-    
     let record_wal_level: i32 = if info == XLOG_CHECKPOINT_REDO {
         // Payload is wal_level (int) at the time the record was written.
         require_record_len(data, 4, "XLOG_CHECKPOINT_REDO", "SummarizeXlogRecord")?;

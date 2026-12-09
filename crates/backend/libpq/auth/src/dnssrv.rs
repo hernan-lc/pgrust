@@ -81,7 +81,7 @@ fn str2dn(s: &str) -> Result<Vec<Vec<Ava>>, ()> {
             while pos < n && b[pos] == b' ' {
                 pos += 1;
             }
-            
+
             let value: Option<String> = if pos < n && b[pos] == b'#' {
                 pos += 1;
                 let vs = pos;

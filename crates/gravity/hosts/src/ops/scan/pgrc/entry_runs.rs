@@ -179,7 +179,9 @@ impl Runs {
                 step.tick()?;
                 for (i, r) in self
                     .words(*s, s.at(b), s.at(b + 1))
-                    .as_chunks::<WORDS>().0.iter()
+                    .as_chunks::<WORDS>()
+                    .0
+                    .iter()
                     .enumerate()
                 {
                     step.batch(i)?;
@@ -336,14 +338,24 @@ mod tests {
             (recs.len(), off.len(), off[1 << BUCKET_BITS] as usize),
             (2 * 5000, (1 << BUCKET_BITS) + 1, 5000)
         );
-        let mut seen: Vec<[u64; 2]> = recs.as_chunks::<2>().0.iter().map(|r| [r[0], r[1]]).collect();
+        let mut seen: Vec<[u64; 2]> = recs
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|r| [r[0], r[1]])
+            .collect();
         for b in 0..1 << BUCKET_BITS {
-            for r in recs[2 * off[b] as usize..2 * off[b + 1] as usize].as_chunks::<2>().0 {
+            for r in recs[2 * off[b] as usize..2 * off[b + 1] as usize]
+                .as_chunks::<2>()
+                .0
+            {
                 assert_eq!(bucket(r[0], r[1]), b);
             }
         }
         let mut want: Vec<[u64; 2]> = e
-            .as_chunks::<16>().0
+            .as_chunks::<16>()
+            .0
+            .iter()
             .map(|c| {
                 [
                     u64::from_le_bytes(c[..8].try_into().unwrap()),
@@ -375,9 +387,11 @@ mod tests {
             e.extend_from_slice(&part);
         }
         let at: std::collections::HashMap<&[u8], usize> = e
-            .as_chunks::<16>().0
+            .as_chunks::<16>()
+            .0
+            .iter()
             .enumerate()
-            .map(|(i, c)| (c, i))
+            .map(|(i, c)| (&c[..], i))
             .collect();
         assert_eq!(at.len(), e.len() / 16, "distinct images");
         for pbits in 0..=BUCKET_BITS as u8 {
@@ -435,7 +449,8 @@ mod tests {
             runs.push(Arc::new(FpTable::of_runs(recs, off)));
             all.extend_from_slice(&part);
         }
-        let distinct: std::collections::HashSet<&[u8]> = all.as_chunks::<16>().0.iter().collect();
+        let distinct: std::collections::HashSet<&[u8]> =
+            all.as_chunks::<16>().0.iter().map(|c| &c[..]).collect();
         let counted = RecordLayout::with_sentinel(
             &[KeyKind::Fp128, KeyKind::Fp128],
             &[SlotKind::Count],

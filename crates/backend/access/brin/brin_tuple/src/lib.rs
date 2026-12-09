@@ -496,7 +496,7 @@ mod tests {
 
     #[test]
     fn unterminated_cstring_is_rejected() {
-        let tp = [b'a', b'b', b'c'];
+        let tp = *b"abc";
         assert!(checked_attr_len(&tp, 0, -2).is_err());
         let tp2 = [b'a', 0u8];
         assert_eq!(checked_attr_len(&tp2, 0, -2).unwrap(), 2);

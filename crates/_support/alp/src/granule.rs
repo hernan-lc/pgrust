@@ -473,7 +473,12 @@ fn decode_alp_payload<S: Sink>(
         );
         let pos_bytes = rd.take(exc * 2)?;
         let val_bytes = rd.take(exc * 8)?;
-        for (p, v) in pos_bytes.as_chunks::<2>().0.iter().zip(val_bytes.as_chunks::<8>().0.iter()) {
+        for (p, v) in pos_bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .zip(val_bytes.as_chunks::<8>().0.iter())
+        {
             let pos = u16::from_le_bytes(*p) as usize;
             if pos >= len {
                 return Err(FrameError::BadField("exception position"));
@@ -543,8 +548,11 @@ fn decode_rd_payload<S: Sink>(
         rd::decode_rd_packed_into(&rwords[..nr], &lwords[..nl], &dict, &mut buf);
         let pos_bytes = rd.take(exc * 2)?;
         let left_bytes = rd.take(exc * 2)?;
-        for (p, l) in
-            pos_bytes.as_chunks::<2>().0.iter().zip(left_bytes.as_chunks::<2>().0.iter())
+        for (p, l) in pos_bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .zip(left_bytes.as_chunks::<2>().0.iter())
         {
             let pos = u16::from_le_bytes(*p) as usize;
             if pos >= len {

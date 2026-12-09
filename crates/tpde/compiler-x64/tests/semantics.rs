@@ -10,7 +10,9 @@ pub fn text(output: &str) -> Vec<u8> {
         .expect("text record");
     assert_eq!(line.len() % 2, 0);
     line.as_bytes()
-        .as_chunks::<2>().0
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| {
             let digit = |c: u8| match c {
                 b'0'..=b'9' => c - b'0',

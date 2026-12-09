@@ -569,7 +569,9 @@ fn get_words(enc: &[u8], dst: &mut [u8], prev: &[u8], masks: &[u64]) -> Result<O
     let mut at = tags;
     // bounded("key-columns: one per 8-byte head word of a sort run row, a few words per column of at most MaxTupleAttributeNumber (1664) columns; a word decoded each, PG polls no deeper")
     for (i, ((d, p), &m)) in dst
-        .as_chunks_mut::<8>().0.iter_mut()
+        .as_chunks_mut::<8>()
+        .0
+        .iter_mut()
         .zip(prev.as_chunks::<8>().0)
         .zip(masks)
         .enumerate()

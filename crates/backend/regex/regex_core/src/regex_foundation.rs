@@ -162,8 +162,6 @@ pub fn maxcolor(cm: &ColorMap) -> color {
 }
 
 pub fn newcolor<'mcx>(_mcx: Mcx<'mcx>, cm: &mut ColorMap) -> RegResult<color> {
-    
-
     let co: color = if cm.free != 0 {
         debug_assert!(cm.free > 0);
         debug_assert!((cm.free as usize) < cm.cd.len());

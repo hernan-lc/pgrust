@@ -1938,7 +1938,9 @@ impl OpenPart {
         }
         let recs: Option<ZoneMemo<Option<StatsRecord>>> = body()?.map(|b| {
             ZoneMemo::new(
-                b.as_chunks::<STATS_RECORD_LEN>().0.iter()
+                b.as_chunks::<STATS_RECORD_LEN>()
+                    .0
+                    .iter()
                     .map(|r| StatsRecord::decode(&mut Cur::new(r)).ok())
                     .collect(),
             )

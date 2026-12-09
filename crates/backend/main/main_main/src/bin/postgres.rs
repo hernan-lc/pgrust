@@ -183,7 +183,11 @@ mod alloc_track {
         core::arch::asm!("mov {}, x29", out(reg) fp);
         let mut n = 0;
         let mut prev = 0usize;
-        while n < BT_DEPTH && fp > prev && fp.is_multiple_of(8) && (prev == 0 || fp - prev < (64 << 20)) {
+        while n < BT_DEPTH
+            && fp > prev
+            && fp.is_multiple_of(8)
+            && (prev == 0 || fp - prev < (64 << 20))
+        {
             let lr = *((fp + 8) as *const usize);
             if lr < 0x1_0000 {
                 break;

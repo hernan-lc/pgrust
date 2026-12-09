@@ -54,19 +54,19 @@ fn fake_start(
         let mut actual = requested;
         for i in 0..requested {
             let blk = blocknum + i as BlockNumber;
-            let found;
-            if buffers[i as usize] != InvalidBuffer {
+
+            let found = if buffers[i as usize] != InvalidBuffer {
                 assert_eq!(
                     buffers[i as usize],
                     blk as Buffer + 1,
                     "forwarded buffer out of place"
                 );
-                found = f.resident.contains(&blk);
+                f.resident.contains(&blk)
             } else {
                 pin(f, blk as Buffer + 1);
                 buffers[i as usize] = blk as Buffer + 1;
-                found = f.resident.contains(&blk);
-            }
+                f.resident.contains(&blk)
+            };
             if found {
                 if i == 0 {
                     *nblocks = 1;

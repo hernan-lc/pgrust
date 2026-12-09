@@ -73,7 +73,7 @@ impl ReorderBuffer {
         debug_assert!(self.txn(txn).is_toptxn());
 
         let command_id;
-        
+
         let snapshot_now = if self.txn(txn).snapshot_now.is_none() {
             // First streaming run: base_snapshot may still sit on a subxact
             // (ReorderBufferCommitChild has not run for an in-progress txn),

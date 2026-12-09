@@ -950,7 +950,7 @@ mod tests {
 
     #[test]
     fn framing_negative_length_is_sync_loss() {
-        let mut stream = vec![b'D'];
+        let mut stream = b"D".to_vec();
         stream.extend_from_slice(&(-5i32).to_be_bytes());
         let mut c = conn_with(stream);
         let e = c.read_message().unwrap_err();
@@ -961,7 +961,7 @@ mod tests {
     #[test]
     fn framing_below_minimum_length_is_sync_loss() {
         // Wire length 3 < the 4-byte self-inclusive minimum.
-        let mut stream = vec![b'Z'];
+        let mut stream = b"Z".to_vec();
         stream.extend_from_slice(&3i32.to_be_bytes());
         let mut c = conn_with(stream);
         let e = c.read_message().unwrap_err();
@@ -971,7 +971,7 @@ mod tests {
 
     #[test]
     fn framing_huge_length_is_sync_loss() {
-        let mut stream = vec![b'D'];
+        let mut stream = b"D".to_vec();
         stream.extend_from_slice(&i32::MAX.to_be_bytes());
         let mut c = conn_with(stream);
         let e = c.read_message().unwrap_err();
@@ -982,7 +982,7 @@ mod tests {
     #[test]
     fn framing_truncated_stream_is_connection_error() {
         // Valid header claiming 100 bytes; stream ends first (EOF).
-        let mut stream = vec![b'D'];
+        let mut stream = b"D".to_vec();
         stream.extend_from_slice(&104i32.to_be_bytes());
         stream.extend_from_slice(b"partial");
         let mut c = conn_with(stream);

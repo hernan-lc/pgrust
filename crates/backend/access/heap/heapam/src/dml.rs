@@ -3304,11 +3304,13 @@ pub fn heap_update(
         let np = newpin.as_ref().expect("new page is pinned");
         visibilitymap::visibilitymap_pin(relation, np.block_number(), &mut vmb_new)?;
     }
-    
-    
+
     let mut vmbuffer_modified = false;
     let mut vmbuffer_new_modified = false;
-    let (unlock_vmbuffer, unlock_vmbuffer_new) = if clear_all_visible && clear_all_visible_new && vmb_new.buffer() == vmb.buffer() {
+    let (unlock_vmbuffer, unlock_vmbuffer_new) = if clear_all_visible
+        && clear_all_visible_new
+        && vmb_new.buffer() == vmb.buffer()
+    {
         // The more complicated case: both the new and old heap pages are
         // all-visible and both their VM bits are on the same page of the VM,
         // so a single VM buffer is registered as HEAP_UPDATE_BLKREF_VM_NEW.

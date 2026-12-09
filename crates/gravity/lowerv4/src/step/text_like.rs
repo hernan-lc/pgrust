@@ -1636,7 +1636,7 @@ pub(crate) mod tests {
         // a 1-byte header holds at most 126 bytes
         let images = |s: &str| {
             [
-                Some(super::tests::short(s.as_bytes())).filter(|_| s.len() < 127),
+                (s.len() < 127).then_some(super::tests::short(s.as_bytes())),
                 Some(long(s.as_bytes())),
             ]
             .into_iter()

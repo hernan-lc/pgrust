@@ -815,6 +815,7 @@ impl RegionDepot {
 
     /// An empty depot of its own (the tests that read one depot's numbers while other tests park in `REGIONS`).
     #[cfg(test)]
+    #[allow(dead_code)] // its only callers are cfg(target_os = "linux") tests
     pub(crate) fn fresh() -> RegionDepot {
         RegionDepot {
             classes: Mutex::new(Classes {
@@ -833,6 +834,7 @@ impl RegionDepot {
     /// The tests' read of the parked regions' charges: each one's committed bytes, as its move to PARKED's account booked
     /// them (`RegionBuf::parked`, `Charge::transfer`).
     #[cfg(test)]
+    #[allow(dead_code)] // only read by the cfg(target_os = "linux") p3 tests
     pub(crate) fn charged_bytes(&self) -> u64 {
         let classes = self.classes.lock().unwrap_or_else(|p| p.into_inner());
         classes

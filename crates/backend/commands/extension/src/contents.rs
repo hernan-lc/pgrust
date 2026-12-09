@@ -335,7 +335,7 @@ pub(crate) fn extension_config_dump(mcx: Mcx<'_>, tableoid: Oid, wherecond: &[u8
     // 0-based position updated in both arrays (C's 1-based arrayIndex - 1);
     // None = append (C's arrayLength + 1 array_set slot).
     let array_index: Option<usize>;
-    
+
     let new_config = if isnull {
         array_length = 0;
         array_index = None;
@@ -378,7 +378,7 @@ pub(crate) fn extension_config_dump(mcx: Mcx<'_>, tableoid: Oid, wherecond: &[u8
             &mut cond_isnull,
         )
     };
-    
+
     let new_condition = if cond_isnull {
         if array_length != 0 {
             return Err(PgError::error("extconfig and extcondition arrays do not match").into());

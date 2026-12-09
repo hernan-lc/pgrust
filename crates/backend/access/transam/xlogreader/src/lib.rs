@@ -939,7 +939,6 @@ impl<'mcx> XLogReaderState<'mcx> {
             }
 
             let len = XLOG_BLCKSZ as u32 - (rec_ptr % XLOG_BLCKSZ as u64) as u32;
-            
 
             let from_record_buf: bool = if total_len > len {
                 // Reassemble the record across pages into read_record_buf.

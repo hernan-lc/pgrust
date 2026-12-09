@@ -833,7 +833,7 @@ fn two_literal_message() -> Vec<u8> {
     let mut plain = vec![
         1u8, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 15, 16,
     ];
-    for d in [b'a', b'b'] {
+    for d in *b"ab" {
         write_packet(
             &mut plain,
             consts::PGP_PKT_LITERAL_DATA,

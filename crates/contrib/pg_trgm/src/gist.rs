@@ -60,7 +60,11 @@ pub fn decode_key(image: &[u8]) -> PgResult<TrgmKey> {
             );
         }
         Ok(TrgmKey::Arr(
-            data.as_chunks::<3>().0.iter().map(|c| [c[0], c[1], c[2]]).collect(),
+            data.as_chunks::<3>()
+                .0
+                .iter()
+                .map(|c| [c[0], c[1], c[2]])
+                .collect(),
         ))
     } else if flag & ALLISTRUE != 0 {
         Ok(TrgmKey::AllTrue)

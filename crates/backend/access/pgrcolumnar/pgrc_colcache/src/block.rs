@@ -132,7 +132,7 @@ pub fn header(tuple: &[u8], off: u16, tomb: bool) -> Hdr {
 fn classify(h: &mut Hdr, tomb: bool, cx: &Ctx<'_>) -> PgResult<Result<St, Unimageable>> {
     let txn = cx.txn;
     let frozen = h.infomask & HEAP_XMIN_FROZEN == HEAP_XMIN_FROZEN;
-    
+
     let xmin_settled = if frozen {
         true
     } else if h.infomask & HEAP_XMIN_INVALID != 0 || !TransactionIdIsValid(h.xmin) {

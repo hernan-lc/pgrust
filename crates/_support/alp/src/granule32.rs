@@ -358,7 +358,12 @@ fn decode_alp_payload32<S: Sink32>(
         );
         let pos_bytes = rd.take(exc * 2)?;
         let val_bytes = rd.take(exc * 4)?;
-        for (p, v) in pos_bytes.as_chunks::<2>().0.iter().zip(val_bytes.as_chunks::<4>().0.iter()) {
+        for (p, v) in pos_bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .zip(val_bytes.as_chunks::<4>().0.iter())
+        {
             let pos = u16::from_le_bytes(*p) as usize;
             if pos >= len {
                 return Err(FrameError::BadField("exception position"));

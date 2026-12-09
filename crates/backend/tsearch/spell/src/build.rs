@@ -90,7 +90,6 @@ impl<'mcx> IspellDict<'mcx> {
         let mut met_comma = false;
 
         while *pos < sflagset.len() {
-            
             let stop = match self.flag_mode {
                 FlagMode::Long | FlagMode::Char => {
                     let c = &sflagset[*pos..];

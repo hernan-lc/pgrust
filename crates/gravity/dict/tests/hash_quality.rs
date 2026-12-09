@@ -525,13 +525,13 @@ fn hash_bytes_ref(b: &[u8]) -> u64 {
     const K2: u64 = 0xC2B2_AE3D_27D4_EB4F;
     let mut h = (b.len() as u64).wrapping_mul(K1) ^ K2;
     for w in b.as_chunks::<8>().0 {
-        h = (h ^ u64::from_le_bytes(w.try_into().unwrap()))
+        h = (h ^ u64::from_le_bytes(*w))
             .wrapping_mul(K1)
             .rotate_left(29);
     }
     let tail = b
-        .as_chunks::<8>().0
-        .remainder()
+        .as_chunks::<8>()
+        .1
         .iter()
         .enumerate()
         .fold(0u64, |t, (i, &x)| t | (x as u64) << (8 * i));

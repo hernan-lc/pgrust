@@ -1068,7 +1068,6 @@ fn match_clause_to_partition_key<'mcx>(
             let mut negator = InvalidOid;
             let mut is_opne_listp = false;
 
-            
             let expr = if types_nodes::equal::equal(leftop, partkey) {
                 rightop
             } else if types_nodes::equal::equal(rightop, partkey) {
@@ -1085,8 +1084,6 @@ fn match_clause_to_partition_key<'mcx>(
                 return Ok(PartClauseMatchStatus::NoMatch);
             }
 
-            
-            
             let (op_strategy, op_righttype) = if lsyscache::op_in_opfamily(opno, partopfamily)? {
                 let (strat, _lt, rt) =
                     lsyscache::get_op_opfamily_properties(opno, partopfamily, false)?;
@@ -1634,7 +1631,6 @@ fn make_partitionedrel_pruneinfo<'mcx>(
         relid_subpart_map[rti as usize] = i;
         i += 1;
 
-        
         let partprunequal: Vec<Node<'mcx>> = if targetpart.is_none() {
             targetpart = Some(subpart);
             // prunequal arrives phrased for parentrel; a UNION ALL or

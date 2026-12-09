@@ -1051,7 +1051,7 @@ mod deserialize_tests {
 
     #[test]
     fn unterminated_cstring_is_rejected() {
-        let data = [b'x', b'y'];
+        let data = *b"xy";
         assert!(checked_value_len(&data, 0, -2).is_err());
         let ok = [b'x', 0u8];
         assert_eq!(checked_value_len(&ok, 0, -2).unwrap(), 2);

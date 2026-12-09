@@ -885,7 +885,6 @@ pub(crate) fn ineq_histogram_selectivity<'mcx>(
             }
         }
 
-        
         let histfrac = if lobound <= 0 {
             0.0
         } else if lobound >= nvalues {

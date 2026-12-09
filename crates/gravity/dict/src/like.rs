@@ -979,14 +979,14 @@ mod d4009 {
         let deep: Vec<u8> = core::iter::repeat_n(&b"%a"[..], 200_000)
             .flatten()
             .copied()
-            .chain([b'%'])
+            .chain(*b"%")
             .collect();
         assert_eq!(match_text::<true>(&text, &deep), Ok(LIKE_TRUE));
         assert_eq!(match_text::<false>(&text, &deep), Ok(LIKE_TRUE));
         let under: Vec<u8> = core::iter::repeat_n(&b"%a_"[..], 200_000)
             .flatten()
             .copied()
-            .chain([b'%'])
+            .chain(*b"%")
             .collect();
         assert_eq!(match_text::<false>(&text, &under), Ok(LIKE_TRUE));
         assert_eq!(

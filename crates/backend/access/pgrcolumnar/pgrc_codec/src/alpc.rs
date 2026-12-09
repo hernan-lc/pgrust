@@ -533,7 +533,12 @@ fn alp_transform_inplace(dst: &mut [u64], for_base: i64, fact: f64, frac: f64) {
 /// Patch classic-ALP exceptions (bit-exact raw images) into `dst`.
 #[inline]
 fn alp_patch(dst: &mut [u64], pos_bytes: &[u8], val_bytes: &[u8]) -> FormatResult<()> {
-    for (p, v) in pos_bytes.as_chunks::<2>().0.iter().zip(val_bytes.as_chunks::<8>().0.iter()) {
+    for (p, v) in pos_bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .zip(val_bytes.as_chunks::<8>().0.iter())
+    {
         let pos = u16::from_le_bytes(*p) as usize;
         if pos >= dst.len() {
             return Err(FormatError::Corrupt { at: "alp exc pos" });
@@ -847,7 +852,12 @@ fn alp32_transform_inplace(dst: &mut [u64], for_base: i32, fact: f64, frac: f64)
 /// Patch f32 classic-ALP exceptions (bit-exact raw images) into `dst`.
 #[inline]
 fn alp32_patch(dst: &mut [u64], pos_bytes: &[u8], val_bytes: &[u8]) -> FormatResult<()> {
-    for (p, v) in pos_bytes.as_chunks::<2>().0.iter().zip(val_bytes.as_chunks::<4>().0.iter()) {
+    for (p, v) in pos_bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .zip(val_bytes.as_chunks::<4>().0.iter())
+    {
         let pos = u16::from_le_bytes(*p) as usize;
         if pos >= dst.len() {
             return Err(FormatError::Corrupt { at: "alp exc pos" });

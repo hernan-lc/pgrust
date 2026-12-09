@@ -5226,7 +5226,6 @@ fn create_mergejoin_plan<'mcx>(
     );
     let mergeclauses = get_switched_clauses(run, &merge_rinfos, &outer_relids)?;
 
-    
     let outerpathkeys: mcx::PgVec<'mcx, types_pathnodes::PathKey> = if !outersortkeys.is_empty() {
         if crate::gucs::enable_incremental_sort() && outer_presorted_keys > 0 {
             let sort_plan = make_incrementalsort_from_pathkeys(

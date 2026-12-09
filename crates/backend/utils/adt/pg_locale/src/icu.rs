@@ -688,10 +688,7 @@ pub fn icu_validate_locale(loc_str: &str) -> PgResult<()> {
             .finish(crate::loc(1633, "icu_validate_locale"))?;
         return Ok(());
     }
-    let lang_bytes: Vec<u8> = lang
-        .iter()
-        .take_while(|&&b| b != 0).copied()
-        .collect();
+    let lang_bytes: Vec<u8> = lang.iter().take_while(|&&b| b != 0).copied().collect();
     let lang_str = String::from_utf8_lossy(&lang_bytes).into_owned();
     let mut found = lang_str.is_empty() || lang_str == "root" || lang_str == "und";
     if !found {
@@ -712,7 +709,8 @@ pub fn icu_validate_locale(loc_str: &str) -> PgResult<()> {
                     continue;
                 }
                 if otherlang[..lang_bytes.len()]
-                    .iter().copied()
+                    .iter()
+                    .copied()
                     .eq(lang_bytes.iter().copied())
                     && otherlang[lang_bytes.len()] == 0
                 {

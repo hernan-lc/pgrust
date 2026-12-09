@@ -131,7 +131,10 @@ impl Lazy {
         self.keep.reset();
         self.inits.clear();
         // bounded("other: one record per executor parameter the node's lazy arguments read, set once per open: the query text bounds them")
-        for r in recs.as_chunks::<{ crate::ops::window::raw::PARAM_WORDS }>().0 {
+        for r in recs
+            .as_chunks::<{ crate::ops::window::raw::PARAM_WORDS }>()
+            .0
+        {
             let (id, w, null, (typlen, byval)) = (
                 r[0] as i64,
                 r[1],

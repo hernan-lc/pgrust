@@ -398,7 +398,7 @@ pub fn in_error_recursion_trouble() -> bool {
 fn recursive_error_strings_are_ascii() {
     for depth in [2, 3] {
         STACK.with(|s| s.borrow_mut().recursion_depth = depth);
-        let mut buf = vec![b'M'];
+        let mut buf = b"M".to_vec();
         let result = crate::report::err_sendbytes(&mut buf, b"caf\xc3\xa9 \x80\xff\x7f\0ignored");
         STACK.with(|s| s.borrow_mut().recursion_depth = 0);
         result.unwrap();

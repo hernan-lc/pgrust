@@ -571,7 +571,9 @@ pub fn decode(t: &DecodeTable, b: &[u8], dst: &mut [u8]) -> FormatResult<usize> 
     let pos = match form {
         FORM_U16 => decode_syms(
             t,
-            syms.as_chunks::<2>().0.iter()
+            syms.as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| u16::from_le_bytes([c[0], c[1]])),
             dst,
         )?,

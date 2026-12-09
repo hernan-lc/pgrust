@@ -1216,7 +1216,7 @@ fn get_members_into(
     // Length = next multi's offset minus ours. Corner case 1: we are the
     // newest multi, so nextOffset is the endpoint (multixact.c).
     let mut tmp_mxact = multi.wrapping_add(1);
-    
+
     let length: i32 = if next_mxact == tmp_mxact {
         next_offset.wrapping_sub(offset) as i32
     } else {

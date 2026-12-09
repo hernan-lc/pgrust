@@ -75,7 +75,6 @@ pub fn pg_b64_decode(src: &[u8], len: i32, dst: &mut [u8], dstlen: i32) -> i32 {
             return error(dst, dstlen);
         }
 
-        
         let b: i32 = if c == b'=' {
             if end == 0 {
                 if pos == 2 {

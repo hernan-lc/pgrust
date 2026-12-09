@@ -3535,6 +3535,7 @@ mod tests {
     }
 
     /// The sample buffer's address (D4515's witness).
+    #[allow(dead_code)] // only read by the cfg(target_os = "linux") D4515 test below
     fn sample_buf_addr() -> usize {
         pgsync::lock(&SAMPLE_BUF_MEM).as_ptr() as usize
     }

@@ -151,7 +151,6 @@ pub fn line_interpt(l1: &LINE, l2: &LINE) -> PgResult<Option<Point>> {
 // Identical lines report as parallel ("no intersection"), as C.
 pub fn line_interpt_line(result: Option<&mut Point>, l1: &LINE, l2: &LINE) -> PgResult<bool> {
     let x;
-    
 
     let y = if !FPzero(l1.B) {
         if FPeq(l2.A, float8_mul(l1.A, float8_div(l2.B, l1.B)?)?) {

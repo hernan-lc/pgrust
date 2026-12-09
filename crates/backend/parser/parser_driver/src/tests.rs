@@ -74,10 +74,10 @@ fn invalid_value_and_pairs() {
 
 #[test]
 fn uescapechar_rejects_hex_quote_space() {
-    for c in [b'a', b'F', b'0', b'+', b'\'', b'"', b' ', b'\t'] {
+    for c in *b"aF0+'\" \t" {
         assert!(!check_uescapechar(c));
     }
-    for c in [b'!', b'*', b'x', b'~', b'y'] {
+    for c in *b"!*x~y" {
         assert!(check_uescapechar(c));
     }
 }

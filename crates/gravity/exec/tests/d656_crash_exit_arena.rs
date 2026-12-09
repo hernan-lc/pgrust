@@ -2,6 +2,7 @@
 //! kill-class exits) unmaps its levels' admission arenas at the thread's end. Before, the reentry levels (`ManuallyDrop`)
 //! kept every killed backend's 1 GiB arena mapping, and the memory pool's hold on it, for the life of the process: the
 //! server's address space and resident size grew at each crash-restart (11.2 GB after a W0 crash-restart vs 6.6 GB before).
+#![allow(dead_code)] // the helpers serve only the cfg(target_os = "linux") tests below
 
 use gravity_exec::admit::reentry;
 use gravity_exec::Backend;

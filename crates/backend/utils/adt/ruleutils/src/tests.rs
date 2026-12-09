@@ -481,7 +481,7 @@ fn null_node_marker_deparses_to_empty_string() {
 
 #[test]
 fn unsupported_rule_event_type_is_ereport_0a000() {
-    for ev in [b'1', b'2', b'3', b'4'] {
+    for ev in *b"1234" {
         assert!(super::ruledef::rule_event_keyword("r", ev).is_ok());
     }
     let err = super::ruledef::rule_event_keyword("r", b'9').err().unwrap();

@@ -3088,7 +3088,7 @@ mod tests {
 
     #[test]
     fn framing_loss_poisons() {
-        let mut input = vec![b'Z'];
+        let mut input = b"Z".to_vec();
         input.extend_from_slice(&(-5i32).to_be_bytes());
         let mut c = Client::over(FakeStream::new(input));
         let x = c.simple("SELECT 1");

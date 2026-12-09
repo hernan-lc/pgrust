@@ -4482,10 +4482,9 @@ mod join {
             &j.join.plan
         } else if let Some(j) = node.as_hash_join() {
             &j.join.plan
-        } else if let Some(j) = node.as_merge_join() {
-            &j.join.plan
         } else {
-            return None;
+            let j = node.as_merge_join()?;
+            &j.join.plan
         };
         Some((
             descend(plan.lefttree.unwrap()),
@@ -10479,7 +10478,7 @@ mod audit_b082 {
             err.detail(),
             Some("This operation is not supported for relkind v.")
         );
-        for relkind in [b'r', b'm', b't', b'S', b'f', b'p'] {
+        for relkind in *b"rmtSfp" {
             crate::plancat::check_relation_has_table_am(relkind, "ok").unwrap();
         }
     }

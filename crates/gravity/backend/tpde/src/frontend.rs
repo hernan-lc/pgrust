@@ -996,15 +996,17 @@ where
                 // The value is a fused constant zero: store the zero register.
                 let base = pp.load_to_reg()?;
                 let size = ty.bytes();
-                let (base, off) =
-                    if offset >= 0 && (offset as u32).is_multiple_of(size) && (offset as u32 / size) < 4096 {
-                        (base, offset as u32)
-                    } else {
-                        let mut tmp = ScratchReg::new(machine);
-                        let t = tmp.alloc_gp()?;
-                        add_imm(machine, t, base, offset as i64)?;
-                        (t, 0)
-                    };
+                let (base, off) = if offset >= 0
+                    && (offset as u32).is_multiple_of(size)
+                    && (offset as u32 / size) < 4096
+                {
+                    (base, offset as u32)
+                } else {
+                    let mut tmp = ScratchReg::new(machine);
+                    let t = tmp.alloc_gp()?;
+                    add_imm(machine, t, base, offset as i64)?;
+                    (t, 0)
+                };
                 let a = raw::sp(base)?;
                 let w = match size {
                     1 => de64_STRBu(DA_ZR, a, off as u64),

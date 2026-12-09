@@ -1205,7 +1205,7 @@ fn exec_grant_attribute<'mcx>(
     nulls.resize(natts, false);
     replaces.resize(natts, false);
     let aidx = (ANUM_PG_ATTRIBUTE_ATTACL - 1) as usize;
-    
+
     let acl_img;
     let need_update = if !new_acl.is_empty() {
         acl_img = acl_image(mcx, &new_acl)?;

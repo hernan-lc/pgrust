@@ -261,7 +261,7 @@ fn enlarge_target_overflow_is_54000() {
 fn c_str_restores_spare_slot_after_fixed_write() {
     let ctx = MemoryContext::new("t");
     let mut buf = StringInfo::with_capacity_in(ctx.mcx(), 1).unwrap();
-    buf.write_fixed([b'x']);
+    buf.write_fixed(*b"x");
     assert_eq!(buf.as_c_str().unwrap().to_bytes_with_nul(), b"x\0");
 }
 

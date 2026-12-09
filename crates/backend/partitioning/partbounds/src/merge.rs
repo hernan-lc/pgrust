@@ -442,9 +442,6 @@ where
         get_range_partition(inner, &mut inner_lb_pos, &mut inner_lb, &mut inner_ub);
 
     while outer_index >= 0 || inner_index >= 0 {
-        
-        
-        
         let mut merged_lb = RangeBound::empty(true);
         let mut merged_ub = RangeBound::empty(false);
         let mut merged_index: i32 = -1;

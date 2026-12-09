@@ -142,7 +142,7 @@ fn buffer_full_flushes_mid_message() {
     assert_eq!(pq_putmessage(b'D', &body).unwrap(), 0);
     assert_eq!(pq_putmessage(b'C', b"SELECT 1\0").unwrap(), 0);
     assert_eq!(pq_flush().unwrap(), 0);
-    let mut expect = vec![b'D'];
+    let mut expect = b"D".to_vec();
     expect.extend_from_slice(&((body.len() + 4) as u32).to_be_bytes());
     expect.extend_from_slice(&body);
     expect.push(b'C');

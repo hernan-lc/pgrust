@@ -1563,7 +1563,7 @@ fn statsfile_duplicate_entry_is_corruption() {
     let _lock = setup();
     SetMyDatabaseId(5);
     let mut body = crate::file::PGSTAT_FILE_FORMAT_ID.to_ne_bytes().to_vec();
-    let mut rec = vec![b'S'];
+    let mut rec = b"S".to_vec();
     rec.extend_from_slice(&PGSTAT_KIND_RELATION.0.to_ne_bytes());
     rec.extend_from_slice(&5u32.to_ne_bytes());
     rec.extend_from_slice(&1259u64.to_ne_bytes());

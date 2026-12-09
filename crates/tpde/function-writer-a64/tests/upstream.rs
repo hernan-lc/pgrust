@@ -698,8 +698,10 @@ fn numbers(output: &Output, name: &str) -> Vec<u64> {
     assert!(output.stdout.len().is_multiple_of(8));
     output
         .stdout
-        .as_chunks::<8>().0
-        .map(|bytes| u64::from_le_bytes(bytes.try_into().unwrap()))
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|bytes| u64::from_le_bytes(*bytes))
         .collect()
 }
 fn diagnostic_rust(name: &str) -> Vec<u64> {

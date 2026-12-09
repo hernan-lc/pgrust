@@ -55,15 +55,13 @@ fn programs(dump: &str) -> Vec<(String, String)> {
             }
         }
         let mut text = String::with_capacity(end);
-        let mut n = 0;
-        for piece in body[..end].split("(fn ") {
+        for (n, piece) in body[..end].split("(fn ").enumerate() {
             if n > 0 {
                 let sp = piece.find(' ').unwrap_or(0);
                 text.push_str(&format!("(fn {}_{n}{}", &piece[..sp], &piece[sp..]));
             } else {
                 text.push_str(piece);
             }
-            n += 1;
         }
         out.push((name.clone(), text));
         rest = &body[end..];

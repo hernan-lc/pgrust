@@ -2543,7 +2543,6 @@ fn ATRewriteTable<'mcx>(
             types_scan::ScanDirection::ForwardScanDirection,
             &mut oldslot,
         )? {
-            
             let insertslot: &mut types_slot::SlotData<'mcx> = if tab.rewrite > 0 {
                 let ns = newslot.as_mut().expect("rewrite has newslot");
                 exectuples::slot_getallattrs(&mut oldslot);

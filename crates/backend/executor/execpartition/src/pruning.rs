@@ -64,8 +64,7 @@ pub fn exec_do_initial_pruning<'mcx>(estate: &mut EStateData<'mcx>) -> PgResult<
         let mut all_leafpart_rtis = Bitmapset::empty();
         let mut prunestate =
             create_partition_prune_state(estate, pruneinfo, true, &mut all_leafpart_rtis)?;
-        
-        
+
         let (result, validsubplan_rtis) = if prunestate.do_initial_prune {
             let mut rtis = Bitmapset::empty();
             let valid =

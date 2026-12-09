@@ -368,12 +368,15 @@ pub fn dpow(arg1: f64, arg2: f64) -> PgResult<f64> {
 }
 
 pub fn dexp(arg1: f64) -> PgResult<f64> {
-    
     let result = if arg1.is_nan() {
         arg1
     } else if arg1.is_infinite() {
         // Per POSIX, exp(-Inf) is 0.
-        if arg1 > 0.0 { arg1 } else { 0.0 }
+        if arg1 > 0.0 {
+            arg1
+        } else {
+            0.0
+        }
     } else {
         let r = arg1.exp();
         if r.is_infinite() {
@@ -865,7 +868,6 @@ pub fn derfc(arg1: f64) -> PgResult<f64> {
 }
 
 pub fn dgamma(arg1: f64) -> PgResult<f64> {
-    
     let result = if arg1.is_nan() {
         arg1
     } else if arg1.is_infinite() {
