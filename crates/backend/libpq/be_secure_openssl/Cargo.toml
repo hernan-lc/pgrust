@@ -28,6 +28,11 @@ openssl = { workspace = true }
 openssl-sys = { workspace = true }
 foreign-types = { workspace = true }
 
+[features]
+# Vendored OpenSSL-C only when a dist build asks for it (main_main/full via
+# the be_secure_openssl carrier row there); dev builds link system OpenSSL.
+vendored-openssl = ["openssl/vendored"]
+
 [build-dependencies]
 # D4503: openssl-src's `no-dso` (no dynamic engine / module loading; engines are trimmed anyway). Feature
 # unification applies it to openssl-sys's build-dependency, and the feature change is what makes cargo re-run

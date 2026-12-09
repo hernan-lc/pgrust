@@ -30,7 +30,10 @@ snowball-languages = ["dict_snowball/all-languages"]
 # Every other contrib extension (hstore, ltree, postgres_fdw, pg_trgm, ...; the list is seams_init's features). One extension:
 # `--features seams_init/hstore`.
 contrib = ["seams_init/contrib"]
-full = ["cjk-encodings", "pagepool-global", "pgcrypto", "parquet-codecs", "snowball-languages", "contrib"]
+full = ["cjk-encodings", "pagepool-global", "pgcrypto", "parquet-codecs", "snowball-languages", "contrib", "vendored-openssl"]
+# Vendored OpenSSL-C only in full/dist builds; default dev builds link the
+# system OpenSSL and skip the openssl-src build.
+vendored-openssl = ["dep:be_secure_openssl", "be_secure_openssl/vendored-openssl"]
 # Antithesis harness builds only (antithesis/ directory): SDK assertions +
 # sancov coverage instrumentation. OFF by default — product builds compile
 # none of it. The harness image build (root Dockerfile, ARG ANTITHESIS=1)
@@ -112,6 +115,8 @@ seams_init = { path = "../../../_support/seams_init", default-features = false }
 # mimalloc is a C allocator; wasm32 std already defaults to dlmalloc, and
 # bin/postgres.rs cfg-outs the global-alloc + release hook there.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+# Feature carrier for vendored-openssl (already in the graph via be_secure).
+be_secure_openssl = { path = "../../libpq/be_secure_openssl", optional = true }
 mimalloc = { workspace = true }
 # D3143 P1: `no_thp` (MI_NO_THP) keeps mimalloc from advising its arenas MADV_HUGEPAGE (the wio P273 idle-session
 # footprint) and calls no prctl; the global allocator advises large blocks itself (init_small::oom, heap_thp_policy).

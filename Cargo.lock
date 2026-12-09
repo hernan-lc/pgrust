@@ -11240,6 +11240,7 @@ dependencies = [
  "allocarena",
  "antithesis-instrumentation",
  "antithesis_sdk",
+ "be_secure_openssl",
  "bootstrap",
  "conv",
  "dict_snowball",

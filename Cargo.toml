@@ -963,7 +963,10 @@ antithesis-instrumentation = "0.1.0"
 loom = "0.7"
 mimalloc = "0.1"
 libmimalloc-sys = { version = "0.1", features = ["extended", "no_thp"] }
-openssl = { version = "0.10", features = ["vendored"] }
+# No `vendored` here: it is enabled only through be_secure_openssl's
+# `vendored-openssl` feature, activated by main_main/full for dist builds.
+# Default dev builds link the system OpenSSL instead of compiling openssl-src.
+openssl = { version = "0.10" }
 openssl-sys = "0.9"
 openssl-src = { version = "300.6", features = ["no-dso"] }
 foreign-types = "0.3"
