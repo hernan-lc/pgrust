@@ -7,6 +7,7 @@ use gravity_program::{End, Pipeline};
 
 /// The breaker pipeline description `d` ends in (kind, slot, size, budget, spill), `None` when it ends in the client's
 /// sink. For a graph pipeline `k`: `breaker_of(&gx.pipelines()[k].desc)`; its slot alone is also `d.produces()`.
+#[must_use]
 pub fn breaker_of(d: &Pipeline) -> Option<Breaker> {
     match d.ends_in {
         End::Breaker(b) => Some(b),
@@ -26,6 +27,7 @@ pub fn breaker_of_mut(d: &mut Pipeline) -> Option<&mut Breaker> {
 /// C10: description `d` with its end's answer past the grant settled as `shape` (`spill::plan`), when the lowered end
 /// does otherwise than its declaration (a pass that never spills, a set PostgreSQL also keeps in memory); a sink end is
 /// unchanged. The one way a lowering states that answer.
+#[must_use]
 pub fn end_holds(d: Pipeline, shape: Shape) -> Pipeline {
     match d.ends_in {
         End::Breaker(b) => Pipeline {
@@ -40,6 +42,7 @@ pub fn end_holds(d: Pipeline, shape: Shape) -> Pipeline {
 /// owner, the two-pass admit, the words, the top-k, finish, the stored row's bytes, width and rows, and a hash build's
 /// rows: the rows its Hash node receives, D3355); every other field is `d`'s. A pipeline that takes over another's end
 /// (a fused drain's probe ends as its drain ends) asks this instead of copying the fields itself.
+#[must_use]
 pub fn with_end_of(src: &Pipeline, d: Pipeline) -> Pipeline {
     Pipeline {
         ends_in: src.ends_in,

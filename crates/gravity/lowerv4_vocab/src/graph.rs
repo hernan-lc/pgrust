@@ -27,10 +27,12 @@ pub enum EndKind {
 
 impl EndKind {
     /// The end pipeline description `d` declares, read through the interface home (`frame::iface::breaker_of`).
+    #[must_use]
     pub fn of_desc(d: &gravity_program::Pipeline) -> EndKind {
         breaker_of(d).map_or(EndKind::Sink, |b| EndKind::Breaker(b.kind))
     }
 
+    #[must_use]
     pub const fn of_end(e: End) -> EndKind {
         match e {
             End::Sink => EndKind::Sink,
@@ -39,6 +41,7 @@ impl EndKind {
     }
 
     /// The kind that builds this end (the producer's side of a breaker).
+    #[must_use]
     pub const fn kind(self) -> KindId {
         match self {
             EndKind::Sink => KindId::EndSink,
@@ -49,6 +52,7 @@ impl EndKind {
 }
 
 /// A breaker's kind: the one that builds its producer side and emits it when a later pipeline drains it.
+#[must_use]
 pub const fn breaker_kind(b: BreakerKind) -> KindId {
     match b {
         BreakerKind::PlainAgg => KindId::FoldPlain,
@@ -64,6 +68,7 @@ pub const fn breaker_kind(b: BreakerKind) -> KindId {
 /// An aggregate breaker's kind from its group's form: hashed, distinct and two-pass groups are keyed; a sorted / Group
 /// group is `runs.group` (whatever breaker holds its records), and so is a group whose every key the planner dropped when
 /// its output reads one; a Unique group `runs.unique`; a plain one `fold.plain`.
+#[must_use]
 pub fn group_kind(g: &GroupDecl<'_>) -> KindId {
     match g.form {
         // every key dropped as redundant (`WHERE k = 0 GROUP BY k`): PostgreSQL's GroupAggregate over no key column, no
@@ -83,6 +88,7 @@ pub fn group_kind(g: &GroupDecl<'_>) -> KindId {
 }
 
 /// Whether a group has a group key (resno 0 is a DISTINCT aggregate's argument key, never a group key).
+#[must_use]
 pub fn grouped(g: &GroupDecl<'_>) -> bool {
     g.keys.iter().any(|k| k.resno != 0)
 }
@@ -93,6 +99,7 @@ pub fn grouped(g: &GroupDecl<'_>) -> bool {
 pub use crate::fold::{one_image_extremum, order_free, walk_free};
 
 /// Whether a group is keyed (its records live in a keyed table): hashed, distinct, two-pass or a grouping-sets arm.
+#[must_use]
 pub fn keyed(g: &GroupDecl<'_>) -> bool {
     matches!(
         g.form,
@@ -102,18 +109,21 @@ pub fn keyed(g: &GroupDecl<'_>) -> bool {
 }
 
 /// Whether draining a group emits keyed groups (`keyed.emit_group`): a keyed group with a key or a grouping-sets arm, but
-/// not the empty set's arm of a DISTINCT aggregate (D1263: keyed.distinct_plain's end and emit, one row as PG's plain agg).
+/// not the empty set's arm of a DISTINCT aggregate (D1263: `keyed.distinct_plain`'s end and emit, one row as PG's plain agg).
+#[must_use]
 pub fn emits_groups(g: &GroupDecl<'_>) -> bool {
     keyed(g) && (grouped(g) || (g.set.is_some() && g.form != GroupForm::Distinct))
 }
 
 /// Whether a group orders by group (a top-k over its finals is `runs.topk_groups`): every form but plain and Unique.
+#[must_use]
 pub fn grouping(g: &GroupDecl<'_>) -> bool {
     !matches!(g.form, GroupForm::Plain | GroupForm::Unique)
         && (g.form != GroupForm::Distinct || grouped(g))
 }
 
 /// A write op's kind (decompose never builds a write op for `Cmd::Select`; it reads as DELETE's row-op end).
+#[must_use]
 pub const fn write_kind(c: Cmd) -> KindId {
     match c {
         Cmd::Insert => KindId::WriteInsert,
@@ -123,6 +133,7 @@ pub const fn write_kind(c: Cmd) -> KindId {
     }
 }
 
+#[must_use]
 pub const fn join_kind(jt: JoinType) -> KindId {
     match jt {
         JoinType::JOIN_INNER | JoinType::JOIN_UNIQUE_OUTER | JoinType::JOIN_UNIQUE_INNER => {
@@ -139,6 +150,7 @@ pub const fn join_kind(jt: JoinType) -> KindId {
 }
 
 /// The kind of one op of a pipeline (its step, or for a write / lock / SRF op the kind that serves it).
+#[must_use]
 pub fn step_kind(op: &Op<'_>) -> KindId {
     match op {
         Op::Filter(_) => KindId::StepFilter,
@@ -187,6 +199,7 @@ pub fn step_kind(op: &Op<'_>) -> KindId {
 
 /// An op's kind in a pipeline that drains a grouping group or not (`Gx::drains_grouping`): there a top-k sort orders
 /// groups (`runs.topk_groups`), else `step_kind`.
+#[must_use]
 pub fn op_need(op: &Op<'_>, groups: bool) -> KindId {
     match step_kind(op) {
         KindId::RunsTopkRows if groups => KindId::RunsTopkGroups,
@@ -194,8 +207,9 @@ pub fn op_need(op: &Op<'_>, groups: bool) -> KindId {
     }
 }
 
-/// An op kind remapped by its pipeline: a MergeAppend Feed is the merge's (`merged`); by its `end`, a recursive union's
+/// An op kind remapped by its pipeline: a `MergeAppend` Feed is the merge's (`merged`); by its `end`, a recursive union's
 /// identity op the recursive union's, a Material's spool op filling a merge join's inner the merge's (`spool_kind`).
+#[must_use]
 pub fn pipe_kind(kind: KindId, merged: bool, end: KindId) -> KindId {
     match kind {
         KindId::SrcAppend if merged => KindId::RunsMergeappend,

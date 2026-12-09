@@ -16,12 +16,13 @@ use gravity_decompose::ops::shared::agg::{GroupDecl, GroupForm};
 /// order). Min / max of every type are free (D862: any member equal to PostgreSQL's passes): a fold that meets the rows
 /// in another order may keep another member equal to PG's (numeric 1.0 / 1.00, float8 -0 / 0, interval '1 day' / '24
 /// hours', bpchar's trailing blanks, a nondeterministic collation's equal strings, arrays of those), always an input
-/// member's own image, which the rigs accept by their companion query (rig_aggtie's min / max equal member, v5probe's
+/// member's own image, which the rigs accept by their companion query (`rig_aggtie`'s min / max equal member, v5probe's
 /// comparator). A kept pinned column (D345: the group's first row, PG's representative tuple) keeps PG's row order.
+#[must_use]
 pub fn order_free(g: &GroupDecl<'_>) -> bool {
     use gravity_decompose::facts::order;
     use gravity_decompose::ops::shared::agg::FinalForm;
-    use gravity_decompose::ops::shared::agg_class::Class::*;
+    use gravity_decompose::ops::shared::agg_class::Class::{CountStar, CountAny, CountPair, SumI64, SumI128, SumNum, AvgI128, AvgNum, BoolAnd, BoolOr, BitI64, Min, Max};
     use gravity_decompose::ops::shared::agg_class::{Ext, Mods};
     let exact = |c| {
         matches!(
@@ -61,18 +62,19 @@ pub fn order_free(g: &GroupDecl<'_>) -> bool {
 }
 
 /// `order_free`, and every min / max shows the member PostgreSQL's forward scan meets first: the plain end's reverse page
-/// walk and window carry (heap_pages.rs, plain.rs), perf transforms of a group that is served either way. They keep the
-/// printed member because an expression over a min / max prints which member it got (octet_length(max(bpchar)),
-/// m6_d862_text_minmax), which no rig can judge against PG's equal set; a whole min / max column is judged (rig_aggtie's
-/// min / max equal member) and is free where order_free serves, beside a DISTINCT. Members that print alike: text /
-/// bytea under a byte-equal collation (typesem one_image), an opaque type typesem calls one image (inet / cidr, enum,
-/// timetz), numeric only in the one-dscale MinNum / MaxNum registers (D862's rule, kept for the walk). A hashed group's
-/// keys likewise (heap_pages.rs walks pages last to first under its end too): a record keeps the image of one member of
+/// walk and window carry (`heap_pages.rs`, plain.rs), perf transforms of a group that is served either way. They keep the
+/// printed member because an expression over a min / max prints which member it got (`octet_length(max(bpchar))`,
+/// `m6_d862_text_minmax`), which no rig can judge against PG's equal set; a whole min / max column is judged (`rig_aggtie`'s
+/// min / max equal member) and is free where `order_free` serves, beside a DISTINCT. Members that print alike: text /
+/// bytea under a byte-equal collation (typesem `one_image`), an opaque type typesem calls one image (inet / cidr, enum,
+/// timetz), numeric only in the one-dscale `MinNum` / `MaxNum` registers (D862's rule, kept for the walk). A hashed group's
+/// keys likewise (`heap_pages.rs` walks pages last to first under its end too): a record keeps the image of one member of
 /// each key, the one its walk meets first (M6 Decision 7 lets it be any, and an expression over the key prints it), so
 /// every key groups by an image that is its value's bytes (no user `=`): equal members are one image and print alike.
+#[must_use]
 pub fn walk_free(g: &GroupDecl<'_>) -> bool {
     use gravity_decompose::ops::shared::agg::Register;
-    use gravity_decompose::ops::shared::agg_class::Class::*;
+    use gravity_decompose::ops::shared::agg_class::Class::{Min, Max};
     use gravity_decompose::ops::shared::agg_class::Ext;
     let member = |d: &gravity_decompose::ops::shared::agg::AggDecl<'_>| match d.class {
         Min(Ext::Text | Ext::Bytes) | Max(Ext::Text | Ext::Bytes) => {
@@ -93,11 +95,12 @@ pub fn walk_free(g: &GroupDecl<'_>) -> bool {
 }
 
 /// Whether every aggregate of group `g` gives the same bits over its rows in any order: counts, integer and numeric sums and
-/// averages, the bool and integer bit folds, min / max (which member they keep is `walk_free`'s). heap_pages.rs reverses
+/// averages, the bool and integer bit folds, min / max (which member they keep is `walk_free`'s). `heap_pages.rs` reverses
 /// the page walk under a hashed group's end only then: a float, money or interval fold is `order_free` under the raising
 /// licence but rounds by its input order, and PostgreSQL's hashed Agg feeds each group its rows in the seq scan's order.
+#[must_use]
 pub fn bits_free(g: &GroupDecl<'_>) -> bool {
-    use gravity_decompose::ops::shared::agg_class::Class::*;
+    use gravity_decompose::ops::shared::agg_class::Class::{CountStar, CountAny, CountPair, SumI64, SumI128, SumNum, AvgI128, AvgNum, BoolAnd, BoolOr, BitI64, Min, Max};
     g.aggs.iter().all(|d| {
         matches!(
             d.class,
@@ -120,6 +123,7 @@ pub fn bits_free(g: &GroupDecl<'_>) -> bool {
 
 /// An opaque min / max whose argument types typesem calls one image (inet / cidr, enum, timetz): a tie's member prints
 /// the same whichever row the fold met first (`walk_free`'s member; agg's hosted.rs `sort_free` in a sorted keyed record).
+#[must_use]
 pub fn one_image_extremum(d: &gravity_decompose::ops::shared::agg::AggDecl<'_>) -> bool {
     use gravity_decompose::ops::shared::agg_class::{Class, Ext};
     matches!(d.class, Class::Min(Ext::Opaque) | Class::Max(Ext::Opaque)) && args_one_image(d.fnoid)
@@ -127,6 +131,7 @@ pub fn one_image_extremum(d: &gravity_decompose::ops::shared::agg::AggDecl<'_>) 
 
 /// OID-23: whether every argument type of built-in aggregate `fnoid` has one image per equal value (typesem `one_image`:
 /// text, bytea; not bpchar, whose trailing blanks compare equal). A user aggregate has no row and fails closed.
+#[must_use]
 pub fn args_one_image(fnoid: u32) -> bool {
     gravity_fn::typesem::args_one_image(
         gravity_decompose::ops::agg::trans::table::row(fnoid).map(|r| r.args),

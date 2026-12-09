@@ -24,7 +24,7 @@ pub struct Memo {
     pipes: (usize, usize),
     /// `Pipes::inners`: each embedded inner's outer `(pipeline, op)`, in index order.
     pub inners: Option<Rc<[(usize, usize)]>>,
-    /// `Gx::merged`: every (slot, graph pipeline reading it, whether the read is a MergeAppend's), by slot then pipeline.
+    /// `Gx::merged`: every (slot, graph pipeline reading it, whether the read is a `MergeAppend`'s), by slot then pipeline.
     pub readers: Option<Rc<[(u8, u32, bool)]>>,
     /// `Gx::group_at`, under the overlay at the address `.0`: per graph pipeline, the first pipeline of its breaker run
     /// from it that declares a group (`u32::MAX`: none).
@@ -33,16 +33,16 @@ pub struct Memo {
     pub iters: Option<bool>,
     /// epq `wco_skipped`: each graph pipeline whose write's check options read builds (`wco_sets`), with those builds.
     pub wco: Option<Rc<[(u32, Box<[u32]>)]>>,
-    /// sort_raise `wrap_feeder`: every (slot, graph pipeline) whose source is that slot's breaker and whose ops hold a
+    /// `sort_raise` `wrap_feeder`: every (slot, graph pipeline) whose source is that slot's breaker and whose ops hold a
     /// Sort, by slot then pipeline (decompose `sort_over_feeder`'s candidates).
     pub sort_readers: Option<Rc<[(u8, u32)]>>,
     /// gate `limit_feeder`: every graph op that may make a feeder's check (a Limit's, a gate's), as (pipeline, op), in
     /// order.
     pub check_ops: Option<Rc<[(u32, u32)]>>,
-    /// gate `masks`, under the overlay at the address `.0`: every run_empty mask as (bits, pipeline, op), in order.
+    /// gate `masks`, under the overlay at the address `.0`: every `run_empty` mask as (bits, pipeline, op), in order.
     pub masks: Option<(usize, Rc<[(u64, u32, u32)]>)>,
     /// px `ahead_of_rows`: the first graph pipeline that hands rows to the statement (`None`: none), and the sets
-    /// (InitPlans' pipelines, hashed SubPlans' producers) whose feeders it asks about.
+    /// (`InitPlans`' pipelines, hashed `SubPlans`' producers) whose feeders it asks about.
     pub first_emit: Option<Option<u32>>,
     pub ahead_sets: Option<Rc<[u32]>>,
     /// epq `hashed_skipped`: the last graph pipeline that locks rows and writes none, or holds a write the runner
@@ -68,7 +68,7 @@ pub struct Memo {
     /// indexes maintained, the checks road's plan the host's), by its targets' address, with whether any target or the plan
     /// has an index. A refusal keeps nothing.
     pub targets_ok: Vec<(usize, bool)>,
-    /// D3681: each several-target UPDATE whose targets' SET columns update_cells.rs `set_cells` found the root's, in the
+    /// D3681: each several-target UPDATE whose targets' SET columns `update_cells.rs` `set_cells` found the root's, in the
     /// root's order, for every target, by its targets' address.
     pub set_roots_ok: Vec<usize>,
     /// D3703: `Gx::graph_group`: per graph pipeline, the index in `graph.groups` of the first group it produces (`u32::MAX`:
@@ -95,7 +95,7 @@ pub fn scoped<R>(graph: &PipelineGraph<'_>, f: impl FnOnce() -> R) -> R {
         m.borrow_mut().push(Memo {
             pipes,
             ..Memo::default()
-        })
+        });
     }); // alloc: Program
     let _pop = Pop;
     f()
