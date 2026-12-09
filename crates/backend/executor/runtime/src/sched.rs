@@ -2111,7 +2111,7 @@ impl Scheduler {
         // non-Served verdict (the pre-claim refusal window is µs).
         let took_need = pool_qos_enabled()
             && self.slot_bound_need[ts.slot]
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
                 .is_ok();
         if took_need {
             self.qos_demand.fetch_sub(1, Ordering::SeqCst);
@@ -2205,7 +2205,7 @@ impl Scheduler {
         if cap != 0
             && ts
                 .active_workers
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
                     (n < cap).then_some(n + 1)
                 })
                 .is_err()

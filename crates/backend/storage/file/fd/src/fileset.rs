@@ -161,8 +161,8 @@ impl FileSet {
             key: FileSetKey {
                 creator_pid: init_small::globals::MyProcPid(),
                 number: FILESET_NUMBER
-                    .fetch_update(Relaxed, Relaxed, |n| Some((n + 1) % (i32::MAX as u32)))
-                    .expect("fetch_update closure never fails"),
+                    .try_update(Relaxed, Relaxed, |n| Some((n + 1) % (i32::MAX as u32)))
+                    .expect("try_update closure never fails"),
                 ntablespaces,
                 tablespaces,
                 for_life: false,

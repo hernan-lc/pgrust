@@ -367,7 +367,7 @@ fn post_parked_trim(bytes: u64) -> bool {
         return false;
     }
     let cap = parked_bytes();
-    let _ = PARKED_ASK.fetch_update(Relaxed, Relaxed, |a| {
+    let _ = PARKED_ASK.try_update(Relaxed, Relaxed, |a| {
         Some(a.saturating_add(bytes).min(cap.max(a)))
     });
     PARKED_COUNTS[2].fetch_add(1, Relaxed);
@@ -1358,7 +1358,7 @@ pub fn note_give_back(bytes: u64, ns: u64) {
     if bytes < rule::GIVE_BACK_TIMED_MIN {
         return;
     }
-    let _ = GIVE_BACK_NS_PER_GIB.fetch_update(Relaxed, Relaxed, |r| {
+    let _ = GIVE_BACK_NS_PER_GIB.try_update(Relaxed, Relaxed, |r| {
         Some(rule::give_back_rate(r, bytes, ns))
     });
     C1[GB_RUNS].fetch_add(1, Relaxed);
@@ -2023,7 +2023,7 @@ fn note_reclaimed(freed: u64) {
     if freed == 0 {
         return;
     }
-    let _ = ROOM.fetch_update(Relaxed, Relaxed, |r| {
+    let _ = ROOM.try_update(Relaxed, Relaxed, |r| {
         (r != u64::MAX).then(|| r.saturating_add(freed))
     });
     RECLAIM_AT_MS.store(crate::governor::decide_ms(), Relaxed);

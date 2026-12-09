@@ -290,7 +290,7 @@ pub(crate) fn populated(ns: u64) {
     let us = ns / 1_000;
     POP_US[((u64::BITS - us.leading_zeros()) as usize).min(POP_BINS - 1)].fetch_add(1, Relaxed);
     for c in [&CREDIT[1], &CREDIT[0]] {
-        if c.fetch_update(Relaxed, Relaxed, |v| v.checked_sub(SUPER))
+        if c.try_update(Relaxed, Relaxed, |v| v.checked_sub(SUPER))
             .is_ok()
         {
             CHURN.fetch_add(SUPER as u64, Relaxed);
@@ -374,7 +374,7 @@ pub(crate) fn serve_shed() -> Option<usize> {
     let got = release(left.min(SHED_PASS_MAX), 0, crate::purger::tick());
     SHED.fetch_add(got as u64, Relaxed);
     // nothing released: nothing free is left to shed
-    let _ = SHED_LEFT.fetch_update(AcqRel, Acquire, |v| {
+    let _ = SHED_LEFT.try_update(AcqRel, Acquire, |v| {
         Some(if got == 0 { 0 } else { v.saturating_sub(got) })
     });
     if SHED_LEFT.load(Acquire) == 0 {

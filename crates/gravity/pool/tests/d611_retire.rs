@@ -50,7 +50,7 @@ fn gate() -> bool {
     };
     if n == AT_CALL.load(Ordering::Acquire) as u32
         && RETIRE
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |r| r.checked_sub(1))
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |r| r.checked_sub(1))
             .is_ok()
     {
         RETIRED.fetch_add(1, Ordering::AcqRel);

@@ -313,7 +313,8 @@ impl Compiler<'_> {
                         self.i += 1;
                         any = true;
                         prev = None;
-                    } else if let Some(lo) = prev {
+                    } else {
+                        let lo = prev?;
                         let hi = *self.pat.get(self.i + 1)?;
                         if !hi.is_ascii() || matches!(hi, b'\\' | b'[' | b']') || hi < lo {
                             return None;
@@ -324,8 +325,6 @@ impl Compiler<'_> {
                         self.i += 2;
                         any = true;
                         prev = None;
-                    } else {
-                        return None;
                     }
                 }
                 _ => {

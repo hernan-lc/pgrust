@@ -407,7 +407,7 @@ impl EagerScanShared {
         }
         let Ok(prev) = self
             .credits
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
                 (n > 0).then_some(n - 1)
             })
         else {
@@ -439,12 +439,12 @@ impl EagerScanShared {
         }
         let _ = self
             .credits
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n + 1));
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| Some(n + 1));
         if let Some(a) = self
             .region_fails
             .get(eager_region_id(self.first_region_start, block))
         {
-            let _ = a.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+            let _ = a.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
                 (n > 0).then_some(n - 1)
             });
         }

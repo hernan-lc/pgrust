@@ -773,7 +773,7 @@ pub fn portal_end(a: Acct, token: u64) -> Option<Residue> {
     let r = end_cell(c, SESSION_AT + i, OwnerClass::Portal, a);
     let _ = SLOTS[i]
         .portals
-        .fetch_update(Relaxed, Relaxed, |n| n.checked_sub(1));
+        .try_update(Relaxed, Relaxed, |n| n.checked_sub(1));
     r
 }
 
@@ -1049,13 +1049,13 @@ fn op_unkey(i: usize) {
         CELLS[p].spilled.fetch_add(s, Relaxed);
     }
     if let Some(slot) = slot_ix(Acct(c.acct.load(Relaxed))) {
-        let _ = OPS_ON[slot].fetch_update(Relaxed, Relaxed, |n| n.checked_sub(1));
+        let _ = OPS_ON[slot].try_update(Relaxed, Relaxed, |n| n.checked_sub(1));
     }
     let (t, tk) = (c.top.swap(0, Relaxed), c.tkey.swap(0, Relaxed));
     if t != 0 && CELLS[t as usize - 1].key.load(Relaxed) == tk {
         let _ = CELLS[t as usize - 1]
             .ops
-            .fetch_update(Relaxed, Relaxed, |n| n.checked_sub(1));
+            .try_update(Relaxed, Relaxed, |n| n.checked_sub(1));
     }
     c.parent.store(0, Relaxed);
     c.pkey.store(0, Relaxed);
@@ -1068,7 +1068,7 @@ fn op_unkey(i: usize) {
     if parent_live && is_op(p) {
         let _ = CELLS[p]
             .kids
-            .fetch_update(Relaxed, Relaxed, |n| n.checked_sub(1));
+            .try_update(Relaxed, Relaxed, |n| n.checked_sub(1));
         op_drained(p as u32);
     }
 }

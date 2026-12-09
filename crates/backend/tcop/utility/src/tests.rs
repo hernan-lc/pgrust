@@ -740,11 +740,11 @@ fn import_foreign_schema_commands_report_parser_statistics() {
     use core::sync::atomic::Ordering::SeqCst;
     parser_seams::raw_parser::set(|mcx, _sql, _mode| Ok(::mcx::PgVec::new_in(mcx)));
     postgres_seams::reset_usage::set(|| {
-        let _ = IMPORT_USAGE_SEQ.fetch_update(SeqCst, SeqCst, |v| Some(v * 10 + 1));
+        let _ = IMPORT_USAGE_SEQ.try_update(SeqCst, SeqCst, |v| Some(v * 10 + 1));
     });
     postgres_seams::show_usage::set(|title| {
         let code = if title == "PARSER STATISTICS" { 2 } else { 9 };
-        let _ = IMPORT_USAGE_SEQ.fetch_update(SeqCst, SeqCst, |v| Some(v * 10 + code));
+        let _ = IMPORT_USAGE_SEQ.try_update(SeqCst, SeqCst, |v| Some(v * 10 + code));
         Ok(())
     });
     let ctx = MemoryContext::new("t");

@@ -268,9 +268,9 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
     }
 
     let mut removed: u32 = 0;
-    let output: u32;
+    
 
-    if vm_is_trailing_zeros || vr_is_trailing_zeros {
+    let output: u32 = if vm_is_trailing_zeros || vr_is_trailing_zeros {
         // General case (~4.0%).
         while vp / 10 > vm / 10 {
             vm_is_trailing_zeros &= vm - (vm / 10) * 10 == 0;
@@ -295,9 +295,9 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
             // Round even if the exact number is .....50..0.
             last_removed_digit = 4;
         }
-        output = vr
+        vr
             + ((vr == vm && (!accept_bounds || !vm_is_trailing_zeros)) || last_removed_digit >= 5)
-                as u32;
+                as u32
     } else {
         // Common case (~96.0%).
         while vp / 10 > vm / 10 {
@@ -307,8 +307,8 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
             vm /= 10;
             removed += 1;
         }
-        output = vr + (vr == vm || last_removed_digit >= 5) as u32;
-    }
+        vr + (vr == vm || last_removed_digit >= 5) as u32
+    };
 
     FloatingDecimal32 {
         exponent: e10 + removed as i32,

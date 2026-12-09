@@ -3,6 +3,10 @@ use core::arch::aarch64::{__crc32cb, __crc32cd, __crc32ch, __crc32cw};
 // Each aligned read below is guarded: the pointer reaches 2/4/8-byte
 // alignment before any same-width read, or the remaining length is too short
 // for that read to be attempted.
+/// # Safety
+/// The caller must ensure the target CPU supports the CRC extension
+/// (`target_feature` makes this function unsafe to call for that reason);
+/// all reads stay within `data`.
 #[target_feature(enable = "crc")]
 pub fn pg_comp_crc32c_armv8(mut crc: u32, data: &[u8]) -> u32 {
     let mut p = data.as_ptr();

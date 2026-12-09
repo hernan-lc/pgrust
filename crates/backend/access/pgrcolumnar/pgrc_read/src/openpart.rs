@@ -2040,7 +2040,7 @@ impl OpenPart {
         if self.owed.load(Ordering::Relaxed) != 0 {
             if let Ok(owed) = self
                 .owed
-                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |o| {
+                .try_update(Ordering::Relaxed, Ordering::Relaxed, |o| {
                     (o != 0).then(|| o.saturating_sub(n))
                 })
             {

@@ -876,7 +876,7 @@ impl Tracker {
         let mut i = i as usize;
         while i < self.fw.len() {
             self.fw[i] = self.fw[i].wrapping_add(d);
-            i += i & i.wrapping_neg();
+            i += i.isolate_lowest_one();
         }
     }
 
@@ -941,7 +941,7 @@ impl Tracker {
         }
         let len = self.fw.len();
         for i in 1..len {
-            let p = i + (i & i.wrapping_neg());
+            let p = i + i.isolate_lowest_one();
             if p < len {
                 self.fw[p] = self.fw[p].wrapping_add(self.fw[i]);
             }

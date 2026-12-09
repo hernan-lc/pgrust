@@ -572,7 +572,7 @@ pub fn force_seal_mem(bytes: u64) -> SealMem {
 }
 
 fn try_reserve(used: &AtomicU64, bytes: u64, budget: u64) -> bool {
-    used.fetch_update(Relaxed, Relaxed, |u| {
+    used.try_update(Relaxed, Relaxed, |u| {
         (u == 0 || u.saturating_add(bytes) <= budget).then(|| u.saturating_add(bytes))
     })
     .is_ok()

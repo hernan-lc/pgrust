@@ -1800,7 +1800,7 @@ fn test_warm_window_fail() -> PgResult<()> {
         return Ok(());
     }
     if budget
-        .fetch_update(SeqCst, SeqCst, |n| n.checked_sub(1))
+        .try_update(SeqCst, SeqCst, |n| n.checked_sub(1))
         .is_ok()
     {
         return ereport(ERROR)

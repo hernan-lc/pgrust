@@ -501,7 +501,7 @@ pub fn note_spillable(delta: i64) {
             let _ = l
                 .revoke
                 .spillable
-                .fetch_update(Relaxed, Relaxed, |s| Some(s.saturating_sub(d)));
+                .try_update(Relaxed, Relaxed, |s| Some(s.saturating_sub(d)));
         }
     });
 }
@@ -650,7 +650,7 @@ pub(crate) fn share_of(l: &crate::governor::StmtMem) -> u64 {
 /// is replaced: the first note of this one).
 #[cfg(any(feature = "std", test))]
 fn tag(w: &AtomicU64, gen: u32, v: u32, keep: fn(u32, u32) -> u32) {
-    let _ = w.fetch_update(Relaxed, Relaxed, |x| {
+    let _ = w.try_update(Relaxed, Relaxed, |x| {
         let v = if (x >> 32) as u32 == gen {
             keep(x as u32, v)
         } else {

@@ -73,13 +73,12 @@ pub fn row_digests(bytes: &[u8]) -> (u64, u64) {
     let len = bytes.len() as u64;
     let mut a = fold64(LANE_LO_SEED, len);
     let mut b = fold64(LANE_HI_SEED, len);
-    let mut chunks = bytes.chunks_exact(8);
-    for c in &mut chunks {
-        let w = u64::from_le_bytes(c.try_into().expect("len 8"));
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for c in chunks {
+        let w = u64::from_le_bytes(*c);
         a = fold64(a, w);
         b = fold64(b, w);
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut t = [0u8; 8];
         t[..rem.len()].copy_from_slice(rem);

@@ -256,7 +256,7 @@ pub fn step(
     let lo = st.advised.max(from);
     let keep = st.advised.saturating_sub(from);
     let mut granted = 0;
-    let _ = inflight.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |cur| {
+    let _ = inflight.try_update(Ordering::Relaxed, Ordering::Relaxed, |cur| {
         let others = cur.saturating_sub(st.held);
         granted = lim.budget.saturating_sub(others + keep).min(want - lo);
         Some(others + keep + granted)

@@ -348,7 +348,7 @@ pub fn dropped_counters() -> (u64, u64) {
 /// for parts in use waits for evictable bytes as for new ones, so they bring its retry level down.
 pub(crate) fn note_passed(n: u64) {
     if RETRY_AT.load(Ordering::Relaxed) != 0 {
-        let _ = RETRY_AT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |r| {
+        let _ = RETRY_AT.try_update(Ordering::Relaxed, Ordering::Relaxed, |r| {
             (r != 0).then(|| r.saturating_sub(n).max(1))
         });
     }
@@ -454,7 +454,7 @@ pub(crate) fn count(n: u64, rec: &mut Charged) {
 /// `n` bytes out of the census (saturating: a debit never wraps it); the bytes it held of them.
 #[inline]
 pub(crate) fn uncount(n: u64, rec: &mut Charged) -> u64 {
-    let cur = match BYTES.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |c| {
+    let cur = match BYTES.try_update(Ordering::Relaxed, Ordering::Relaxed, |c| {
         Some(c.saturating_sub(n))
     }) {
         Ok(c) | Err(c) => c,
@@ -476,7 +476,7 @@ pub(crate) fn owe(n: u64) {
 
 /// An owed image's last holder dropped it: out of the owed bytes and the census.
 pub(crate) fn repay(n: u64) {
-    let _ = OWED.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| {
+    let _ = OWED.try_update(Ordering::Relaxed, Ordering::Relaxed, |v| {
         Some(v.saturating_sub(n))
     });
     // D4795 (2a): an image outlives its part's record here, so its statement keeps it to its end (as before)

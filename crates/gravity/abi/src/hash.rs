@@ -360,11 +360,10 @@ impl core::hash::Hasher for Mix128 {
     }
 
     fn write(&mut self, bytes: &[u8]) {
-        let mut it = bytes.chunks_exact(8);
-        for c in &mut it {
-            self.word(u64::from_le_bytes(c.try_into().unwrap()));
+        let (it, rest) = bytes.as_chunks::<8>();
+        for c in it {
+            self.word(u64::from_le_bytes(*c));
         }
-        let rest = it.remainder();
         if !rest.is_empty() {
             let mut w = [0u8; 8];
             w[..rest.len()].copy_from_slice(rest);

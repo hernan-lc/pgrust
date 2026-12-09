@@ -1102,21 +1102,21 @@ fn pg_gb18030_verifystr(s: &[u8]) -> i32 {
 
 fn pg_utf8_verifychar(s: &[u8]) -> i32 {
     let b = s[0];
-    let l;
-    if b & 0x80 == 0 {
+    
+    let l = if b & 0x80 == 0 {
         if b == 0 {
             return -1;
         }
         return 1;
     } else if b & 0xe0 == 0xc0 {
-        l = 2;
+        2
     } else if b & 0xf0 == 0xe0 {
-        l = 3;
+        3
     } else if b & 0xf8 == 0xf0 {
-        l = 4;
+        4
     } else {
-        l = 1;
-    }
+        1
+    };
     if l as usize > s.len() {
         return -1;
     }

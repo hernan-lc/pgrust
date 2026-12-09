@@ -6538,7 +6538,7 @@ fn a_task_unwinding_out_of_worker_step_returns_its_permit_exactly_once() {
     impl TaskSetWork for RetireWork {
         fn before_claims(&self) {
             let take = |c: &AtomicU64| {
-                c.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+                c.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
                     .is_ok()
             };
             if take(&self.in_io_wait) {

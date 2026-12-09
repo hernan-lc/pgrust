@@ -602,7 +602,7 @@ pub fn return_warm() -> usize {
         let bump =
             |w: u64| ((w >> ASK_BITS).wrapping_add(1) << ASK_BITS) | (w & ASK_BYTES).max(can);
         let was = LANDING
-            .fetch_update(AcqRel, Acquire, |w| Some(bump(w)))
+            .try_update(AcqRel, Acquire, |w| Some(bump(w)))
             .unwrap_or_else(|w| w);
         let t = THREAD.load(Acquire);
         if !t.is_null() {

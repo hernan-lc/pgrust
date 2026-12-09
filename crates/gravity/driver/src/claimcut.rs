@@ -318,7 +318,7 @@ impl Board {
         if CLAIM.with(|c| c.gift.replace(NO_GIFT)) == (me, lo, hi) {
             let _ = self
                 .pending
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1));
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1));
         }
         let was = CLAIM.with(|c| c.offered.replace(cut as *const Cut));
         let _begun = Begun { cut, was };

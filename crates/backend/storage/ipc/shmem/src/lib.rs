@@ -139,7 +139,7 @@ fn ShmemAllocRaw(size: usize, allocated_size: &mut usize) -> (*mut u8, usize) {
 // only while newFree <= totalsize, else NULL and freeoffset stays.
 fn carve(freeoffset: &AtomicUsize, totalsize: usize, size: usize) -> Option<usize> {
     freeoffset
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |start| {
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |start| {
             let new_free = start.checked_add(size)?;
             (totalsize == 0 || new_free <= totalsize).then_some(new_free)
         })

@@ -670,7 +670,7 @@ fn note_idle(suspended: bool) {
         IDLE_HOLDERS.fetch_add(1, Ordering::AcqRel);
         IDLE_HERE.with(|h| h.set(h.get() + 1));
     } else {
-        let _ = IDLE_HOLDERS.fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+        let _ = IDLE_HOLDERS.try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
             Some(n.saturating_sub(1))
         });
         IDLE_HERE.with(|h| h.set(h.get().saturating_sub(1)));
@@ -2840,7 +2840,7 @@ pub fn forget_arena_draws() {
 pub fn note_arena(key: gravity_program::ContentKey, leader: u64, worker: u64) {
     let (slot, tag) = seen_slot(key);
     let kib = |b: u64| b.div_ceil(1024).min(0xFF_FFFF);
-    let _ = slot.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |w| {
+    let _ = slot.try_update(Ordering::Relaxed, Ordering::Relaxed, |w| {
         let (l0, w0) = if w >> 48 == tag {
             (w >> 24 & 0xFF_FFFF, w & 0xFF_FFFF)
         } else {

@@ -4058,14 +4058,13 @@ impl T1 {
     #[inline]
     pub fn img_hash(head: u32, bytes: &[u8]) -> u64 {
         let mut h = crate::hash::PHI64 ^ ((head as u64) << 32 | bytes.len() as u64);
-        let mut c = bytes.chunks_exact(8);
-        for w in &mut c {
-            h = (h ^ u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]))
-                .wrapping_mul(crate::hash::PHI64);
+        let (c, rem) = bytes.as_chunks::<8>();
+        for w in c {
+            h = (h ^ u64::from_le_bytes(*w)).wrapping_mul(crate::hash::PHI64);
             h ^= h >> 29;
         }
         let mut t = [0u8; 8];
-        t[..c.remainder().len()].copy_from_slice(c.remainder());
+        t[..rem.len()].copy_from_slice(rem);
         h = (h ^ u64::from_le_bytes(t)).wrapping_mul(crate::hash::PHI64);
         h ^ h >> 32
     }

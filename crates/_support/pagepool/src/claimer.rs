@@ -26,7 +26,7 @@ const NO_GATE: u64 = (1 << ROOM_BITS) - 1;
 /// may prefault until the next (`claim_room`: 0 while pressed or while a release is landing). usize::MAX = no gate.
 pub fn set_claim_room(bytes: usize) {
     let r = (bytes as u64).min(NO_GATE);
-    let _ = ROOM.fetch_update(Relaxed, Relaxed, |w| {
+    let _ = ROOM.try_update(Relaxed, Relaxed, |w| {
         Some(((w >> ROOM_BITS).wrapping_add(1) << ROOM_BITS) | r)
     });
     if bytes >= SUPER && crate::state::warm_gap() > 0 {
@@ -64,7 +64,7 @@ fn take_room() -> Option<u64> {
     {
         return None;
     }
-    ROOM.fetch_update(Relaxed, Relaxed, |w| match w & NO_GATE {
+    ROOM.try_update(Relaxed, Relaxed, |w| match w & NO_GATE {
         NO_GATE => Some(w),
         r => r.checked_sub(SUPER as u64).map(|r| (w & !NO_GATE) | r),
     })
@@ -73,7 +73,7 @@ fn take_room() -> Option<u64> {
 
 /// A failed fill's room back into the sample `taken` came from; a later sample's room stands as the ladder set it.
 fn give_room(taken: u64) {
-    let _ = ROOM.fetch_update(Relaxed, Relaxed, |w| {
+    let _ = ROOM.try_update(Relaxed, Relaxed, |w| {
         let r = w & NO_GATE;
         (w >> ROOM_BITS == taken >> ROOM_BITS && r != NO_GATE)
             .then(|| (w & !NO_GATE) | (r + SUPER as u64).min(NO_GATE - 1))

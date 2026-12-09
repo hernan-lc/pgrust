@@ -513,7 +513,7 @@ mod imp {
         }
 
         fn scaled(&mut self, base: u32, off: u32, size: u32) -> u32 {
-            if off % size != 0 || off / size > 4095 {
+            if !off.is_multiple_of(size) || off / size > 4095 {
                 self.ok = false;
                 return base;
             }

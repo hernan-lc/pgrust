@@ -374,7 +374,7 @@ fn move_seg(e: &Entry, to: u8) {
     let bits = (to as u64) << SEG_SHIFT;
     let prev = e
         .charge
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |c| {
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |c| {
             Some((c & !SEG) | bits)
         })
         .unwrap_or_else(|c| c);

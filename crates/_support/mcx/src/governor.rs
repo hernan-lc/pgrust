@@ -1033,7 +1033,7 @@ fn share_charge(i: usize, n: u64, rec: &mut CacheCharge) {
 /// and subtracted in one compare-exchange, never below 0, no lock.
 pub fn release_cache(n: usize, rec: &mut CacheCharge) {
     let prev = CACHE
-        .fetch_update(Relaxed, Relaxed, |c| Some(c.saturating_sub(n)))
+        .try_update(Relaxed, Relaxed, |c| Some(c.saturating_sub(n)))
         .unwrap_or(0);
     let m = n.min(prev);
     if m != 0 {
@@ -1056,7 +1056,7 @@ pub fn release_cache(n: usize, rec: &mut CacheCharge) {
     if d == 0 {
         return;
     }
-    let _ = SLOT_TABLE[i].cache.fetch_update(
+    let _ = SLOT_TABLE[i].cache.try_update(
         core::sync::atomic::Ordering::AcqRel,
         core::sync::atomic::Ordering::Acquire,
         |x| ((x >> 32) as u32 == e).then(|| (x & !CACHE_KIB) | (x & CACHE_KIB).saturating_sub(d)),
@@ -1067,7 +1067,7 @@ pub fn release_cache(n: usize, rec: &mut CacheCharge) {
 /// for the ended statement's reads): a release of an earlier epoch's record then takes nothing.
 #[cfg(any(feature = "std", test))]
 fn share_epoch(i: usize, keep: bool) {
-    let _ = SLOT_TABLE[i].cache.fetch_update(
+    let _ = SLOT_TABLE[i].cache.try_update(
         core::sync::atomic::Ordering::AcqRel,
         core::sync::atomic::Ordering::Acquire,
         |x| {
@@ -2690,7 +2690,7 @@ pub fn idle_holder(suspended: bool) {
     if suspended {
         IDLE_HOLDERS.fetch_add(1, Relaxed);
     } else {
-        let _ = IDLE_HOLDERS.fetch_update(Relaxed, Relaxed, |n| Some(n.saturating_sub(1)));
+        let _ = IDLE_HOLDERS.try_update(Relaxed, Relaxed, |n| Some(n.saturating_sub(1)));
     }
 }
 

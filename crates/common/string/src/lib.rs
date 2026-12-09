@@ -435,8 +435,8 @@ fn split_list_common(
 
     // At the top of the loop, we are at start of a new item.
     loop {
-        let item: String;
-        if s[p] == b'"' {
+        
+        let item: String = if s[p] == b'"' {
             // Quoted name --- collapse quote-quote pairs.
             let mut buf: Vec<u8> = Vec::new();
             p += 1;
@@ -454,7 +454,7 @@ fn split_list_common(
             }
             // Slices were cut at ASCII '"' boundaries of a valid &str, so the
             // bytes are valid UTF-8.
-            item = String::from_utf8(buf).expect("ASCII-delimited slices of a str");
+            String::from_utf8(buf).expect("ASCII-delimited slices of a str")
         } else if unquoted_may_contain_whitespace {
             // Unquoted name --- extends to separator or end of string;
             // trailing whitespace not included.
@@ -469,7 +469,7 @@ fn split_list_common(
             if start == end {
                 return Err(()); // empty unquoted name not allowed
             }
-            item = raw[start..end].to_string();
+            raw[start..end].to_string()
         } else {
             // Unquoted name --- extends to separator or whitespace.
             let start = p;
@@ -479,8 +479,8 @@ fn split_list_common(
             if start == p {
                 return Err(()); // empty unquoted name not allowed
             }
-            item = raw[start..p].to_string();
-        }
+            raw[start..p].to_string()
+        };
 
         while p < s.len() && isspace_c_locale(s[p]) {
             p += 1; // skip trailing whitespace

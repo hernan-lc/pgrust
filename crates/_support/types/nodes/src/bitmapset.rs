@@ -52,7 +52,7 @@ fn leftmost_one_pos(w: bitmapword) -> i32 {
 
 #[inline(always)]
 fn has_multiple_ones(w: bitmapword) -> bool {
-    (w & w.wrapping_neg()) != w
+    w.isolate_lowest_one() != w
 }
 
 // bitmapset.c:223/519/624/823/876/1040: elog(ERROR, "negative bitmapset

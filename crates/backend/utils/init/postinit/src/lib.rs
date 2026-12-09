@@ -986,7 +986,7 @@ fn test_connect_fail_after_sinval() -> PgResult<()> {
         return Ok(());
     }
     if budget
-        .fetch_update(SeqCst, SeqCst, |n| n.checked_sub(1))
+        .try_update(SeqCst, SeqCst, |n| n.checked_sub(1))
         .is_ok()
     {
         return Err(Box::new(PgError::new(

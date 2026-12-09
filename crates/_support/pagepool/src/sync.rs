@@ -96,14 +96,14 @@ mod model {
                     point();
                     self.0.compare_exchange(c, n, s, f)
                 }
-                pub fn fetch_update<F: FnMut($t) -> Option<$t>>(
+                pub fn try_update<F: FnMut($t) -> Option<$t>>(
                     &self,
                     s: Ordering,
                     f: Ordering,
                     g: F,
                 ) -> Result<$t, $t> {
                     point();
-                    self.0.fetch_update(s, f, g)
+                    self.0.try_update(s, f, g)
                 }
                 pub fn fetch_and(&self, v: $t, o: Ordering) -> $t {
                     point();
