@@ -1,6 +1,6 @@
-//! Extracted from gravity_lowerv4::face::kinds (240 LOC, depended on by
+//! Extracted from `gravity_lowerv4::face::kinds` (240 LOC, depended on by
 //! graph/face; its only internal reference was Milestone, now defined
-//! below and re-exported by admit::refusal so paths are unchanged).
+//! below and re-exported by `admit::refusal` so paths are unchanged).
 
 /// The landing order of plan §5 (`tools/model.py` `MILESTONES`): a variant declared at `Mk` refuses until `Mk`'s registry
 /// line lands.
@@ -37,6 +37,7 @@ impl Milestone {
         Milestone::M11,
     ];
 
+    #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
             Milestone::M0 => "M0",
@@ -54,6 +55,7 @@ impl Milestone {
         }
     }
 
+    #[must_use]
     pub fn from_name(s: &str) -> Option<Milestone> {
         Milestone::ALL.into_iter().find(|m| m.name() == s)
     }
@@ -85,6 +87,7 @@ pub enum Face {
 }
 
 impl Face {
+    #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
             Face::Source => "source",
@@ -238,14 +241,17 @@ kinds! {
 impl KindId {
     pub const COUNT: usize = KINDS.len();
 
+    #[must_use]
     pub const fn decl(self) -> &'static KindDecl {
         &KINDS[self as usize]
     }
 
+    #[must_use]
     pub const fn name(self) -> &'static str {
         self.decl().name
     }
 
+    #[must_use]
     pub fn from_name(s: &str) -> Option<KindId> {
         KINDS.iter().find(|d| d.name == s).map(|d| d.id)
     }
@@ -262,6 +268,7 @@ pub struct KindSet(pub u128);
 impl KindSet {
     pub const EMPTY: KindSet = KindSet(0);
 
+    #[must_use]
     pub const fn of(ks: &[KindId]) -> KindSet {
         let mut bits = 0u128;
         let mut i = 0;
@@ -272,10 +279,12 @@ impl KindSet {
         KindSet(bits)
     }
 
+    #[must_use]
     pub const fn has(self, k: KindId) -> bool {
         self.0 & (1u128 << k as u32) != 0
     }
 
+    #[must_use]
     pub const fn any(self, of: KindSet) -> bool {
         self.0 & of.0 != 0
     }
@@ -288,10 +297,12 @@ impl KindSet {
         KINDS.iter().map(|d| d.id).filter(move |k| self.has(*k))
     }
 
+    #[must_use]
     pub const fn len(self) -> u32 {
         self.0.count_ones()
     }
 
+    #[must_use]
     pub const fn is_empty(self) -> bool {
         self.0 == 0
     }
