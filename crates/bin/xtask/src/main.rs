@@ -1,3 +1,4 @@
+mod clean_incremental;
 mod test_registry;
 mod workspace_deps;
 
@@ -26,6 +27,7 @@ fn main() -> ExitCode {
             Some(other) => Err(format!("unknown check command '{other}'")),
             None => Err("missing check command".to_string()),
         },
+        "clean-incremental" => clean_incremental::run(&root, &args[1..]),
         other => Err(format!("unknown command '{other}'")),
     };
 
@@ -43,6 +45,7 @@ fn print_usage() {
     eprintln!("usage:");
     eprintln!("  xtask check test-registry");
     eprintln!("  xtask check workspace-deps [--inventory] [--enforce]");
+    eprintln!("  xtask clean-incremental [--dry-run]");
 }
 
 fn workspace_root() -> Result<PathBuf, String> {
