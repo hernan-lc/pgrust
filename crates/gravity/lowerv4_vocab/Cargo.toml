@@ -1,0 +1,20 @@
+[package]
+name = "gravity_lowerv4_vocab"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "gravity_lowerv4_vocab"
+path = "src/lib.rs"
+
+[dependencies]
+gravity_abi = { path = "../abi" }
+gravity_decompose = { path = "../decompose" }
+gravity_program = { path = "../program" }
+gravity_lowerv4_kinds = { path = "../lowerv4_kinds" }
+gravity_fn = { path = "../fn" }
+types_nodes = { path = "../../_support/types/nodes" }
+
+[lints]
+workspace = true

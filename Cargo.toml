@@ -927,6 +927,7 @@ members = [
     "crates/gravity/lowerv4_it",
     "crates/gravity/lowerv4_memo",
     "crates/gravity/lowerv4_kinds",
+    "crates/gravity/lowerv4_vocab",
     "crates/_support/types/types_error_ext",
     "crates/tpde/string-table",
     "crates/tpde/assembler",

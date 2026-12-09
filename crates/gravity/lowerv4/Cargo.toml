@@ -34,6 +34,7 @@ gravity_kernels = { path = "../kernels" }
 gravity_lower = { path = "../lower", default-features = false }
 gravity_lowerv4_memo = { path = "../lowerv4_memo" }
 gravity_lowerv4_kinds = { path = "../lowerv4_kinds" }
+gravity_lowerv4_vocab = { path = "../lowerv4_vocab" }
 gravity_program = { path = "../program" }
 guc_seams = { path = "../../backend/utils/misc/guc_seams" }
 # planprod P4: the hosted owner's product root is owned by construction (set_owner / set_owner_tree: mcx's std API, on in

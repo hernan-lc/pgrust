@@ -8658,6 +8658,7 @@ dependencies = [
  "gravity_lower",
  "gravity_lowerv4_kinds",
  "gravity_lowerv4_memo",
+ "gravity_lowerv4_vocab",
  "gravity_program",
  "guc_seams",
  "init_small",
@@ -8729,6 +8730,18 @@ dependencies = [
  "gravity_decompose",
  "gravity_program",
  "leader_tls",
+]
+
+[[package]]
+name = "gravity_lowerv4_vocab"
+version = "0.1.0"
+dependencies = [
+ "gravity_abi",
+ "gravity_decompose",
+ "gravity_fn",
+ "gravity_lowerv4_kinds",
+ "gravity_program",
+ "types_nodes",
 ]
 
 [[package]]
