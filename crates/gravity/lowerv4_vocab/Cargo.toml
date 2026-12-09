@@ -14,6 +14,9 @@ gravity_decompose = { path = "../decompose" }
 gravity_program = { path = "../program" }
 gravity_lowerv4_kinds = { path = "../lowerv4_kinds" }
 gravity_fn = { path = "../fn" }
+gravity_lowerv4_memo = { path = "../lowerv4_memo" }
+mcx = { path = "../../_support/mcx" }
+stack_depth_core = { path = "../../backend/utils/misc/stack_depth_core" }
 types_nodes = { path = "../../_support/types/nodes" }
 
 [lints]

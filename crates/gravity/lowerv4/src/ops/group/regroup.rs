@@ -529,23 +529,7 @@ fn redeclare_stream<'p>(
 /// The groups lowering reads in place of decompose's (graph.rs `Gx::group_of` consults it first): each pair-form group
 /// the pair set cannot hold, re-declared. A plain re-declaration keeps decompose's Distinct breaker in the graph; the
 /// plain end lays it out as the plain one-record region (fold/hosted.rs `region`).
-pub struct Overlay<'g, 'p> {
-    groups: PgVec<'g, GroupDecl<'p>>,
-    /// The streamed groups (D1071) by their `Op::GroupRun` index, each re-declared or `None`.
-    streams: PgVec<'g, Option<GroupDecl<'p>>>,
-}
-
-impl<'g, 'p> Overlay<'g, 'p> {
-    /// The re-declared group whose records pipeline `life` produces, if any.
-    pub fn group(&self, life: gravity_program::LifeId) -> Option<&GroupDecl<'p>> {
-        self.groups.iter().find(|g| g.producer == life)
-    }
-
-    /// The re-declared streamed group `Op::GroupRun(i)` runs, if any.
-    pub fn stream(&self, i: usize) -> Option<&GroupDecl<'p>> {
-        self.streams.get(i)?.as_ref()
-    }
-}
+pub use gravity_lowerv4_vocab::Overlay;
 
 /// `graph`'s overlay, `None` when no group re-declares.
 pub fn regroup<'g, 'p>(

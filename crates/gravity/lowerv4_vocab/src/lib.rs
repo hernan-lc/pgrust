@@ -8,3 +8,7 @@
 pub mod ends;
 pub mod fold;
 pub mod graph;
+pub mod overlay;
+pub mod pipes;
+
+pub use overlay::Overlay;

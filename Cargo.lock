@@ -8740,7 +8740,10 @@ dependencies = [
  "gravity_decompose",
  "gravity_fn",
  "gravity_lowerv4_kinds",
+ "gravity_lowerv4_memo",
  "gravity_program",
+ "mcx",
+ "stack_depth_core",
  "types_nodes",
 ]
 
