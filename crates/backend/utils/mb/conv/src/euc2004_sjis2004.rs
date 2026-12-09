@@ -152,9 +152,9 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
         } else if l == 2 {
             let c2 = src[pos + 1] as i32;
             let mut plane = 1;
-            let ku;
+            
             let ten;
-            if (0x81..=0x9f).contains(&c1) {
+            let ku = if (0x81..=0x9f).contains(&c1) {
                 let (t, kubun) = get_ten(c2);
                 ten = t;
                 if ten < 0 {
@@ -163,7 +163,7 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
                     }
                     return Err(report_invalid_encoding(PG_SHIFT_JIS_2004, &src[pos..]));
                 }
-                ku = (c1 << 1) - 0x100 - kubun;
+                (c1 << 1) - 0x100 - kubun
             } else if (0xe0..=0xef).contains(&c1) {
                 let (t, kubun) = get_ten(c2);
                 ten = t;
@@ -173,7 +173,7 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
                     }
                     return Err(report_invalid_encoding(PG_SHIFT_JIS_2004, &src[pos..]));
                 }
-                ku = (c1 << 1) - 0x180 - kubun;
+                (c1 << 1) - 0x180 - kubun
             } else if (0xf0..=0xf3).contains(&c1) {
                 plane = 2;
                 let (t, kubun) = get_ten(c2);
@@ -184,7 +184,7 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
                     }
                     return Err(report_invalid_encoding(PG_SHIFT_JIS_2004, &src[pos..]));
                 }
-                ku = match c1 {
+                match c1 {
                     0xf0 => {
                         if kubun == 0 {
                             8
@@ -213,7 +213,7 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
                             13
                         }
                     }
-                };
+                }
             } else if (0xf4..=0xfc).contains(&c1) {
                 plane = 2;
                 let (t, kubun) = get_ten(c2);
@@ -224,17 +224,17 @@ unsafe fn shift_jis_2004_2_euc_jis_2004(
                     }
                     return Err(report_invalid_encoding(PG_SHIFT_JIS_2004, &src[pos..]));
                 }
-                ku = if c1 == 0xf4 && kubun == 1 {
+                if c1 == 0xf4 && kubun == 1 {
                     15
                 } else {
                     (c1 << 1) - 0x19a - kubun
-                };
+                }
             } else {
                 if no_error {
                     break;
                 }
                 return Err(report_invalid_encoding(PG_SHIFT_JIS_2004, &src[pos..]));
-            }
+            };
             unsafe {
                 if plane == 2 {
                     out.push(SS3);
