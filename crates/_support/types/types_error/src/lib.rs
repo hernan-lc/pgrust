@@ -9,7 +9,6 @@ extern crate std;
 pub mod severity;
 
 pub mod error;
-pub mod exceptions;
 pub mod pg_error;
 pub mod source_map;
 

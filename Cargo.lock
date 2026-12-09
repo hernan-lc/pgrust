@@ -408,6 +408,7 @@ dependencies = [
  "types_array",
  "types_core",
  "types_error",
+ "types_error_ext",
  "types_fmgr",
  "types_nodes",
 ]
@@ -8655,6 +8656,7 @@ dependencies = [
  "gravity_ir",
  "gravity_kernels",
  "gravity_lower",
+ "gravity_lowerv4_memo",
  "gravity_program",
  "guc_seams",
  "init_small",
@@ -8713,6 +8715,15 @@ dependencies = [
  "types_portal",
  "types_tuple",
  "xact_seams",
+]
+
+[[package]]
+name = "gravity_lowerv4_memo"
+version = "0.1.0"
+dependencies = [
+ "gravity_decompose",
+ "gravity_program",
+ "leader_tls",
 ]
 
 [[package]]
@@ -22407,6 +22418,10 @@ version = "0.1.0"
 
 [[package]]
 name = "types_error"
+version = "0.1.0"
+
+[[package]]
+name = "types_error_ext"
 version = "0.1.0"
 
 [[package]]

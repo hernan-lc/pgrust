@@ -11,7 +11,11 @@ pub mod hir;
 pub mod lx;
 pub mod mechs_used;
 /// D3585: the graph-wide answers kept for one lowering (memo.rs).
-pub(crate) mod memo;
+/// Extracted to its own crate: aliased as `crate::memo` so every internal
+/// `crate::memo::…` path is unchanged.
+pub(crate) use gravity_lowerv4_memo as memo;
+#[cfg(test)]
+mod memo_tests;
 pub mod pipes;
 pub mod rep;
 pub mod road_off;
