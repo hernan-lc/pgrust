@@ -700,11 +700,11 @@ fn import_into(store: &[Mutex<Shard>], body: &[u8], now: u32) -> Result<u32, ()>
     if !body.len().is_multiple_of(ENTRY_BYTES) {
         return Err(());
     }
-    for b in body.chunks_exact(ENTRY_BYTES) {
+    for b in body.as_chunks::<ENTRY_BYTES>().0 {
         decode(b, now)?;
     }
     let mut kept = 0;
-    for b in body.chunks_exact(ENTRY_BYTES) {
+    for b in body.as_chunks::<ENTRY_BYTES>().0 {
         if let Some((key, hist)) = decode(b, now)? {
             let h = hash(&key);
             shard_in(store, h).entry(&key, h).hist = hist;

@@ -15,11 +15,10 @@ const LANE2_SEED: u64 = 0x3268_6d32_6372_6770;
 
 fn lane(seed: u64, bytes: &[u8]) -> u64 {
     let mut acc = fold64(seed, bytes.len() as u64);
-    let mut chunks = bytes.chunks_exact(8);
-    for c in &mut chunks {
-        acc = fold64(acc, u64::from_le_bytes(c.try_into().expect("len 8")));
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for c in chunks {
+        acc = fold64(acc, u64::from_le_bytes(*c));
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut tail = [0u8; 8];
         tail[..rem.len()].copy_from_slice(rem);
@@ -32,13 +31,12 @@ pub fn meta_hash128(bytes: &[u8]) -> (u64, u64) {
     let len = bytes.len() as u64;
     let mut a = fold64(LANE1_SEED, len);
     let mut b = fold64(LANE2_SEED, len);
-    let mut chunks = bytes.chunks_exact(8);
-    for c in &mut chunks {
-        let w = u64::from_le_bytes(c.try_into().expect("len 8"));
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for c in chunks {
+        let w = u64::from_le_bytes(*c);
         a = fold64(a, w);
         b = fold64(b, w);
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut tail = [0u8; 8];
         tail[..rem.len()].copy_from_slice(rem);
@@ -56,15 +54,14 @@ pub fn meta_hash128_and_digests(bytes: &[u8], bank: (u64, u64)) -> (u64, u64, u6
     let mut b = fold64(LANE2_SEED, len);
     let mut c = fold64(bank.0, len);
     let mut d = fold64(bank.1, len);
-    let mut chunks = bytes.chunks_exact(8);
-    for ch in &mut chunks {
-        let w = u64::from_le_bytes(ch.try_into().expect("len 8"));
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for ch in chunks {
+        let w = u64::from_le_bytes(*ch);
         a = fold64(a, w);
         b = fold64(b, w);
         c = fold64(c, w);
         d = fold64(d, w);
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut t = [0u8; 8];
         t[..rem.len()].copy_from_slice(rem);

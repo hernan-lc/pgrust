@@ -564,7 +564,7 @@ fn label_and_fixup_spills_keep_all_indices() {
     }
     module.finish_func().unwrap();
     assert_eq!(module.label_fixups().len(), 83);
-    for (index, bytes) in module.data().unwrap().chunks_exact(4).enumerate() {
+    for (index, bytes) in module.data().unwrap().as_chunks::<4>().0.iter().enumerate() {
         assert_eq!(bytes, (-4i32).to_le_bytes(), "relative fixup {index}");
     }
     module.label_fixups_mut()[0].kind = LabelFixupKind::AARCH64_BR;

@@ -90,15 +90,15 @@ impl<'mcx> IspellDict<'mcx> {
         let mut met_comma = false;
 
         while *pos < sflagset.len() {
-            let stop;
-            match self.flag_mode {
+            
+            let stop = match self.flag_mode {
                 FlagMode::Long | FlagMode::Char => {
                     let c = &sflagset[*pos..];
                     let clen = pg_mblen_clamped(c);
                     out.extend_from_slice(&c[..clen]);
                     *pos += clen;
                     maxstep -= 1;
-                    stop = maxstep == 0;
+                    maxstep == 0
                 }
                 FlagMode::Num => {
                     let rest = &sflagset[*pos..];
@@ -149,9 +149,9 @@ impl<'mcx> IspellDict<'mcx> {
                         }
                         *pos += pg_mblen_clamped(cc);
                     }
-                    stop = true;
+                    true
                 }
-            }
+            };
             if stop {
                 break;
             }

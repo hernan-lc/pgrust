@@ -633,7 +633,7 @@ mod spill {
                 let required = maxalign(image.len()) / 8;
                 assert_eq!(st.read_scratch[st.activeptr].capacity(), required);
                 let payload = &image[image.len() - natts as usize * 4..];
-                for bytes in payload.chunks_exact(4) {
+                for bytes in payload.as_chunks::<4>().0 {
                     assert_eq!(bytes, natts.to_ne_bytes());
                 }
             });

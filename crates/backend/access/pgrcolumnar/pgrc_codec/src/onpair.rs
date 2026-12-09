@@ -518,7 +518,7 @@ impl DecodeTable {
             slots.push(t);
             lens.push(1u8);
         }
-        for (k, p) in body.chunks_exact(4).enumerate() {
+        for (k, p) in body.as_chunks::<4>().0.iter().enumerate() {
             let id = BASE + k;
             let l = u16::from_le_bytes([p[0], p[1]]) as usize;
             let r = u16::from_le_bytes([p[2], p[3]]) as usize;
@@ -571,12 +571,12 @@ pub fn decode(t: &DecodeTable, b: &[u8], dst: &mut [u8]) -> FormatResult<usize> 
     let pos = match form {
         FORM_U16 => decode_syms(
             t,
-            syms.chunks_exact(2)
+            syms.as_chunks::<2>().0.iter()
                 .map(|c| u16::from_le_bytes([c[0], c[1]])),
             dst,
         )?,
         _ => {
-            let it = syms.chunks_exact(3).flat_map(|c| {
+            let it = syms.as_chunks::<3>().0.iter().flat_map(|c| {
                 let v = c[0] as u32 | (c[1] as u32) << 8 | (c[2] as u32) << 16;
                 [(v & 0xFFF) as u16, (v >> 12) as u16]
             });

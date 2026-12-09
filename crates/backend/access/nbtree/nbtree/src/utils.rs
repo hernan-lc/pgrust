@@ -543,8 +543,8 @@ unsafe fn bt_tuple_before_array_skeys<R: BtReadRel + ?Sized>(
         let mut tupnull = false;
         let tupdatum = index_getattr(tuple, cur.sk_attno, tupdesc, &mut tupnull);
 
-        let result;
-        if cur.sk_flags & (SK_BT_MINVAL | SK_BT_MAXVAL) == 0 {
+        
+        let result = if cur.sk_flags & (SK_BT_MINVAL | SK_BT_MAXVAL) == 0 {
             let mut r = bt_compare_array_skey(
                 frame,
                 &mut orderProcs[ikey],
@@ -561,7 +561,7 @@ unsafe fn bt_tuple_before_array_skeys<R: BtReadRel + ?Sized>(
                 }
                 debug_assert!(r == 0 || cur.sk_flags & SK_BT_SKIP != 0);
             }
-            result = r;
+            r
         } else {
             debug_assert!(if ScanDirectionIsForward(dir) {
                 cur.sk_flags & SK_BT_MAXVAL == 0
@@ -580,8 +580,8 @@ unsafe fn bt_tuple_before_array_skeys<R: BtReadRel + ?Sized>(
             if r == 0 {
                 return Ok(false); // in range: time to advance the arrays
             }
-            result = r;
-        }
+            r
+        };
 
         if (ScanDirectionIsForward(dir) && result < 0)
             || (ScanDirectionIsBackward(dir) && result > 0)

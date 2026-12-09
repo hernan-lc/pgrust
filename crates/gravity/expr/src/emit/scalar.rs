@@ -1449,7 +1449,7 @@ impl<'e, 'b, 'mcx> Em<'e, 'b, 'mcx> {
             &self.p.kids[c.whens.start as usize..c.whens.start as usize + c.whens.len as usize];
         let mut alive = self.go_fresh(self.t, test_err);
         let mut arms = mcx::reserved_in(whens.len() / 2, self.row.scratch);
-        for pair in whens.chunks_exact(2) {
+        for pair in whens.as_chunks::<2>().0 {
             let cond = self.guarded(alive, pair[0])?;
             let tv = self.truth(cond.value);
             let hit0 = self.and(cond.valid, tv);

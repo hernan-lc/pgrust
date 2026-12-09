@@ -256,16 +256,16 @@ fn zero_bytes32(x: u32) -> u32 {
 fn screen(region: &[u8]) -> (bool, usize) {
     let mut hi: u64 = 0;
     let mut zeros: usize = 0;
-    let mut it = region.chunks_exact(8);
-    for c in it.by_ref() {
-        let x = u64::from_le_bytes(c.try_into().expect("8"));
+    let (it, rem) = region.as_chunks::<8>();
+    for c in it {
+        let x = u64::from_le_bytes(*c);
         hi |= x & 0x8080_8080_8080_8080;
         let z = !(((x & 0x7f7f_7f7f_7f7f_7f7f).wrapping_add(0x7f7f_7f7f_7f7f_7f7f))
             | x
             | 0x7f7f_7f7f_7f7f_7f7f);
         zeros += z.count_ones() as usize;
     }
-    for &b in it.remainder() {
+    for &b in rem {
         hi |= u64::from(b & 0x80);
         zeros += (b == 0) as usize;
     }

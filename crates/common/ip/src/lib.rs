@@ -299,7 +299,7 @@ fn getnameinfo_unix(
         unsafe {
             ptr::copy_nonoverlapping(addr.addr.as_ptr(), ptr::from_mut(&mut sun).cast::<u8>(), n);
         }
-        let path: Vec<u8> = sun.sun_path.iter().map(|c| *c).collect();
+        let path: Vec<u8> = sun.sun_path.to_vec();
         // Abstract socket (but could just be an empty string).
         let formatted = if path[0] == 0 && path.get(1).copied().unwrap_or(0) != 0 {
             format!("@{}", cstr_bytes_to_string(&path[1..]))
@@ -316,6 +316,7 @@ fn getnameinfo_unix(
 }
 
 #[cfg(not(target_family = "wasm"))]
+#[allow(clippy::useless_conversion)] // socklen_t is usize on some libcs (android) and u32 on others (glibc); the try_into fits both
 fn getnameinfo_system(
     addr: &SockAddr,
     node: Option<&mut String>,
@@ -409,7 +410,7 @@ fn copy_addrinfo(info: &libc::addrinfo) -> PgAddrInfo {
 
 #[cfg(not(target_family = "wasm"))]
 fn c_char_buf_to_string(buf: &[libc::c_char]) -> String {
-    let bytes: Vec<u8> = buf.iter().map(|c| *c).collect();
+    let bytes: Vec<u8> = buf.to_vec();
     cstr_bytes_to_string(&bytes)
 }
 

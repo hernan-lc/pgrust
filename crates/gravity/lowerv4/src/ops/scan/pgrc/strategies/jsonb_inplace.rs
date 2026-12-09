@@ -101,7 +101,7 @@ pub(crate) fn field(
     mut id: NodeId,
 ) -> Option<((VarSource, i16, u32), Vec<Box<[u8]>>)> {
     while let ExprNode::Relabel(r) = &c.prog.nodes[id.0 as usize] {
-        id = Some(r.arg).filter(|_| r.transparent())?;
+        id = r.transparent().then_some(r.arg)?;
     }
     let s = call2(c, id)?;
     let path = sem::jsonb_path_text(s.funcid);

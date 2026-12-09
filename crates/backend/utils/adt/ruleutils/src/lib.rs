@@ -183,14 +183,18 @@ pub(crate) fn text_at(d: Datum) -> String {
 // One-dimensional no-null int16 array body (int2vector or int2[]).
 pub(crate) fn i16_array_at(d: Datum) -> Vec<i16> {
     array_body(d, 2)
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|c| i16::from_ne_bytes([c[0], c[1]]))
         .collect()
 }
 
 pub(crate) fn oid_array_at(d: Datum) -> Vec<Oid> {
     array_body(d, 4)
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]]))
         .collect()
 }

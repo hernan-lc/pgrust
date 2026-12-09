@@ -221,7 +221,7 @@ impl DvCompile {
         while let Some(block) = rd.next_block()? {
             match block.kind {
                 DvBlockKind::List => {
-                    for pair in block.payload.chunks_exact(2) {
+                    for pair in block.payload.as_chunks::<2>().0 {
                         let row = u16::from_le_bytes([pair[0], pair[1]]);
                         if u32::from(row) >= GRANULE_ROWS {
                             return Err(FormatError::Corrupt {
@@ -236,8 +236,8 @@ impl DvCompile {
                         .granules
                         .entry(block.granule)
                         .or_insert_with(GranuleBits::new);
-                    for (w, chunk) in g.words.iter_mut().zip(block.payload.chunks_exact(8)) {
-                        *w |= u64::from_le_bytes(chunk.try_into().expect("8 bytes"));
+                    for (w, chunk) in g.words.iter_mut().zip(block.payload.as_chunks::<8>().0) {
+                        *w |= u64::from_le_bytes(*chunk);
                     }
                     g.count = g.words.iter().map(|w| w.count_ones()).sum();
                 }

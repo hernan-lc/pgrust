@@ -415,7 +415,7 @@ fn make_incremental_rfile(filename: &Path) -> Rfile {
         let mut raw = vec![0u8; 4 * n];
         read_bytes(&mut rf, &mut raw);
         rf.relative_block_numbers = raw
-            .chunks_exact(4)
+            .as_chunks::<4>().0
             .map(|c| u32::from_ne_bytes([c[0], c[1], c[2], c[3]]))
             .collect();
     }

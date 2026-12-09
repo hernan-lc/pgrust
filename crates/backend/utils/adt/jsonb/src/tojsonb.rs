@@ -536,7 +536,7 @@ fn obj_null_key() -> alloc::boxed::Box<types_error::PgError> {
 fn jsonb_object_finish<'mcx>(mcx: Mcx<'mcx>, pairs: &[(Datum, bool)]) -> PgResult<PgVec<'mcx, u8>> {
     let mut ps = crate::mutate::JsonbPush::new(mcx)?;
     ps.push_token(WjbToken::BeginObject)?;
-    for chunk in pairs.chunks_exact(2) {
+    for chunk in pairs.as_chunks::<2>().0 {
         let (kd, knull) = chunk[0];
         if knull {
             return Err(obj_null_key());

@@ -361,8 +361,8 @@ pub fn ListenServerPort(
     };
 
     let mut unix_socket_path = String::new();
-    let service: String;
-    if family == ip::sys::AF_UNIX {
+    
+    let service: String = if family == ip::sys::AF_UNIX {
         let dir = unix_socket_dir.expect("ListenServerPort: AF_UNIX requires unixSocketDir");
         debug_assert!(!dir.is_empty());
         unix_socket_path = unix_socket_path_for(dir, port_number);
@@ -379,10 +379,10 @@ pub fn ListenServerPort(
         if Lock_AF_UNIX(dir, &unix_socket_path, true)? != STATUS_OK {
             return Ok(STATUS_ERROR);
         }
-        service = unix_socket_path.clone();
+        unix_socket_path.clone()
     } else {
-        service = format!("{}", port_number);
-    }
+        format!("{}", port_number)
+    };
 
     let mut addrs: Vec<PgAddrInfo> = Vec::new();
     let ret = ip::pg_getaddrinfo_all(host_name, Some(&service), &hint, &mut addrs);

@@ -486,12 +486,16 @@ pub fn restore_snapshot(lsn: XLogRecPtr, missing_ok: bool) -> PgResult<Option<Sn
     }
 
     let committed = committed_bytes
-        .chunks_exact(4)
-        .map(|c| u32::from_ne_bytes(c.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|c| u32::from_ne_bytes(*c))
         .collect();
     let catchange = catchange_bytes
-        .chunks_exact(4)
-        .map(|c| u32::from_ne_bytes(c.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|c| u32::from_ne_bytes(*c))
         .collect();
 
     Ok(Some(SnapBuildOnDisk {

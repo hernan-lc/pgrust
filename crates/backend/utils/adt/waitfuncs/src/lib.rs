@@ -71,8 +71,10 @@ fn int4_array_values(payload: &[u8]) -> PgResult<Vec<i32>> {
     }
     let data = &payload[data_off..data_off + nelems * 4];
     Ok(data
-        .chunks_exact(4)
-        .map(|c| i32::from_ne_bytes(c.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|c| i32::from_ne_bytes(*c))
         .collect())
 }
 

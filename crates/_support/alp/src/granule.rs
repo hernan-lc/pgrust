@@ -352,8 +352,8 @@ impl<'a> Reader<'a> {
 
     fn words(&mut self, n: usize, buf: &mut [u64]) -> Result<(), FrameError> {
         let bytes = self.take(n * 8)?;
-        for (slot, ch) in buf[..n].iter_mut().zip(bytes.chunks_exact(8)) {
-            *slot = u64::from_le_bytes(ch.try_into().unwrap());
+        for (slot, ch) in buf[..n].iter_mut().zip(bytes.as_chunks::<8>().0.iter()) {
+            *slot = u64::from_le_bytes(*ch);
         }
         Ok(())
     }
@@ -421,8 +421,8 @@ fn decode_frame_inner<S: Sink>(frame: &[u8], out: &mut S) -> Result<usize, Frame
         TAG_ALP_RD => decode_rd_payload(&mut rd, nvectors, nvalues, out)?,
         TAG_RAW => {
             let bytes = rd.take(nvalues * 8)?;
-            for ch in bytes.chunks_exact(8) {
-                out.push_bits(u64::from_le_bytes(ch.try_into().unwrap()));
+            for ch in bytes.as_chunks::<8>().0 {
+                out.push_bits(u64::from_le_bytes(*ch));
             }
         }
         t => return Err(FrameError::BadScheme(t)),
@@ -473,12 +473,12 @@ fn decode_alp_payload<S: Sink>(
         );
         let pos_bytes = rd.take(exc * 2)?;
         let val_bytes = rd.take(exc * 8)?;
-        for (p, v) in pos_bytes.chunks_exact(2).zip(val_bytes.chunks_exact(8)) {
-            let pos = u16::from_le_bytes(p.try_into().unwrap()) as usize;
+        for (p, v) in pos_bytes.as_chunks::<2>().0.iter().zip(val_bytes.as_chunks::<8>().0.iter()) {
+            let pos = u16::from_le_bytes(*p) as usize;
             if pos >= len {
                 return Err(FrameError::BadField("exception position"));
             }
-            buf[pos] = f64::from_bits(u64::from_le_bytes(v.try_into().unwrap()));
+            buf[pos] = f64::from_bits(u64::from_le_bytes(*v));
         }
         out.extend_f64s(&buf[..len]);
         total += len;
@@ -516,8 +516,10 @@ fn decode_rd_payload<S: Sink>(
         right_bit_width: right_bw,
         left_bit_width: left_bw,
         dict: dict_bytes
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes(c.try_into().unwrap()))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
             .collect(),
     };
     let right_mask = (1u64 << right_bw) - 1;
@@ -541,14 +543,16 @@ fn decode_rd_payload<S: Sink>(
         rd::decode_rd_packed_into(&rwords[..nr], &lwords[..nl], &dict, &mut buf);
         let pos_bytes = rd.take(exc * 2)?;
         let left_bytes = rd.take(exc * 2)?;
-        for (p, l) in pos_bytes.chunks_exact(2).zip(left_bytes.chunks_exact(2)) {
-            let pos = u16::from_le_bytes(p.try_into().unwrap()) as usize;
+        for (p, l) in
+            pos_bytes.as_chunks::<2>().0.iter().zip(left_bytes.as_chunks::<2>().0.iter())
+        {
+            let pos = u16::from_le_bytes(*p) as usize;
             if pos >= len {
                 return Err(FrameError::BadField("exception position"));
             }
             // The right (low) bits decoded correctly even on a dictionary
             // miss; only the left part needs the patch.
-            let left = u16::from_le_bytes(l.try_into().unwrap()) as u64;
+            let left = u16::from_le_bytes(*l) as u64;
             let right = buf[pos].to_bits() & right_mask;
             buf[pos] = f64::from_bits((left << right_bw) | right);
         }

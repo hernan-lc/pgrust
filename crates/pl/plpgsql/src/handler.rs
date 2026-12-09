@@ -641,9 +641,9 @@ fn do_compile(
     let fn_retisdomain;
     let fn_rettyplen;
     let fn_retbyval;
-    let fn_is_trigger;
+    
 
-    if is_dml_trigger {
+    let fn_is_trigger = if is_dml_trigger {
         if !proc.argtypes.is_empty() {
             return Err(hdr_ctx(Box::new(
                 elog::ereport(ERROR)
@@ -707,7 +707,7 @@ fn do_compile(
                 v.promise = promise;
             }
         }
-        fn_is_trigger = FnTrigger::DmlTrigger;
+        FnTrigger::DmlTrigger
     } else if is_event_trigger {
         if !proc.argtypes.is_empty() {
             return Err(hdr_ctx(crate::exec::exec_err(
@@ -742,10 +742,10 @@ fn do_compile(
                 v.promise = promise;
             }
         }
-        fn_is_trigger = FnTrigger::EventTrigger {
+        FnTrigger::EventTrigger {
             tg_event_varno,
             tg_tag_varno,
-        };
+        }
     } else {
         const PROARGMODE_IN: i8 = b'i' as i8;
         const PROARGMODE_OUT: i8 = b'o' as i8;
@@ -760,7 +760,7 @@ fn do_compile(
             for_validator,
             &proc.proname,
         )
-        .map_err(&hdr_ctx)?;
+        .map_err(hdr_ctx)?;
 
         let mut out_arg_variables: Vec<Dno> = Vec::new();
         for (i, &argtypeid) in proc.argtypes.iter().enumerate() {
@@ -797,9 +797,9 @@ fn do_compile(
             ) {
                 out_arg_variables.push(dno);
             }
-            add_parameter_name(&mut comp, dno, &buf).map_err(&hdr_ctx)?;
+            add_parameter_name(&mut comp, dno, &buf).map_err(hdr_ctx)?;
             if !argname.is_empty() {
-                add_parameter_name(&mut comp, dno, argname).map_err(&hdr_ctx)?;
+                add_parameter_name(&mut comp, dno, argname).map_err(hdr_ctx)?;
             }
         }
 
@@ -879,8 +879,8 @@ fn do_compile(
                 true,
             )?;
         }
-        fn_is_trigger = FnTrigger::NotTrigger;
-    }
+        FnTrigger::NotTrigger
+    };
 
     let found_varno = comp.build_variable(
         "found",

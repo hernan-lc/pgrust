@@ -1376,7 +1376,7 @@ impl WriterRegistry {
     pub fn at_eoxact(&mut self, vfs: &mut dyn WriteVfs) -> WriteResult<()> {
         self.seqs.clear();
         let mut writers = std::mem::take(&mut self.writers);
-        for (_, w) in writers.iter_mut() {
+        for w in writers.values_mut() {
             w.abort(vfs)?;
         }
         Ok(())

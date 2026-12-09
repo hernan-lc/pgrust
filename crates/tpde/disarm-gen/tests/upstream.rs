@@ -1059,7 +1059,7 @@ fn main() {
     std::io::stdin().read_to_end(&mut input).unwrap();
     assert_eq!(input.len()%4,0);
     let mut output = Vec::with_capacity(input.len());
-    for word in input.chunks_exact(4) {
+    for word in input.as_chunks::<4>().0 {
         let value = generated::da64_classify_impl(u32::from_le_bytes(word.try_into().unwrap()));
         output.extend_from_slice(&value.to_le_bytes());
     }

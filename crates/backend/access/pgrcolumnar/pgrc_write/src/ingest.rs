@@ -769,8 +769,8 @@ impl ColBuffer {
             // granule's digest reused when the value repeats; the others
             // fold per row. The sum is the per-row sum exactly.
             let mut cached: Option<(u64, u64, u64)> = None;
-            let mut gs = added.chunks_exact(WORD_GRANULE);
-            for g in gs.by_ref() {
+            let (gs, rem) = added.as_chunks::<WORD_GRANULE>();
+            for g in gs {
                 let v = g[0];
                 if g.iter().fold(0u64, |a, &w| a | (w ^ v)) & mask == 0 {
                     let d = match cached {
@@ -788,7 +788,7 @@ impl ColBuffer {
                     }
                 }
             }
-            for &w in gs.remainder() {
+            for &w in rem {
                 let (wm, lo, hi) = LogicalColHash::word_digests(w, width);
                 h.add(lo, hi);
                 diff |= wm ^ f0;

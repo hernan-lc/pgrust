@@ -70,7 +70,9 @@ pub(crate) fn tid_array(w: u64) -> Option<Vec<(u32, u16)>> {
     let elems = data.get(20..20 + n.checked_mul(6)?)?;
     Some(
         elems
-            .chunks_exact(6)
+            .as_chunks::<6>()
+            .0
+            .iter()
             .map(|e| {
                 (
                     (u16::from_le_bytes([e[0], e[1]]) as u32) << 16

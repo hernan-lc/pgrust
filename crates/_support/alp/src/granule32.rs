@@ -245,8 +245,8 @@ impl<'a> Reader<'a> {
 
     fn words(&mut self, n: usize, buf: &mut [u64]) -> Result<(), FrameError> {
         let bytes = self.take(n * 8)?;
-        for (slot, ch) in buf[..n].iter_mut().zip(bytes.chunks_exact(8)) {
-            *slot = u64::from_le_bytes(ch.try_into().unwrap());
+        for (slot, ch) in buf[..n].iter_mut().zip(bytes.as_chunks::<8>().0.iter()) {
+            *slot = u64::from_le_bytes(*ch);
         }
         Ok(())
     }
@@ -306,8 +306,8 @@ fn decode_frame_inner32<S: Sink32>(frame: &[u8], out: &mut S) -> Result<usize, F
         TAG_ALP => decode_alp_payload32(&mut rd, nvectors, nvalues, out)?,
         TAG_RAW => {
             let bytes = rd.take(nvalues * 4)?;
-            for ch in bytes.chunks_exact(4) {
-                out.push_bits(u32::from_le_bytes(ch.try_into().unwrap()));
+            for ch in bytes.as_chunks::<4>().0 {
+                out.push_bits(u32::from_le_bytes(*ch));
             }
         }
         t => return Err(FrameError::BadScheme(t)),
@@ -358,12 +358,12 @@ fn decode_alp_payload32<S: Sink32>(
         );
         let pos_bytes = rd.take(exc * 2)?;
         let val_bytes = rd.take(exc * 4)?;
-        for (p, v) in pos_bytes.chunks_exact(2).zip(val_bytes.chunks_exact(4)) {
-            let pos = u16::from_le_bytes(p.try_into().unwrap()) as usize;
+        for (p, v) in pos_bytes.as_chunks::<2>().0.iter().zip(val_bytes.as_chunks::<4>().0.iter()) {
+            let pos = u16::from_le_bytes(*p) as usize;
             if pos >= len {
                 return Err(FrameError::BadField("exception position"));
             }
-            buf[pos] = f32::from_bits(u32::from_le_bytes(v.try_into().unwrap()));
+            buf[pos] = f32::from_bits(u32::from_le_bytes(*v));
         }
         out.extend_f32s(&buf[..len]);
         total += len;

@@ -3819,7 +3819,7 @@ pub fn graph(
             .sites
             .iter()
             .zip(now.iter().chain(core::iter::repeat(&None)))
-            .map(|(s, r)| format!("{}:{}->{}", s.node, s.rows, r.map_or(-1.0, |r| r)))
+            .map(|(s, r)| format!("{}:{}->{}", s.node, s.rows, r.unwrap_or(-1.0)))
             .collect(); // alloc: Cold
         b.report_line(&format!(
             "gravity: genp sites={} rows=[{}] octaves={:?} rescaled={} us={}",

@@ -161,14 +161,14 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
 
 #[inline(always)]
 fn put_n<const B: usize>(vals: &[u64], base: u64, dst: &mut [u8]) {
-    for (d, v) in dst.chunks_exact_mut(B).zip(vals) {
+    for (d, v) in dst.as_chunks_mut::<B>().0.iter_mut().zip(vals) {
         d.copy_from_slice(&v.wrapping_sub(base).to_le_bytes()[..B]);
     }
 }
 
 #[inline(always)]
 fn get_n<const B: usize>(src: &[u8], base: u64, out: &mut [u64]) {
-    for (o, s) in out.iter_mut().zip(src.chunks_exact(B)) {
+    for (o, s) in out.iter_mut().zip(src.as_chunks::<B>().0.iter()) {
         let mut w = [0u8; 8];
         w[..B].copy_from_slice(s);
         *o = base.wrapping_add(u64::from_le_bytes(w));

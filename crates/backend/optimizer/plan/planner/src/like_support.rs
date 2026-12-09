@@ -488,7 +488,7 @@ fn make_greater_string<'mcx>(
         str_const.value
     } else {
         let mut suffixchar = b'Z';
-        for cand in [b'z', b'y', b'9'] {
+        for cand in *b"zy9" {
             if varlena::varstr_cmp(&[suffixchar], &[cand], collation)? < 0 {
                 suffixchar = cand;
             }

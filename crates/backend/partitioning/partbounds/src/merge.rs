@@ -442,30 +442,24 @@ where
         get_range_partition(inner, &mut inner_lb_pos, &mut inner_lb, &mut inner_ub);
 
     while outer_index >= 0 || inner_index >= 0 {
-        let overlap;
-        let lb_cmpval;
-        let ub_cmpval;
+        
+        
+        
         let mut merged_lb = RangeBound::empty(true);
         let mut merged_ub = RangeBound::empty(false);
         let mut merged_index: i32 = -1;
 
         // A finished side compares as if it held one extra highest range.
-        if outer_index == -1 {
-            overlap = false;
-            lb_cmpval = 1;
-            ub_cmpval = 1;
+        let (overlap, lb_cmpval, ub_cmpval) = if outer_index == -1 {
+            (false, 1, 1)
         } else if inner_index == -1 {
-            overlap = false;
-            lb_cmpval = -1;
-            ub_cmpval = -1;
+            (false, -1, -1)
         } else {
             let (ov, lbc, ubc) = compare_range_partitions(
                 cmp, partnatts, &outer_lb, &outer_ub, &inner_lb, &inner_ub,
             )?;
-            overlap = ov;
-            lb_cmpval = lbc;
-            ub_cmpval = ubc;
-        }
+            (ov, lbc, ubc)
+        };
 
         if overlap {
             debug_assert!(outer_index >= 0 && inner_index >= 0);

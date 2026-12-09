@@ -120,7 +120,7 @@ impl PartDeletes {
             let count = match block.kind {
                 DvBlockKind::List => {
                     let mut prev: Option<u16> = None;
-                    for pair in block.payload.chunks_exact(2) {
+                    for pair in block.payload.as_chunks::<2>().0 {
                         let r = u16::from_le_bytes([pair[0], pair[1]]);
                         if r as u32 >= GRANULE_ROWS {
                             return Err(FormatError::Corrupt {
@@ -142,8 +142,8 @@ impl PartDeletes {
                 DvBlockKind::Bitmap => {
                     // LSB-first bytes -> LE words: bit r of the granule is
                     // word[r/64] >> (r%64), byte-for-byte.
-                    for (w, chunk) in block.payload.chunks_exact(8).enumerate() {
-                        mask[w] = u64::from_le_bytes(chunk.try_into().expect("chunks_exact(8)"));
+                    for (w, chunk) in block.payload.as_chunks::<8>().0.iter().enumerate() {
+                        mask[w] = u64::from_le_bytes(*chunk);
                     }
                     mask.iter().map(|w| w.count_ones()).sum()
                 }

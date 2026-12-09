@@ -514,9 +514,9 @@ pub(crate) fn hash_and_chars(bytes: &[u8], bank: Option<(u64, u64)>) -> (u64, u6
     };
     let (mut c, mut d) = (fold64(bk.0, len), fold64(bk.1, len));
     let mut n_cont = 0u32;
-    let mut chunks = bytes.chunks_exact(8);
-    for ch in &mut chunks {
-        let w = u64::from_le_bytes(ch.try_into().expect("len 8"));
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for ch in chunks {
+        let w = u64::from_le_bytes(*ch);
         a = fold64(a, w);
         b = fold64(b, w);
         if with_bank {
@@ -525,7 +525,6 @@ pub(crate) fn hash_and_chars(bytes: &[u8], bank: Option<(u64, u64)>) -> (u64, u6
         }
         n_cont += cont(w);
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut t = [0u8; 8];
         t[..rem.len()].copy_from_slice(rem);

@@ -161,7 +161,7 @@ fn naive_ffor(built: &Built, g: u32) -> Vec<u64> {
         let mut words = vec![0u64; 64 * bitpack::LANES];
         for (slot, ch) in words[..nwords]
             .iter_mut()
-            .zip(payload[fs + 16..fs + 16 + nwords * 8].chunks_exact(8))
+            .zip(payload[fs + 16..fs + 16 + nwords * 8].as_chunks::<8>().0)
         {
             *slot = u64::from_le_bytes(ch.try_into().unwrap());
         }

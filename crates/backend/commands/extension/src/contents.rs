@@ -335,13 +335,12 @@ pub(crate) fn extension_config_dump(mcx: Mcx<'_>, tableoid: Oid, wherecond: &[u8
     // 0-based position updated in both arrays (C's 1-based arrayIndex - 1);
     // None = append (C's arrayLength + 1 array_set slot).
     let array_index: Option<usize>;
-    let new_config;
-    if isnull {
+    
+    let new_config = if isnull {
         array_length = 0;
         array_index = None;
         let (elmlen, elmbyval, elmalign) = builtin_array_meta(OIDOID);
-        new_config =
-            arrayfuncs::construct_array(mcx, &[element], OIDOID, elmlen, elmbyval, elmalign)?;
+        arrayfuncs::construct_array(mcx, &[element], OIDOID, elmlen, elmbyval, elmalign)?
     } else {
         let a = detoast_array_datum(mcx, config_datum)?;
         array_length = arrayfuncs::arr_dim(&a, 0);
@@ -360,9 +359,8 @@ pub(crate) fn extension_config_dump(mcx: Mcx<'_>, tableoid: Oid, wherecond: &[u8
             None => dvalues.push(element),
         }
         let (elmlen, elmbyval, elmalign) = builtin_array_meta(OIDOID);
-        new_config =
-            arrayfuncs::construct_array(mcx, &dvalues, OIDOID, elmlen, elmbyval, elmalign)?;
-    }
+        arrayfuncs::construct_array(mcx, &dvalues, OIDOID, elmlen, elmbyval, elmalign)?
+    };
     repl_val[Anum_pg_extension_extconfig as usize - 1] =
         Datum::from_usize(new_config.as_ptr() as usize);
     repl_repl[Anum_pg_extension_extconfig as usize - 1] = true;
@@ -380,14 +378,13 @@ pub(crate) fn extension_config_dump(mcx: Mcx<'_>, tableoid: Oid, wherecond: &[u8
             &mut cond_isnull,
         )
     };
-    let new_condition;
-    if cond_isnull {
+    
+    let new_condition = if cond_isnull {
         if array_length != 0 {
             return Err(PgError::error("extconfig and extcondition arrays do not match").into());
         }
         let (elmlen, elmbyval, elmalign) = builtin_array_meta(TEXTOID);
-        new_condition =
-            arrayfuncs::construct_array(mcx, &[cond_elem], TEXTOID, elmlen, elmbyval, elmalign)?;
+        arrayfuncs::construct_array(mcx, &[cond_elem], TEXTOID, elmlen, elmbyval, elmalign)?
     } else {
         let a = detoast_array_datum(mcx, cond_datum)?;
         if arrayfuncs::arr_ndim(&a) != 1
@@ -406,9 +403,8 @@ pub(crate) fn extension_config_dump(mcx: Mcx<'_>, tableoid: Oid, wherecond: &[u8
             None => dvalues.push(cond_elem),
         }
         let (elmlen, elmbyval, elmalign) = builtin_array_meta(TEXTOID);
-        new_condition =
-            arrayfuncs::construct_array(mcx, &dvalues, TEXTOID, elmlen, elmbyval, elmalign)?;
-    }
+        arrayfuncs::construct_array(mcx, &dvalues, TEXTOID, elmlen, elmbyval, elmalign)?
+    };
     repl_val[Anum_pg_extension_extcondition as usize - 1] =
         Datum::from_usize(new_condition.as_ptr() as usize);
     repl_repl[Anum_pg_extension_extcondition as usize - 1] = true;

@@ -698,7 +698,7 @@ fn numbers(output: &Output, name: &str) -> Vec<u64> {
     assert!(output.stdout.len().is_multiple_of(8));
     output
         .stdout
-        .chunks_exact(8)
+        .as_chunks::<8>().0
         .map(|bytes| u64::from_le_bytes(bytes.try_into().unwrap()))
         .collect()
 }

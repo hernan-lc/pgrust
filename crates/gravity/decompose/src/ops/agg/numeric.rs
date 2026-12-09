@@ -531,7 +531,7 @@ pub(super) fn const_mantissa(data: &[u8]) -> Option<(i64, u32)> {
         h & 0xC000 == 0x4000
     };
     let mut m: i128 = 0;
-    for (i, d) in data.get(first..)?.chunks_exact(2).enumerate() {
+    for (i, d) in data.get(first..)?.as_chunks::<2>().0.iter().enumerate() {
         let d = u16::from_le_bytes([d[0], d[1]]) as i128;
         if d > 9999 {
             return None;

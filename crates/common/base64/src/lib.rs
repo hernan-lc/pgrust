@@ -75,8 +75,8 @@ pub fn pg_b64_decode(src: &[u8], len: i32, dst: &mut [u8], dstlen: i32) -> i32 {
             return error(dst, dstlen);
         }
 
-        let b: i32;
-        if c == b'=' {
+        
+        let b: i32 = if c == b'=' {
             if end == 0 {
                 if pos == 2 {
                     end = 1;
@@ -86,7 +86,7 @@ pub fn pg_b64_decode(src: &[u8], len: i32, dst: &mut [u8], dstlen: i32) -> i32 {
                     return error(dst, dstlen);
                 }
             }
-            b = 0;
+            0
         } else {
             // C `char` may be signed: bytes >= 0x80 fail the c > 0 test.
             let c = c as i8 as i32;
@@ -98,8 +98,8 @@ pub fn pg_b64_decode(src: &[u8], len: i32, dst: &mut [u8], dstlen: i32) -> i32 {
             if lu < 0 {
                 return error(dst, dstlen);
             }
-            b = lu;
-        }
+            lu
+        };
         buf = (buf << 6).wrapping_add(b as u32);
         pos += 1;
         if pos == 4 {

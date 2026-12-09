@@ -284,7 +284,7 @@ static POW10: [u128; NUM_DIGITS + 1] = {
 fn num_scaled(h: &NumHead<'_>) -> u128 {
     let mut acc: u128 = 0;
     let mut exp = 4 * h.weight + h.dscale as i32; // the power of ten of the current base-10000 digit in the scaled integer
-    for c in h.digits.chunks_exact(2) {
+    for c in h.digits.as_chunks::<2>().0 {
         let d = u16::from_ne_bytes([c[0], c[1]]) as u128;
         if exp >= 0 {
             acc = acc.wrapping_add(d.wrapping_mul(POW10[exp as usize]));

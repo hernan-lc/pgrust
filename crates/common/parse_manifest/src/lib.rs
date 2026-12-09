@@ -710,7 +710,7 @@ fn hexdecode_string(input: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     let mut result = Vec::with_capacity(input.len() / 2);
-    for pair in input.chunks_exact(2) {
+    for pair in input.as_chunks::<2>().0 {
         let n1 = hexdecode_char(pair[0])?;
         let n2 = hexdecode_char(pair[1])?;
         result.push(n1 * 16 + n2);

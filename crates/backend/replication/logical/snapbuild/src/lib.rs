@@ -434,20 +434,20 @@ impl SnapBuild {
             xlrec.combocid,
         );
 
-        let cid: CommandId;
-        if xlrec.cmin != InvalidCommandId && xlrec.cmax != InvalidCommandId {
-            cid = xlrec.cmin.max(xlrec.cmax);
+        
+        let cid: CommandId = if xlrec.cmin != InvalidCommandId && xlrec.cmax != InvalidCommandId {
+            xlrec.cmin.max(xlrec.cmax)
         } else if xlrec.cmax != InvalidCommandId {
-            cid = xlrec.cmax;
+            xlrec.cmax
         } else if xlrec.cmin != InvalidCommandId {
-            cid = xlrec.cmin;
+            xlrec.cmin
         } else {
             elog(
                 ERROR,
                 "xl_heap_new_cid record without a valid CommandId".to_string(),
             )?;
             unreachable!();
-        }
+        };
 
         rb.add_new_command_id(xid, lsn, cid + 1)
     }

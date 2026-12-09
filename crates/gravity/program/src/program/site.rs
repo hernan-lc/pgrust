@@ -122,7 +122,7 @@ pub mod table_fn {
     /// The cells `put_cells` wrote; `None` for an argument it did not write.
     pub fn cells(arg: &[u8]) -> Option<Vec<u16>> {
         arg.len().is_multiple_of(2).then(|| {
-            arg.chunks_exact(2)
+            arg.as_chunks::<2>().0.iter()
                 .map(|c| u16::from_le_bytes([c[0], c[1]]))
                 .collect()
         }) // alloc: Program

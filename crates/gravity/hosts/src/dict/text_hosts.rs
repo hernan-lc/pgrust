@@ -3814,7 +3814,7 @@ fn payload_walk(
     let delta = matches!(d.charlen_form(), pgrc_format::dict::DictCharLenForm::Delta);
     // D3887 (C9): an entry is a checked index read and the callee's fingerprint, tens of ns: a `batch` loop
     let mut step = cancelpoll::step("text_hosts payload_walk: a resident payload's entries walked");
-    for (code, rec) in index.chunks_exact(INDEX_ENTRY).enumerate() {
+    for (code, rec) in index.as_chunks::<INDEX_ENTRY>().0.iter().enumerate() {
         step.batch(code)?;
         let off = u32::from_le_bytes([rec[0], rec[1], rec[2], rec[3]]) as usize;
         let len = u32::from_le_bytes([rec[4], rec[5], rec[6], rec[7]]);

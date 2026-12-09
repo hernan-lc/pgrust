@@ -114,8 +114,10 @@ pub fn get_attstatsslot<'mcx>(
         let mut numbers: PgVec<'mcx, f32> = mcx::vec_with_capacity_in(mcx, narrayelem as usize)?;
         numbers.extend(
             data[..narrayelem as usize * 4]
-                .chunks_exact(4)
-                .map(|b| f32::from_ne_bytes(b.try_into().unwrap())),
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_ne_bytes(*b)),
         );
         sslot.numbers = numbers;
         drop(statarray);

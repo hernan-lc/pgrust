@@ -304,7 +304,7 @@ pub fn FileStartBufferRead(file: File, offset: i64, buffer: i32) -> PgResult<boo
     Ok(aio_seams::uring_buf_read::call(raw, offset, buffer))
 }
 
-#[allow(clippy::absurd_extreme_comparisons)] // PG_O_DIRECT is 0 where the platform has no O_DIRECT; the C guard stays.
+#[allow(clippy::absurd_extreme_comparisons, clippy::bad_bit_mask)] // PG_O_DIRECT is 0 where the platform has no O_DIRECT; the C guard stays.
 pub fn FileWriteback(file: File, offset: i64, nbytes: i64, wait_event_info: u32) -> PgResult<()> {
     let file = file.0;
     debug_assert!(with_fd(|fd| vfd::FileIsValid(fd, file)));

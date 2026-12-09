@@ -908,12 +908,12 @@ fn match_rowcompare_to_indexcol<'mcx>(
 
     // Match on operator opfamily membership, not the RowCompareExpr's own
     // opfamilies (reverse-sort families make those a matter of chance).
-    let var_on_left;
-    if match_index_to_operand(run, leftop, indexcol, index)?
+    
+    let var_on_left = if match_index_to_operand(run, leftop, indexcol, index)?
         && !vars::pull_varnos(run.mcx, rightop)?.is_member(index_relid as i32)
         && !clauses::contain_volatile_functions(rightop)?
     {
-        var_on_left = true;
+        true
     } else if match_index_to_operand(run, rightop, indexcol, index)?
         && !vars::pull_varnos(run.mcx, leftop)?.is_member(index_relid as i32)
         && !clauses::contain_volatile_functions(leftop)?
@@ -922,10 +922,10 @@ fn match_rowcompare_to_indexcol<'mcx>(
         if expr_op == 0 {
             return Ok(None);
         }
-        var_on_left = false;
+        false
     } else {
         return Ok(None);
-    }
+    };
 
     match lsyscache::run_memo::get_op_opfamily_strategy(run, expr_op, opfamily)? {
         1 | 2 | 4 | 5 => {
@@ -1781,12 +1781,12 @@ fn match_clause_to_ordering_op<'mcx>(
         return Ok(None);
     }
 
-    let commuted;
-    if match_index_to_operand(run, leftop, indexcol, index)?
+    
+    let commuted = if match_index_to_operand(run, leftop, indexcol, index)?
         && !vars::contain_var_clause(rightop)?
         && !clauses::contain_volatile_functions(rightop)?
     {
-        commuted = false;
+        false
     } else if match_index_to_operand(run, rightop, indexcol, index)?
         && !vars::contain_var_clause(leftop)?
         && !clauses::contain_volatile_functions(leftop)?
@@ -1795,10 +1795,10 @@ fn match_clause_to_ordering_op<'mcx>(
         if expr_op == 0 {
             return Ok(None);
         }
-        commuted = true;
+        true
     } else {
         return Ok(None);
-    }
+    };
 
     let sortfamily = lsyscache::run_memo::get_op_opfamily_sortfamily(run, expr_op, opfamily)?;
     if sortfamily != pk_opfamily {

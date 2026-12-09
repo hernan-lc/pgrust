@@ -153,10 +153,9 @@ fn scan_quals<'p>(facts: &dyn Facts, stmt: &PlannedStmt<'_>, node: Node<'p>) -> 
         (s.scan.scanrelid, None)
     } else if let Some(s) = node.as_index_scan() {
         (s.scan.scanrelid, Some(&s.indexqualorig))
-    } else if let Some(s) = node.as_bitmap_heap_scan() {
-        (s.scan.scanrelid, Some(&s.bitmapqualorig))
     } else {
-        return None;
+        let s = node.as_bitmap_heap_scan()?;
+        (s.scan.scanrelid, Some(&s.bitmapqualorig))
     };
     let relid = (scanrelid as usize)
         .checked_sub(1)

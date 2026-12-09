@@ -1285,11 +1285,11 @@ fn SummarizeXlogRecord(xlogreader: &XLogReaderState<'_>) -> PgResult<Option<bool
     let info = xlogreader.XLogRecGetInfo() & !XLR_INFO_MASK;
     let data = xlogreader.XLogRecGetData();
 
-    let record_wal_level: i32;
-    if info == XLOG_CHECKPOINT_REDO {
+    
+    let record_wal_level: i32 = if info == XLOG_CHECKPOINT_REDO {
         // Payload is wal_level (int) at the time the record was written.
         require_record_len(data, 4, "XLOG_CHECKPOINT_REDO", "SummarizeXlogRecord")?;
-        record_wal_level = i32::from_ne_bytes(data[0..4].try_into().unwrap());
+        i32::from_ne_bytes(data[0..4].try_into().unwrap())
     } else if info == XLOG_CHECKPOINT_SHUTDOWN {
         require_record_len(
             data,
@@ -1298,18 +1298,18 @@ fn SummarizeXlogRecord(xlogreader: &XLogReaderState<'_>) -> PgResult<Option<bool
             "SummarizeXlogRecord",
         )?;
         let ckpt = controldata_utils::CheckPoint::from_bytes(data);
-        record_wal_level = ckpt.wal_level;
+        ckpt.wal_level
     } else if info == XLOG_PARAMETER_CHANGE {
         // xl_parameter_change: wal_level is the sixth int.
         require_record_len(data, 24, "XLOG_PARAMETER_CHANGE", "SummarizeXlogRecord")?;
-        record_wal_level = i32::from_ne_bytes(data[20..24].try_into().unwrap());
+        i32::from_ne_bytes(data[20..24].try_into().unwrap())
     } else if info == XLOG_END_OF_RECOVERY {
         // xl_end_of_recovery: TimestampTz (8), TLI (4), PrevTLI (4), wal_level.
         require_record_len(data, 20, "XLOG_END_OF_RECOVERY", "SummarizeXlogRecord")?;
-        record_wal_level = i32::from_ne_bytes(data[16..20].try_into().unwrap());
+        i32::from_ne_bytes(data[16..20].try_into().unwrap())
     } else {
         return Ok(None);
-    }
+    };
 
     Ok(Some(record_wal_level == WAL_LEVEL_MINIMAL))
 }

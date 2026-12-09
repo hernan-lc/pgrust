@@ -68,6 +68,7 @@ static SPAN: AtomicI32 = AtomicI32::new(0);
 /// What the blocks reservation was given at `reserve` (huge-page advice, core exclusion), which a release's fresh
 /// mapping must be given again.
 static BLOCKS_THP: AtomicBool = AtomicBool::new(false);
+#[allow(dead_code)] // stored only by the cfg(target_os = "linux") exclude_from_core; the release-side load is linux-gated too
 static BLOCKS_NODUMP: AtomicBool = AtomicBool::new(false);
 static ACTIVE_BUFFERS: AtomicI32 = AtomicI32::new(0);
 

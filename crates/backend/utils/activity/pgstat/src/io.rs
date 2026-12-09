@@ -72,7 +72,7 @@ pub struct PgStat_IO {
     pub stats: [PgStat_BktypeIO; BACKEND_NUM_TYPES],
 }
 
-const IO_STATS_ZERO: PgStat_IO = PgStat_IO {
+static IO_STATS_ZERO: PgStat_IO = PgStat_IO {
     stat_reset_timestamp: 0,
     stats: [BKTYPE_IO_ZERO; BACKEND_NUM_TYPES],
 };

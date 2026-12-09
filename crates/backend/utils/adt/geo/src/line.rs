@@ -151,9 +151,9 @@ pub fn line_interpt(l1: &LINE, l2: &LINE) -> PgResult<Option<Point>> {
 // Identical lines report as parallel ("no intersection"), as C.
 pub fn line_interpt_line(result: Option<&mut Point>, l1: &LINE, l2: &LINE) -> PgResult<bool> {
     let x;
-    let y;
+    
 
-    if !FPzero(l1.B) {
+    let y = if !FPzero(l1.B) {
         if FPeq(l2.A, float8_mul(l1.A, float8_div(l2.B, l1.B)?)?) {
             return Ok(false);
         }
@@ -162,7 +162,7 @@ pub fn line_interpt_line(result: Option<&mut Point>, l1: &LINE, l2: &LINE) -> Pg
             float8_mi(float8_mul(l1.B, l2.C)?, float8_mul(l2.B, l1.C)?)?,
             float8_mi(float8_mul(l1.A, l2.B)?, float8_mul(l2.A, l1.B)?)?,
         )?;
-        y = float8_div(-float8_pl(float8_mul(l1.A, x)?, l1.C)?, l1.B)?;
+        float8_div(-float8_pl(float8_mul(l1.A, x)?, l1.C)?, l1.B)?
     } else if !FPzero(l2.B) {
         if FPeq(l1.A, float8_mul(l2.A, float8_div(l1.B, l2.B)?)?) {
             return Ok(false);
@@ -172,10 +172,10 @@ pub fn line_interpt_line(result: Option<&mut Point>, l1: &LINE, l2: &LINE) -> Pg
             float8_mi(float8_mul(l2.B, l1.C)?, float8_mul(l1.B, l2.C)?)?,
             float8_mi(float8_mul(l2.A, l1.B)?, float8_mul(l1.A, l2.B)?)?,
         )?;
-        y = float8_div(-float8_pl(float8_mul(l2.A, x)?, l2.C)?, l2.B)?;
+        float8_div(-float8_pl(float8_mul(l2.A, x)?, l2.C)?, l2.B)?
     } else {
         return Ok(false);
-    }
+    };
 
     // -0 flushed to 0 (geo_ops.c:1349).
     let x = if x == 0.0 { 0.0 } else { x };

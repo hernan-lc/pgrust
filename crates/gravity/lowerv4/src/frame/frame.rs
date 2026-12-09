@@ -370,7 +370,7 @@ pub fn pipeline_fns_in<'m>(
                 name,
                 node,
                 m,
-                Some(Some(j).filter(|_| staged)),
+                Some(staged.then_some(j)),
                 mcx,
             );
             (

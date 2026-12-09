@@ -170,12 +170,12 @@ fn popcount_masked_optimized(buf: &[u8], mask: u8) -> u64 {
 #[inline]
 fn words_then_tail(buf: &[u8], mask64: u64) -> u64 {
     let mut popcnt = 0u64;
-    let mut chunks = buf.chunks_exact(8);
-    for w in &mut chunks {
-        popcnt += (u64::from_ne_bytes(w.try_into().unwrap()) & mask64).count_ones() as u64;
+    let (chunks, rem) = buf.as_chunks::<8>();
+    for w in chunks {
+        popcnt += (u64::from_ne_bytes(*w) & mask64).count_ones() as u64;
     }
     let mask = mask64 as u8;
-    for &b in chunks.remainder() {
+    for &b in rem {
         popcnt += PG_NUMBER_OF_ONES[(b & mask) as usize] as u64;
     }
     popcnt

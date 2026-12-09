@@ -1027,7 +1027,7 @@ fn hook_log(path: &Path, mode: &str, pairs: usize) {
     let log = fs::read_to_string(path).unwrap();
     let lines: Vec<_> = log.lines().collect();
     assert_eq!(lines.len(), pairs * 2, "{mode}: {log}");
-    for events in lines.chunks_exact(2) {
+    for events in lines.as_chunks::<2>().0 {
         let add: Vec<_> = events[0].split('\t').collect();
         let remove: Vec<_> = events[1].split('\t').collect();
         assert_eq!(add.len(), 3);

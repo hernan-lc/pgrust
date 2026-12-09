@@ -545,7 +545,7 @@ pub(crate) fn getRecoveryStopReason() -> String {
             format!("{pos} LSN {}\n", lsn_fmt(STOP_LSN.load(Relaxed)))
         }
         RecoveryTargetType::Name => {
-            format!("at restore point \"{}\"", &*STOP_NAME.lock().unwrap())
+            format!("at restore point \"{}\"", *STOP_NAME.lock().unwrap())
         }
         RecoveryTargetType::Immediate => "reached consistency".to_string(),
         RecoveryTargetType::Unset => "no recovery target specified".to_string(),

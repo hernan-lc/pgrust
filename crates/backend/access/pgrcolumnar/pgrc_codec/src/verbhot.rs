@@ -96,11 +96,11 @@ fn vh_full_byval<const W: usize>(
     let signed = ctx.flags & STREAMF_SIGNED != 0;
     let dst = &mut out.datums[..n];
     if W == 8 || !signed {
-        for (o, c) in dst.iter_mut().zip(body.chunks_exact(W)) {
+        for (o, c) in dst.iter_mut().zip(body.as_chunks::<W>().0.iter()) {
             *o = read_le_w::<W>(c);
         }
     } else {
-        for (o, c) in dst.iter_mut().zip(body.chunks_exact(W)) {
+        for (o, c) in dst.iter_mut().zip(body.as_chunks::<W>().0.iter()) {
             *o = extend_word(read_le_w::<W>(c), W as u8, true);
         }
     }
@@ -125,11 +125,11 @@ fn vh_narrow_byval<const W: usize, T: NarrowInt>(
     let signed = ctx.flags & STREAMF_SIGNED != 0;
     let dst = &mut out[..n];
     if W >= T::WIDTH || !signed {
-        for (o, c) in dst.iter_mut().zip(body.chunks_exact(W)) {
+        for (o, c) in dst.iter_mut().zip(body.as_chunks::<W>().0.iter()) {
             *o = T::of_word(read_le_w::<W>(c));
         }
     } else {
-        for (o, c) in dst.iter_mut().zip(body.chunks_exact(W)) {
+        for (o, c) in dst.iter_mut().zip(body.as_chunks::<W>().0.iter()) {
             *o = T::of_word(extend_word(read_le_w::<W>(c), W as u8, true));
         }
     }

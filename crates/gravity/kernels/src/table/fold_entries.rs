@@ -752,7 +752,7 @@ crate::contract::host! {
             return bare("agg_cascade: a tag word past the record's keys");
         }
         let mut best: Option<(&Owned, u64, usize)> = None;
-        for p in parents.chunks_exact(2) {
+        for p in parents.as_chunks::<2>().0 {
             let r = consumed(ctx, p[0] as usize);
             if r.is_null() || table_kind(r) != TABLE_OWNED || Owned::view(r).batched() {
                 return unsupported(UNSUPPORTED_SCRATCH);

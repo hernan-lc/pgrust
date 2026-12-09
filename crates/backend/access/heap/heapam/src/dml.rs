@@ -3304,11 +3304,11 @@ pub fn heap_update(
         let np = newpin.as_ref().expect("new page is pinned");
         visibilitymap::visibilitymap_pin(relation, np.block_number(), &mut vmb_new)?;
     }
-    let unlock_vmbuffer;
-    let unlock_vmbuffer_new;
+    
+    
     let mut vmbuffer_modified = false;
     let mut vmbuffer_new_modified = false;
-    if clear_all_visible && clear_all_visible_new && vmb_new.buffer() == vmb.buffer() {
+    let (unlock_vmbuffer, unlock_vmbuffer_new) = if clear_all_visible && clear_all_visible_new && vmb_new.buffer() == vmb.buffer() {
         // The more complicated case: both the new and old heap pages are
         // all-visible and both their VM bits are on the same page of the VM,
         // so a single VM buffer is registered as HEAP_UPDATE_BLKREF_VM_NEW.
@@ -3316,8 +3316,7 @@ pub fn heap_update(
         // twice -- once for each heap block's VM bits. The old VM buffer is
         // neither locked nor modified on its own.
         bufmgr_seams::lock_buffer::call(vmb_new.buffer(), BUFFER_LOCK_EXCLUSIVE)?;
-        unlock_vmbuffer = false;
-        unlock_vmbuffer_new = true;
+        (false, true)
     } else {
         // In all the remaining cases, at most one heap block's VM bits are
         // cleared per VM page. When both pages need different VM pages
@@ -3339,9 +3338,8 @@ pub fn heap_update(
         for v in vmbuffers.into_iter().flatten() {
             bufmgr_seams::lock_buffer::call(v.buffer(), BUFFER_LOCK_EXCLUSIVE)?;
         }
-        unlock_vmbuffer = clear_all_visible;
-        unlock_vmbuffer_new = clear_all_visible_new;
-    }
+        (clear_all_visible, clear_all_visible_new)
+    };
 
     // heapam.c:4220 START_CRIT_SECTION() .. :4343 END.
     CritSection::run(|| {

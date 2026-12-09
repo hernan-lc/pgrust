@@ -529,8 +529,10 @@ fn put_words(head: &[u8], prev: &[u8], masks: &[u64], out: &mut memledger::Charg
     let (mut at, mut pair) = (0, 0u8);
     // bounded("key-columns: one per 8-byte head word of a sort run row, a few words per column of at most MaxTupleAttributeNumber (1664) columns; a word coded each, PG polls no deeper")
     for (i, ((w, p), &m)) in head
-        .chunks_exact(8)
-        .zip(prev.chunks_exact(8))
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .zip(prev.as_chunks::<8>().0)
         .zip(masks)
         .enumerate()
     {
@@ -567,8 +569,8 @@ fn get_words(enc: &[u8], dst: &mut [u8], prev: &[u8], masks: &[u64]) -> Result<O
     let mut at = tags;
     // bounded("key-columns: one per 8-byte head word of a sort run row, a few words per column of at most MaxTupleAttributeNumber (1664) columns; a word decoded each, PG polls no deeper")
     for (i, ((d, p), &m)) in dst
-        .chunks_exact_mut(8)
-        .zip(prev.chunks_exact(8))
+        .as_chunks_mut::<8>().0.iter_mut()
+        .zip(prev.as_chunks::<8>().0)
         .zip(masks)
         .enumerate()
     {

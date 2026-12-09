@@ -45,7 +45,7 @@ fn main() {
     std::io::stdin().read_to_end(&mut input).unwrap();
     assert_eq!(input.len() % 8, 0);
     let mut output = std::io::BufWriter::new(std::io::stdout().lock());
-    for record in input.chunks_exact(8) {
+    for record in input.as_chunks::<8>().0 {
         let inst = u32::from_le_bytes(record[..4].try_into().unwrap());
         let mnem = u32::from_le_bytes(record[4..].try_into().unwrap());
         assert_ne!(mnem, 0);

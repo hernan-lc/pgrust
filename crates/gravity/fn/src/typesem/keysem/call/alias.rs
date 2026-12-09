@@ -177,13 +177,12 @@ pub(super) fn one_call(body: Node<'_>, ret: Oid) -> Option<(Oid, [u8; 2])> {
             return None;
         }
         (e.funcid, e.funcresulttype, e.inputcollid, &e.args)
-    } else if let Some(e) = body.as_op_expr() {
+    } else {
+        let e = body.as_op_expr()?;
         if e.opretset {
             return None;
         }
         (e.opfuncid, e.opresulttype, e.inputcollid, &e.args)
-    } else {
-        return None;
     };
     if fid == 0 || rt != ret || coll != 0 || args.len() != 2 {
         return None;

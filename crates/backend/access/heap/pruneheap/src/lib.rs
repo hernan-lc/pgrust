@@ -948,7 +948,7 @@ pub fn heap_page_prune_execute(
     let mut pm = unsafe { PageMut::from_raw(page_ptr) };
     let page = unsafe { PageRef::from_raw(page_ptr) };
 
-    for pair in redirected.chunks_exact(2) {
+    for pair in redirected.as_chunks::<2>().0 {
         let (fromoff, tooff) = (pair[0], pair[1]);
         let mut fromlp = page.item_id(fromoff);
         #[cfg(debug_assertions)]

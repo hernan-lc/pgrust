@@ -98,7 +98,7 @@ unsafe fn span(
         core::ptr::copy_nonoverlapping(row(j), dst, rb);
         // the copy stays where it is: its slot's offset moves by the row's shift
         let shift = (j as i64 - at as i64) * rb as i64;
-        for so in vars.chunks_exact(2).map(|cs| cs[1] as usize) {
+        for so in vars.as_chunks::<2>().0.iter().map(|cs| cs[1] as usize) {
             let slot = dst.add(so);
             if (slot as *const u32).read_unaligned() != 0 {
                 let off = (slot.add(4) as *const u32).read_unaligned() as i64 + shift;

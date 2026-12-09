@@ -52,11 +52,10 @@ pub struct LogicalColHash {
 #[cfg(test)]
 fn row_digest(seed: u64, bytes: &[u8]) -> u64 {
     let mut acc = fold64(seed, bytes.len() as u64);
-    let mut chunks = bytes.chunks_exact(8);
-    for c in &mut chunks {
-        acc = fold64(acc, u64::from_le_bytes(c.try_into().expect("len 8")));
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for c in chunks {
+        acc = fold64(acc, u64::from_le_bytes(*c));
     }
-    let rem = chunks.remainder();
     if !rem.is_empty() {
         let mut w = [0u8; 8];
         w[..rem.len()].copy_from_slice(rem);

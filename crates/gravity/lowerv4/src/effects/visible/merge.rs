@@ -184,7 +184,7 @@ fn pipe_given(
                 && keys.iter().all(|x| sys(x.opno) && q(x.value))
                 && all(recheck)
         }
-        Source::Values { lists, .. } => lists.iter().all(|row| row.as_list().is_some_and(&all)),
+        Source::Values { lists, .. } => lists.iter().all(|row| row.as_list().is_some_and(all)),
         Source::Bitmap { plan, recheck, .. } => {
             vals.is_none()
                 && crate::effects::bitmap_all(plan, &|i, k, _| builtin_ix(gx, i, k))

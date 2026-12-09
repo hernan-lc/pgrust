@@ -83,7 +83,7 @@ fn pagemap(at: usize, pages: usize) -> Vec<u64> {
     f.seek(SeekFrom::Start((at / page() * 8) as u64)).unwrap();
     let mut b = vec![0u8; pages * 8];
     f.read_exact(&mut b).unwrap();
-    b.chunks_exact(8)
+    b.as_chunks::<8>().0
         .map(|c| u64::from_le_bytes(c.try_into().unwrap()))
         .collect()
 }
