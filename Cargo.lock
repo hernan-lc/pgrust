@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "acl_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "aclchk"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_acl",
@@ -67,7 +67,7 @@ dependencies = [
 
 [[package]]
 name = "aclchk_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -92,7 +92,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "adt_acl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "aclchk_seams",
@@ -152,7 +152,6 @@ dependencies = [
  "datum",
  "mbutils",
  "mcx",
- "types_core",
  "types_error",
  "types_fmgr",
  "varlena",
@@ -169,7 +168,6 @@ dependencies = [
  "pqformat",
  "scalar_seams",
  "stringinfo",
- "types_core",
  "types_error",
  "types_fmgr",
  "varlena",
@@ -287,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "adt_enum"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayfuncs",
  "datum",
@@ -410,6 +408,7 @@ dependencies = [
  "types_array",
  "types_core",
  "types_error",
+ "types_error_ext",
  "types_fmgr",
  "types_nodes",
 ]
@@ -1017,7 +1016,6 @@ dependencies = [
  "guc_tables",
  "hashfn",
  "heaptuple",
- "libc",
  "localtime",
  "mbutils",
  "mcx",
@@ -1199,7 +1197,6 @@ dependencies = [
  "guc_tables",
  "hashfn",
  "hyperloglog",
- "libc",
  "mcx",
  "pg_clock",
  "pg_strong_random",
@@ -1299,7 +1296,7 @@ dependencies = [
 
 [[package]]
 name = "aggregatecmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -1325,18 +1322,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ahash"
-version = "0.8.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75"
-dependencies = [
- "cfg-if",
- "once_cell",
- "version_check",
- "zerocopy",
-]
-
-[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1347,7 +1332,7 @@ dependencies = [
 
 [[package]]
 name = "aio_core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "bufmgr_seams",
@@ -1381,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "aio_funcs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_core",
  "datum",
@@ -1399,7 +1384,7 @@ dependencies = [
 
 [[package]]
 name = "aio_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -1407,7 +1392,7 @@ dependencies = [
 
 [[package]]
 name = "aio_uring"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_core",
  "aio_seams",
@@ -1455,7 +1440,7 @@ dependencies = [
 
 [[package]]
 name = "allocarena"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "libc",
@@ -1479,11 +1464,14 @@ dependencies = [
 
 [[package]]
 name = "alp"
-version = "0.0.0"
+version = "0.1.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "alter_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "pg_depend",
@@ -1524,7 +1512,7 @@ dependencies = [
 
 [[package]]
 name = "amcheck"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_scalar",
  "bloomfilter",
@@ -1631,7 +1619,7 @@ checksum = "c3d036a3c4ab069c7b410a2ce876bd74808d2d0888a82667669f8e783a898bf1"
 
 [[package]]
 name = "archive"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "percentrepl",
  "types_error",
@@ -1711,12 +1699,12 @@ checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.3",
+ "syn 3.0.10",
 ]
 
 [[package]]
 name = "async_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -1740,7 +1728,7 @@ dependencies = [
 
 [[package]]
 name = "auth"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "auth_oauth",
@@ -1794,7 +1782,7 @@ dependencies = [
 
 [[package]]
 name = "auth_oauth"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "auth_sasl",
  "dfmgr",
@@ -1810,7 +1798,7 @@ dependencies = [
 
 [[package]]
 name = "auth_sasl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "mcx",
@@ -1847,7 +1835,7 @@ dependencies = [
 
 [[package]]
 name = "auth_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -1855,7 +1843,7 @@ dependencies = [
 
 [[package]]
 name = "auto_explain"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dfmgr",
  "elog",
@@ -1886,7 +1874,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "autoinc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog_namespace",
  "datum",
@@ -1908,7 +1896,7 @@ dependencies = [
 
 [[package]]
 name = "autovacuum"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "aio_seams",
@@ -1934,7 +1922,6 @@ dependencies = [
  "interrupt",
  "ipc",
  "latch",
- "libc",
  "libpq_pqsignal",
  "lmgr",
  "lmgr_proc",
@@ -1977,7 +1964,7 @@ dependencies = [
 
 [[package]]
 name = "autovacuum_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -1986,7 +1973,7 @@ dependencies = [
 
 [[package]]
 name = "auxjob"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "auxprocess",
  "backend_status",
@@ -2016,7 +2003,7 @@ dependencies = [
 
 [[package]]
 name = "auxprocess"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "backend_status_seams",
  "condition_variable_seams",
@@ -2037,7 +2024,7 @@ dependencies = [
 
 [[package]]
 name = "backend_progress"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "backend_progress_seams",
  "backend_status",
@@ -2047,7 +2034,7 @@ dependencies = [
 
 [[package]]
 name = "backend_progress_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -2056,7 +2043,7 @@ dependencies = [
 
 [[package]]
 name = "backend_startup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_secure",
  "be_secure_seams",
@@ -2097,7 +2084,7 @@ dependencies = [
 
 [[package]]
 name = "backend_status"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "autovacuum_seams",
@@ -2136,7 +2123,7 @@ dependencies = [
 
 [[package]]
 name = "backend_status_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -2145,7 +2132,7 @@ dependencies = [
 
 [[package]]
 name = "backup_copy"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "backup_copy_seams",
@@ -2161,7 +2148,7 @@ dependencies = [
 
 [[package]]
 name = "backup_copy_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -2170,7 +2157,7 @@ dependencies = [
 
 [[package]]
 name = "basebackup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_bool",
  "backend_progress",
@@ -2224,7 +2211,7 @@ dependencies = [
 
 [[package]]
 name = "basebackup_compress"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "compression",
  "crc32c",
@@ -2240,7 +2227,7 @@ dependencies = [
 
 [[package]]
 name = "basebackup_incremental"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "blkreftable",
@@ -2265,7 +2252,7 @@ dependencies = [
 
 [[package]]
 name = "basebackup_target"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "elog",
@@ -2282,7 +2269,7 @@ dependencies = [
 
 [[package]]
 name = "be_fsstubs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "be_fsstubs_seams",
@@ -2307,7 +2294,7 @@ dependencies = [
 
 [[package]]
 name = "be_fsstubs_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -2316,7 +2303,7 @@ dependencies = [
 
 [[package]]
 name = "be_gssapi_common"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "libc",
@@ -2326,7 +2313,7 @@ dependencies = [
 
 [[package]]
 name = "be_secure"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_gssapi_common",
  "be_secure_openssl",
@@ -2343,6 +2330,7 @@ dependencies = [
  "libc",
  "mcx",
  "miscinit_seams",
+ "pg_errno",
  "pgstat_seams",
  "postgres_seams",
  "pqcomm",
@@ -2358,7 +2346,7 @@ dependencies = [
 
 [[package]]
 name = "be_secure_common"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "elog",
@@ -2368,6 +2356,7 @@ dependencies = [
  "ipc_seams",
  "libc",
  "mcx",
+ "pg_errno",
  "pgstat_seams",
  "types_error",
  "waitevent_seams",
@@ -2376,7 +2365,7 @@ dependencies = [
 
 [[package]]
 name = "be_secure_openssl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_secure_common",
  "elog",
@@ -2390,6 +2379,7 @@ dependencies = [
  "openssl",
  "openssl-src",
  "openssl-sys",
+ "pg_errno",
  "pg_string",
  "postgres_seams",
  "pqcomm",
@@ -2401,7 +2391,7 @@ dependencies = [
 
 [[package]]
 name = "be_secure_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -2409,7 +2399,7 @@ dependencies = [
 
 [[package]]
 name = "bgjobs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "latch",
@@ -2424,7 +2414,7 @@ dependencies = [
 
 [[package]]
 name = "bgworker"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bgworker_seams",
  "elog",
@@ -2432,7 +2422,6 @@ dependencies = [
  "init_small",
  "ipc",
  "latch",
- "libc",
  "libpq_pqsignal",
  "lmgr_proc",
  "mcx",
@@ -2457,14 +2446,14 @@ dependencies = [
 
 [[package]]
 name = "bgworker_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "bgwriter"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "auxjob",
@@ -2482,7 +2471,6 @@ dependencies = [
  "interrupt",
  "ipc",
  "latch",
- "libc",
  "libpq_pqsignal",
  "lmgr_proc",
  "lwlock",
@@ -2537,7 +2525,7 @@ name = "blkreftable"
 version = "0.1.0"
 dependencies = [
  "crc32c",
- "hashbrown 0.14.5",
+ "hashbrown 0.17.1",
  "mcx",
  "types_core",
  "types_error",
@@ -2564,7 +2552,7 @@ dependencies = [
 
 [[package]]
 name = "bloom"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_regproc",
  "bufmgr",
@@ -2600,7 +2588,7 @@ dependencies = [
 
 [[package]]
 name = "bloom_build"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bloom",
  "bufmgr",
@@ -2635,7 +2623,7 @@ dependencies = [
 
 [[package]]
 name = "bootstrap"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bootstrap_seams",
  "catalog_heap",
@@ -2660,7 +2648,6 @@ dependencies = [
  "init_small",
  "ipc",
  "ipci_seams",
- "libc",
  "libpq_pqsignal",
  "lmgr_proc",
  "mcx",
@@ -2693,7 +2680,7 @@ dependencies = [
 
 [[package]]
 name = "bootstrap_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -2944,7 +2931,7 @@ dependencies = [
 
 [[package]]
 name = "btree_gin"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_date",
  "adt_datetime",
@@ -2971,7 +2958,7 @@ dependencies = [
 
 [[package]]
 name = "btree_gist"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_date",
  "adt_datetime",
@@ -3008,7 +2995,7 @@ dependencies = [
 
 [[package]]
 name = "bufmgr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_core",
  "aio_seams",
@@ -3078,7 +3065,7 @@ dependencies = [
 
 [[package]]
 name = "bufmgr_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -3171,6 +3158,7 @@ dependencies = [
  "pg_clock",
  "pgsync",
  "postgres_seams",
+ "test_registry",
  "types_error",
 ]
 
@@ -3185,7 +3173,7 @@ dependencies = [
 
 [[package]]
 name = "catalog"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog_seams",
  "datum",
@@ -3263,7 +3251,7 @@ dependencies = [
 
 [[package]]
 name = "catalog_heap"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "arrayfuncs",
@@ -3398,7 +3386,7 @@ dependencies = [
 
 [[package]]
 name = "catalog_index_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -3426,7 +3414,7 @@ dependencies = [
 
 [[package]]
 name = "catalog_namespace"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "cache_syscache",
@@ -3473,7 +3461,7 @@ dependencies = [
 
 [[package]]
 name = "catalog_objectaddress"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -3537,7 +3525,7 @@ dependencies = [
 
 [[package]]
 name = "catalog_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -3587,7 +3575,7 @@ dependencies = [
 
 [[package]]
 name = "catalog_storage_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -3667,7 +3655,7 @@ dependencies = [
 
 [[package]]
 name = "catcache_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -3716,7 +3704,7 @@ checksum = "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801"
 
 [[package]]
 name = "checkpointer"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "auxprocess",
@@ -3734,7 +3722,6 @@ dependencies = [
  "interrupt",
  "ipc",
  "latch",
- "libc",
  "libpq_pqsignal",
  "lmgr_proc",
  "lwlock",
@@ -3767,7 +3754,7 @@ dependencies = [
 
 [[package]]
 name = "checkpointer_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -3786,7 +3773,7 @@ dependencies = [
 
 [[package]]
 name = "citext"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_formatting",
  "datum",
@@ -3849,7 +3836,7 @@ dependencies = [
 
 [[package]]
 name = "clog"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "condition_variable_seams",
@@ -3892,7 +3879,7 @@ dependencies = [
 
 [[package]]
 name = "cluster_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -3922,7 +3909,7 @@ dependencies = [
 
 [[package]]
 name = "coerce"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "detoast",
@@ -3996,7 +3983,7 @@ dependencies = [
 
 [[package]]
 name = "combocid"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "combocid_seams",
  "heapam",
@@ -4010,7 +3997,7 @@ dependencies = [
 
 [[package]]
 name = "combocid_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -4020,7 +4007,7 @@ dependencies = [
 
 [[package]]
 name = "commands_alter"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -4069,7 +4056,7 @@ dependencies = [
 
 [[package]]
 name = "commands_amcmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "amapi",
  "cache_syscache",
@@ -4095,7 +4082,7 @@ dependencies = [
 
 [[package]]
 name = "commands_analyze"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_bool",
@@ -4197,7 +4184,6 @@ dependencies = [
  "relation_seams",
  "relcache_seams",
  "resowner",
- "rmgr",
  "s_lock_seams",
  "shmem",
  "sinval_seams",
@@ -4218,7 +4204,6 @@ dependencies = [
  "timestamp_seams",
  "transam",
  "transam_xlog",
- "transam_xlog_seams",
  "trigger_seams",
  "tupdesc",
  "typcache",
@@ -4231,7 +4216,6 @@ dependencies = [
  "types_rel",
  "types_scan",
  "types_slot",
- "types_snapshot",
  "types_storage",
  "types_tuple",
  "vacuum_seams",
@@ -4246,7 +4230,7 @@ dependencies = [
 
 [[package]]
 name = "commands_analyze_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -4397,7 +4381,7 @@ dependencies = [
 
 [[package]]
 name = "commands_constraint"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "execindexing",
@@ -4468,7 +4452,7 @@ dependencies = [
 
 [[package]]
 name = "commands_define"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_float",
  "adt_int8",
@@ -4485,7 +4469,7 @@ dependencies = [
 
 [[package]]
 name = "commands_dropcmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -4563,7 +4547,7 @@ dependencies = [
 
 [[package]]
 name = "commands_policy"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "catalog",
@@ -4607,7 +4591,7 @@ dependencies = [
 
 [[package]]
 name = "commands_publicationcmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -4664,7 +4648,7 @@ dependencies = [
 
 [[package]]
 name = "commands_tablespace"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -4713,158 +4697,72 @@ dependencies = [
 
 [[package]]
 name = "commands_vacuum"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
- "aclchk_seams",
- "adt_bool",
- "adt_float",
- "aio_seams",
  "async_seams",
- "autovacuum",
  "autovacuum_seams",
  "backend_progress",
- "backend_progress_seams",
- "backend_status_seams",
- "be_fsstubs_seams",
- "bufmgr",
  "bufmgr_seams",
  "catalog_index",
- "catalog_index_seams",
- "catalog_seams",
- "catalog_storage_seams",
  "clog",
  "cluster_seams",
- "combocid_seams",
  "commands_analyze_seams",
  "commands_define",
  "commit_ts",
- "commit_ts_seams",
- "condition_variable_seams",
- "controldata_utils",
  "datum",
- "dbcommands_seams",
- "deadlock_seams",
  "elog",
- "execreplication_seams",
- "exectuples",
- "executils",
  "explain",
- "fd",
  "fmgr_seams",
  "fp_contract",
- "freespace",
  "genam",
- "gram_core",
  "guc",
  "guc_file_seams",
  "guc_tables",
- "heapam_visibility",
  "heaptuple",
  "indexam",
- "indexcmds_seams",
  "init_small",
  "interrupt",
- "inval",
- "ipc_seams",
- "latch_seams",
  "lmgr",
- "lmgr_proc",
  "lmgr_seams",
  "lock",
- "lock_seams",
- "logical_seams",
- "logical_worker_seams",
  "lsyscache",
- "lwlock",
  "mbutils",
  "mcx",
  "miscinit",
  "miscinit_seams",
  "multixact",
- "multixact_seams",
  "namespace_seams",
  "nbtree",
- "origin_seams",
  "parallel_seams",
- "parse_expr",
- "parser_analyze",
- "parser_driver",
- "parser_seams",
  "parser_small1",
  "pg_clock",
  "pg_database",
- "pg_enum_seams",
  "pg_inherits",
- "pg_sema_seams",
  "pgrc_companion",
- "pgstat",
- "pgstat_seams",
- "planner",
- "pmsignal_seams",
  "postgres_seams",
- "predicate_seams",
  "procarray",
- "pruneheap_seams",
- "read_stream",
  "rel_vocab",
  "relation",
- "relation_seams",
  "relcache_seams",
- "resowner",
- "rewrite_handler",
- "rmgr",
- "s_lock_seams",
- "scan_fgram",
- "shmem",
- "sinval_seams",
- "smgr_seams",
- "snapbuild_seams",
  "snapmgr",
- "spi_seams",
- "subtrans",
- "sync_seams",
- "syncrep_seams",
  "syscache_seams",
  "table",
- "tableam",
  "tableam_seams",
  "tableam_vocab",
- "tablecmds_seams",
- "tcop_dest",
- "timeout_seams",
- "timestamp_seams",
- "transam",
- "transam_seams",
- "transam_xlog",
- "transam_xlog_seams",
- "trigger_seams",
- "typcache_seams",
  "types_core",
- "types_dest",
  "types_error",
  "types_guc",
  "types_nbtree",
  "types_nodes",
- "types_portal",
  "types_rel",
  "types_scan",
- "types_slot",
- "types_snapshot",
  "types_storage",
  "types_tuple",
  "vacuum_seams",
- "vacuumlazy",
  "varsup",
- "visibilitymap",
  "waitevent_seams",
- "walwriter",
  "xact",
- "xloginsert",
- "xloginsert_seams",
- "xlogreader",
- "xlogreader_seams",
- "xlogutils",
 ]
 
 [[package]]
@@ -4902,7 +4800,7 @@ dependencies = [
 
 [[package]]
 name = "commit_ts"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "commit_ts_seams",
@@ -4952,7 +4850,7 @@ dependencies = [
 
 [[package]]
 name = "commit_ts_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -4961,7 +4859,7 @@ dependencies = [
 
 [[package]]
 name = "compression"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pgstrcasecmp",
  "zstd",
@@ -4969,7 +4867,7 @@ dependencies = [
 
 [[package]]
 name = "condition_variable"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "condition_variable_seams",
  "init_small",
@@ -4991,7 +4889,7 @@ dependencies = [
 
 [[package]]
 name = "condition_variable_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -4999,7 +4897,7 @@ dependencies = [
 
 [[package]]
 name = "conffiles"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "conffiles_seams",
  "elog",
@@ -5009,7 +4907,7 @@ dependencies = [
 
 [[package]]
 name = "conffiles_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -5023,7 +4921,7 @@ checksum = "03efed02df0504d71e44bfd51d3329f401b8303a2fd14254acf05c95a0af0153"
 
 [[package]]
 name = "contrib_cube"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_float",
  "arrayfuncs",
@@ -5042,7 +4940,7 @@ dependencies = [
 
 [[package]]
 name = "contrib_earthdistance"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -5054,7 +4952,7 @@ dependencies = [
 
 [[package]]
 name = "contrib_lo"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_fsstubs",
  "datum",
@@ -5071,7 +4969,7 @@ dependencies = [
 
 [[package]]
 name = "contrib_seg"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_float",
  "datum",
@@ -5085,7 +4983,7 @@ dependencies = [
 
 [[package]]
 name = "controldata_utils"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32c",
  "elog",
@@ -5117,7 +5015,7 @@ dependencies = [
 
 [[package]]
 name = "conversioncmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -5142,12 +5040,10 @@ name = "copy_cmd"
 version = "0.1.0"
 dependencies = [
  "acl_seams",
- "aclchk_seams",
  "aio_seams",
  "arrayfuncs",
  "backend_progress",
  "clauses",
- "commands_analyze",
  "commands_define",
  "copy_seams",
  "datum",
@@ -5164,7 +5060,6 @@ dependencies = [
  "format_type",
  "guc_tables",
  "heapam",
- "heaptuple",
  "init_small",
  "latch",
  "libc",
@@ -5185,7 +5080,6 @@ dependencies = [
  "parse_collate",
  "parse_relation",
  "parser_small1",
- "pg_prng",
  "pgrc_am",
  "pgrc_front",
  "pgrc_ingest_par",
@@ -5234,7 +5128,7 @@ dependencies = [
 
 [[package]]
 name = "copy_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -5270,7 +5164,7 @@ dependencies = [
 
 [[package]]
 name = "cost_profile"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pgsync",
 ]
@@ -5484,7 +5378,7 @@ dependencies = [
 
 [[package]]
 name = "createas_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -5499,7 +5393,7 @@ dependencies = [
 
 [[package]]
 name = "crypt"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "auth_scram",
  "elog",
@@ -5539,7 +5433,7 @@ dependencies = [
 
 [[package]]
 name = "ct_carrier_mimalloc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "libmimalloc-sys",
@@ -5553,7 +5447,7 @@ checksum = "b365fabc795046672053e29c954733ec3b05e4be654ab130fe8f1f94d7051f35"
 
 [[package]]
 name = "datum"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "types_core",
@@ -5562,7 +5456,7 @@ dependencies = [
 
 [[package]]
 name = "dbcommands"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -5644,7 +5538,7 @@ dependencies = [
 
 [[package]]
 name = "dbcommands_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -5655,7 +5549,7 @@ dependencies = [
 
 [[package]]
 name = "dblink"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -5744,7 +5638,7 @@ dependencies = [
 
 [[package]]
 name = "deadlock"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "backend_status",
  "deadlock_seams",
@@ -5762,7 +5656,7 @@ dependencies = [
 
 [[package]]
 name = "deadlock_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -5782,7 +5676,7 @@ dependencies = [
 
 [[package]]
 name = "dependency_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "pg_depend",
@@ -5842,7 +5736,7 @@ dependencies = [
 
 [[package]]
 name = "dict_int"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -5869,7 +5763,7 @@ dependencies = [
 
 [[package]]
 name = "dict_xsyn"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -5926,7 +5820,7 @@ dependencies = [
 
 [[package]]
 name = "dsm_core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "fd",
@@ -5949,7 +5843,7 @@ dependencies = [
 
 [[package]]
 name = "dsm_registry"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dsm_core",
  "elog",
@@ -5992,7 +5886,7 @@ checksum = "252afb9ae5eaa683babdc6a068b3f5726eb19e05070c731f9b2a23a7c3e8ed34"
 
 [[package]]
 name = "elog"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog_seams",
  "error_small_seams",
@@ -6017,7 +5911,7 @@ dependencies = [
 
 [[package]]
 name = "elog_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -6069,7 +5963,7 @@ dependencies = [
 
 [[package]]
 name = "error_small_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -6140,7 +6034,7 @@ dependencies = [
 
 [[package]]
 name = "exec_hooks"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "execmain",
  "pgsync",
@@ -6229,7 +6123,6 @@ dependencies = [
  "executils",
  "fmgr_core",
  "guc_tables",
- "hashbrown 0.14.5",
  "hashfn",
  "heaptuple",
  "init_small",
@@ -6329,7 +6222,7 @@ dependencies = [
 
 [[package]]
 name = "execjunk"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "exectuples",
@@ -6434,7 +6327,7 @@ dependencies = [
 
 [[package]]
 name = "execreplication_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -6723,7 +6616,7 @@ dependencies = [
 
 [[package]]
 name = "extension_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "fmgr_core",
@@ -6735,7 +6628,7 @@ dependencies = [
 
 [[package]]
 name = "fastpath"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -6765,7 +6658,7 @@ dependencies = [
 
 [[package]]
 name = "fd"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "datum",
@@ -6806,11 +6699,12 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "loom",
+ "pg_errno",
 ]
 
 [[package]]
 name = "file_fdw"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "commands_analyze",
@@ -6846,7 +6740,7 @@ dependencies = [
 
 [[package]]
 name = "file_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -6992,7 +6886,7 @@ checksum = "00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b"
 
 [[package]]
 name = "foreigncmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -7037,7 +6931,7 @@ dependencies = [
 
 [[package]]
 name = "foreigncmds_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -7305,7 +7199,7 @@ dependencies = [
 
 [[package]]
 name = "fuzzgen"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "antithesis_sdk",
  "gram_core",
@@ -7320,7 +7214,7 @@ dependencies = [
 
 [[package]]
 name = "fuzzystrmatch"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayfuncs",
  "datum",
@@ -7378,7 +7272,7 @@ dependencies = [
 
 [[package]]
 name = "genam_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -7843,15 +7737,16 @@ dependencies = [
 
 [[package]]
 name = "gravity_abi"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cost_profile",
+ "test_registry",
  "types_error",
 ]
 
 [[package]]
 name = "gravity_backend"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cancelpoll",
  "fires",
@@ -7864,6 +7759,7 @@ dependencies = [
  "gravity_parallel",
  "gravity_program",
  "gravity_tpde",
+ "gravity_tpde_off",
  "gravity_wasm",
  "leader_tls",
  "mcx",
@@ -7871,12 +7767,13 @@ dependencies = [
  "pagegive",
  "pgsync",
  "postgres_seams",
+ "test_registry",
  "types_error",
 ]
 
 [[package]]
 name = "gravity_decompose"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocator-api2",
  "copyfuncs",
@@ -7892,6 +7789,7 @@ dependencies = [
  "pgsync",
  "readfuncs",
  "stack_depth_core",
+ "test_registry",
  "types_core",
  "types_error",
  "types_nodes",
@@ -7899,7 +7797,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_deps"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "l2cache",
@@ -7910,7 +7808,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_dict"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_like",
  "adt_regexp",
@@ -7923,13 +7821,14 @@ dependencies = [
  "regex",
  "regex_core",
  "regexp_alt",
+ "test_registry",
  "types_core",
  "wchar",
 ]
 
 [[package]]
 name = "gravity_driver"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocarena",
  "allocator-api2",
@@ -7948,12 +7847,13 @@ dependencies = [
  "pg_clock",
  "pgsync",
  "stack_depth_core",
+ "test_registry",
  "waiter",
 ]
 
 [[package]]
 name = "gravity_driver_rig"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocator-api2",
  "fires",
@@ -7972,7 +7872,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_entry_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -7985,7 +7885,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_exec"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocator-api2",
  "bufmgr_seams",
@@ -8063,6 +7963,7 @@ dependencies = [
  "tableam",
  "tableam_vocab",
  "tcop_dest",
+ "test_registry",
  "timeout_seams",
  "trigger",
  "tupdesc",
@@ -8086,7 +7987,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_expr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_date",
@@ -8144,6 +8045,7 @@ dependencies = [
  "sequence_seams",
  "stack_depth_core",
  "syscache_seams",
+ "test_registry",
  "tupdesc",
  "typcache",
  "typcache_seams",
@@ -8163,7 +8065,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_fn"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_acl",
@@ -8232,7 +8134,7 @@ dependencies = [
  "gravity_deps",
  "gravity_lint",
  "guc_tables",
- "hashbrown 0.14.5",
+ "hashbrown 0.17.1",
  "hashfn",
  "init_small",
  "inval",
@@ -8262,6 +8164,7 @@ dependencies = [
  "seams_init",
  "stringinfo",
  "syscache_seams",
+ "test_registry",
  "to_tsany",
  "tupdesc",
  "tuplestore",
@@ -8283,7 +8186,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_hosts"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_datetime",
@@ -8293,7 +8196,6 @@ dependencies = [
  "adt_numeric",
  "adt_regproc",
  "adt_scalar",
- "adt_timestamp",
  "aio_seams",
  "allocarena",
  "arrayfuncs",
@@ -8306,7 +8208,6 @@ dependencies = [
  "combocid_seams",
  "cost_profile",
  "datum",
- "detoast",
  "detoast_seams",
  "elog",
  "execexpr",
@@ -8343,7 +8244,6 @@ dependencies = [
  "heaptuple",
  "indexam",
  "indexam_seams",
- "indexcmds_seams",
  "init_small",
  "injection_point",
  "inval",
@@ -8405,7 +8305,6 @@ dependencies = [
  "resowner",
  "rewrite_manip",
  "rls_seams",
- "seam_core",
  "smgr_seams",
  "snapmgr",
  "snapmgr_seams",
@@ -8416,6 +8315,7 @@ dependencies = [
  "tableam_vocab",
  "tablesample",
  "test_boot",
+ "test_registry",
  "tidbitmap",
  "transam_seams",
  "transam_xlog",
@@ -8451,161 +8351,54 @@ dependencies = [
 
 [[package]]
 name = "gravity_hosts_it"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_datetime",
  "adt_float",
- "adt_jsonb",
- "adt_like",
- "adt_numeric",
- "adt_regproc",
- "adt_scalar",
  "adt_timestamp",
- "aio_seams",
- "arrayfuncs",
- "bufmgr",
- "bufmgr_seams",
- "catalog_heap",
- "catalog_seams",
- "coerce",
- "combocid_seams",
  "datum",
  "detoast",
- "detoast_seams",
  "elog",
- "execexpr",
- "execindexing",
- "execmain_seams",
- "execpartition",
- "execreplication_seams",
  "execscan",
  "exectuples",
  "executils",
  "fd",
- "fires",
- "fmgr_core",
- "fmgr_seams",
- "freespace_seams",
  "funcapi",
- "genam_seams",
  "gravity_abi",
  "gravity_decompose",
- "gravity_dict",
  "gravity_driver",
  "gravity_fn",
  "gravity_hosts",
  "gravity_kernels",
- "gravity_parallel",
- "gravity_program",
- "guc",
- "guc_seams",
  "guc_tables",
- "heapam",
- "heapam_visibility_seams",
- "heaptuple",
- "indexam",
  "indexcmds_seams",
  "init_small",
- "inval",
- "l2cache",
- "lmgr",
- "lmgr_seams",
- "lock_seams",
- "lsyscache",
- "matview_seams",
  "mbutils",
  "mcx",
  "memchr",
  "miscinit_seams",
- "multixact_seams",
- "nbtree",
  "nodefunctionscan",
- "nodemodifytable",
- "nodenamedtuplestorescan",
- "nodetablefuncscan",
- "objectaccess",
- "pagegive",
- "pairingheap",
- "partdesc",
- "pg_clock",
- "pg_inherits",
  "pg_locale",
- "pg_prng",
- "pg_strong_random",
- "pgrc_am",
- "pgrc_codec",
- "pgrc_format",
- "pgrc_meta",
- "pgrc_qa",
- "pgrc_read",
- "pgrc_scan",
- "pgrc_write",
- "pgstat",
- "pgstat_seams",
- "pgsync",
  "pgtz",
  "postgres_seams",
- "predicate_seams",
- "procarray_seams",
- "pruneheap",
- "pruneheap_seams",
  "queryenvironment",
- "readfuncs",
- "regex",
- "regex_core",
- "regexp_alt",
- "relation_seams",
- "relcache_seams",
- "resowner",
- "rewrite_manip",
- "rls_seams",
- "seam_core",
  "seams_init",
- "smgr_seams",
- "snapmgr",
- "snapmgr_seams",
  "syscache_seams",
- "table",
- "tableam",
- "tableam_vocab",
- "tablesample",
- "test_boot",
- "tidbitmap",
- "transam_seams",
- "trigger",
  "tupdesc",
- "tuplesort",
  "tuplestore",
- "typcache",
- "types_core",
  "types_error",
- "types_fmgr",
- "types_nbtree",
  "types_nodes",
  "types_portal",
- "types_rel",
- "types_relscan",
- "types_resowner",
- "types_scan",
  "types_slot",
- "types_snapshot",
- "types_storage",
- "types_trigger",
- "types_trigger_call",
  "types_tuple",
- "vfs",
- "visibilitymap",
- "waiter",
- "wchar",
  "xact_seams",
- "xloginsert_seams",
  "zstd",
 ]
 
 [[package]]
 name = "gravity_hosts_rig"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_datetime",
@@ -8758,24 +8551,26 @@ dependencies = [
 
 [[package]]
 name = "gravity_interp"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "gravity_abi",
  "gravity_ir",
+ "test_registry",
 ]
 
 [[package]]
 name = "gravity_ir"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocator-api2",
  "mcx",
  "memledger",
+ "test_registry",
 ]
 
 [[package]]
 name = "gravity_kernels"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cost_profile",
  "gravity_abi",
@@ -8784,11 +8579,12 @@ dependencies = [
  "gravity_kernels_rig",
  "gravity_program",
  "pg_locale_seams",
+ "test_registry",
 ]
 
 [[package]]
 name = "gravity_kernels_rig"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cost_profile",
  "gravity_abi",
@@ -8801,56 +8597,48 @@ dependencies = [
 
 [[package]]
 name = "gravity_lint"
-version = "0.0.0"
+version = "0.1.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "gravity_lower"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
- "adt_numeric",
- "adt_regexp",
  "coerce",
  "datum",
- "detoast_seams",
  "fires",
  "fmgr_core",
- "format_type",
  "gravity_abi",
  "gravity_backend",
  "gravity_decompose",
  "gravity_dict",
- "gravity_exec",
  "gravity_expr",
  "gravity_fn",
  "gravity_ir",
  "gravity_kernels",
  "gravity_lint",
  "gravity_program",
- "gravity_tpde",
  "leader_tls",
- "mbutils",
  "mcx",
  "miscinit_seams",
  "namespace_seams",
- "pg_locale",
  "pgsync",
  "postgres_seams",
- "regex_core",
  "syscache_seams",
- "tpde_disarm",
- "typcache",
+ "test_registry",
  "types_core",
  "types_error",
  "types_nodes",
  "types_portal",
- "types_storage",
  "types_tuple",
 ]
 
 [[package]]
 name = "gravity_lowerv4"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_numeric",
  "cancelpoll",
@@ -8868,6 +8656,9 @@ dependencies = [
  "gravity_ir",
  "gravity_kernels",
  "gravity_lower",
+ "gravity_lowerv4_kinds",
+ "gravity_lowerv4_memo",
+ "gravity_lowerv4_vocab",
  "gravity_program",
  "guc_seams",
  "init_small",
@@ -8890,7 +8681,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_lowerv4_it"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_numeric",
  "datum",
@@ -8919,6 +8710,7 @@ dependencies = [
  "pgtz",
  "postgres_seams",
  "syscache_seams",
+ "test_registry",
  "types_core",
  "types_error",
  "types_nodes",
@@ -8928,8 +8720,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "gravity_lowerv4_kinds"
+version = "0.1.0"
+
+[[package]]
+name = "gravity_lowerv4_memo"
+version = "0.1.0"
+dependencies = [
+ "gravity_decompose",
+ "gravity_program",
+ "leader_tls",
+]
+
+[[package]]
+name = "gravity_lowerv4_vocab"
+version = "0.1.0"
+dependencies = [
+ "gravity_abi",
+ "gravity_decompose",
+ "gravity_fn",
+ "gravity_lowerv4_kinds",
+ "gravity_lowerv4_memo",
+ "gravity_program",
+ "mcx",
+ "stack_depth_core",
+ "types_nodes",
+]
+
+[[package]]
 name = "gravity_parallel"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cancelpoll",
  "fires",
@@ -8942,11 +8762,12 @@ dependencies = [
  "memledger",
  "pgsync",
  "stack_depth_core",
+ "test_registry",
 ]
 
 [[package]]
 name = "gravity_pool"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "bufmgr",
@@ -8998,6 +8819,7 @@ dependencies = [
  "tableam",
  "tableam_vocab",
  "test_boot",
+ "test_registry",
  "transam_seams",
  "transam_xlog",
  "transam_xlog_seams",
@@ -9019,7 +8841,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_prewarm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bgworker",
  "bufmgr",
@@ -9053,7 +8875,7 @@ dependencies = [
 
 [[package]]
 name = "gravity_program"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocator-api2",
  "cost_profile",
@@ -9066,17 +8888,19 @@ dependencies = [
  "pagegive",
  "pagepool",
  "pgsync",
+ "test_registry",
  "types_error",
 ]
 
 [[package]]
 name = "gravity_tpde"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cancelpoll",
  "gravity_interp",
  "gravity_ir",
  "mcx",
+ "test_registry",
  "tpde_assembler",
  "tpde_base",
  "tpde_compiler",
@@ -9093,45 +8917,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "gravity_wasm"
-version = "0.0.0"
+name = "gravity_tpde_off"
+version = "0.1.0"
 dependencies = [
- "aclchk_seams",
- "adt_regexp",
- "datum",
- "fmgr_core",
+ "cancelpoll",
+ "gravity_ir",
+ "mcx",
+ "types_error",
+]
+
+[[package]]
+name = "gravity_wasm"
+version = "0.1.0"
+dependencies = [
  "gravity_abi",
- "gravity_backend",
- "gravity_decompose",
- "gravity_dict",
- "gravity_expr",
- "gravity_fn",
  "gravity_interp",
  "gravity_ir",
- "gravity_kernels",
  "gravity_program",
- "mbutils",
- "mcx",
- "miscinit_seams",
- "namespace_seams",
- "pg_locale",
- "postgres_seams",
- "regex_core",
- "relcache_seams",
  "stack_depth_core",
- "syscache_seams",
- "types_core",
- "types_error",
- "types_nodes",
- "types_portal",
- "types_tuple",
- "wasm-encoder 0.259.0",
+ "test_registry",
+ "wasm-encoder",
  "wasmtime",
 ]
 
 [[package]]
 name = "gravity_wire"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_float",
  "adt_numeric",
@@ -9162,7 +8973,7 @@ dependencies = [
 
 [[package]]
 name = "guc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "aclchk_seams",
@@ -9184,6 +8995,7 @@ dependencies = [
  "scalar_seams",
  "stack_depth_core",
  "superuser_seams",
+ "test_registry",
  "timestamp_seams",
  "transam_xlog_seams",
  "types_core",
@@ -9195,7 +9007,7 @@ dependencies = [
 
 [[package]]
 name = "guc_file"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "conffiles",
  "conffiles_seams",
@@ -9210,7 +9022,7 @@ dependencies = [
 
 [[package]]
 name = "guc_file_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -9219,7 +9031,7 @@ dependencies = [
 
 [[package]]
 name = "guc_funcs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_acl",
@@ -9273,7 +9085,7 @@ dependencies = [
 
 [[package]]
 name = "guc_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -9282,7 +9094,7 @@ dependencies = [
 
 [[package]]
 name = "guc_tables"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "guc_seams",
  "pgsync",
@@ -9330,7 +9142,7 @@ dependencies = [
 
 [[package]]
 name = "hash_validate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_regproc",
  "elog",
@@ -9365,16 +9177,6 @@ dependencies = [
 
 [[package]]
 name = "hashbrown"
-version = "0.14.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1"
-dependencies = [
- "ahash",
- "allocator-api2",
-]
-
-[[package]]
-name = "hashbrown"
 version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
@@ -9385,6 +9187,7 @@ version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 dependencies = [
+ "allocator-api2",
  "foldhash",
  "serde",
  "serde_core",
@@ -9423,7 +9226,7 @@ dependencies = [
 
 [[package]]
 name = "hba"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "auth_seams",
@@ -9452,7 +9255,7 @@ dependencies = [
 
 [[package]]
 name = "hba_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -9460,7 +9263,7 @@ dependencies = [
 
 [[package]]
 name = "hbafuncs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayfuncs",
  "datum",
@@ -9589,7 +9392,7 @@ dependencies = [
 
 [[package]]
 name = "heapam_visibility"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "bufmgr",
@@ -9635,7 +9438,7 @@ dependencies = [
 
 [[package]]
 name = "heapam_visibility_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "tableam_vocab",
@@ -9811,7 +9614,7 @@ dependencies = [
 
 [[package]]
 name = "heaptoast_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "heaptuple",
  "mcx",
@@ -9847,7 +9650,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "hstore"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_domains",
  "adt_json",
@@ -9898,14 +9701,14 @@ version = "0.1.0"
 
 [[package]]
 name = "ifaddr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "index_amvalidate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "coerce",
  "lsyscache",
@@ -9954,7 +9757,7 @@ dependencies = [
 
 [[package]]
 name = "indexam_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -9966,7 +9769,7 @@ dependencies = [
 
 [[package]]
 name = "indexcmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "aclchk_seams",
@@ -10103,7 +9906,7 @@ dependencies = [
 
 [[package]]
 name = "init_small"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "guc_seams",
@@ -10123,21 +9926,21 @@ dependencies = [
 
 [[package]]
 name = "init_small_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "initdb"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "injection_point"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "condition_variable",
  "elog",
@@ -10148,7 +9951,7 @@ dependencies = [
 
 [[package]]
 name = "injection_points"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -10170,7 +9973,7 @@ dependencies = [
 
 [[package]]
 name = "insert_username"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -10189,7 +9992,7 @@ dependencies = [
 
 [[package]]
 name = "instaux"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "auth_scram",
  "auxprocess",
@@ -10242,7 +10045,7 @@ dependencies = [
 
 [[package]]
 name = "instaux_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
@@ -10261,7 +10064,7 @@ dependencies = [
 
 [[package]]
 name = "intarray"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayutils",
  "datum",
@@ -10289,14 +10092,13 @@ dependencies = [
 
 [[package]]
 name = "interrupt"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "guc_file_seams",
  "init_small_seams",
  "ipc",
  "ipc_seams",
  "latch_seams",
- "libc",
  "mcxt_seams",
  "procsignal_seams",
  "types_error",
@@ -10337,7 +10139,7 @@ dependencies = [
 
 [[package]]
 name = "inval_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -10345,7 +10147,7 @@ dependencies = [
 
 [[package]]
 name = "io_worker"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_core",
  "auxprocess",
@@ -10364,7 +10166,7 @@ dependencies = [
 
 [[package]]
 name = "ip"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
 ]
@@ -10386,14 +10188,14 @@ dependencies = [
 
 [[package]]
 name = "ipc_portal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "ipc_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "seam_core",
@@ -10402,7 +10204,7 @@ dependencies = [
 
 [[package]]
 name = "ipci"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "aio_core",
@@ -10476,7 +10278,7 @@ dependencies = [
 
 [[package]]
 name = "ipci_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -10484,7 +10286,7 @@ dependencies = [
 
 [[package]]
 name = "isn"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -10514,7 +10316,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "janitor"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -10567,7 +10369,7 @@ dependencies = [
 
 [[package]]
 name = "janitor_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -10612,7 +10414,7 @@ dependencies = [
 
 [[package]]
 name = "large_object"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -10645,7 +10447,7 @@ dependencies = [
 
 [[package]]
 name = "latch"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cancelpoll",
  "init_small",
@@ -10666,7 +10468,7 @@ dependencies = [
 
 [[package]]
 name = "latch_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_storage",
@@ -10674,7 +10476,7 @@ dependencies = [
 
 [[package]]
 name = "launch_backend"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_acl",
  "attoptcache",
@@ -10759,7 +10561,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "bgworker",
@@ -10799,7 +10601,7 @@ dependencies = [
 
 [[package]]
 name = "launcher_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -10814,7 +10616,7 @@ checksum = "bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe"
 
 [[package]]
 name = "leader_tls"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pgsync",
  "types_error",
@@ -10858,7 +10660,7 @@ dependencies = [
 
 [[package]]
 name = "libpq_pqsignal"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
 ]
@@ -10880,7 +10682,7 @@ checksum = "77060ebe535362c3da75682cd17b0431017b6e7c5661e714fc69a7ad017d1301"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.3",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -10891,7 +10693,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "lmgr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "backend_progress",
  "backend_progress_seams",
@@ -10919,7 +10721,7 @@ dependencies = [
 
 [[package]]
 name = "lmgr_proc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "condition_variable_seams",
@@ -10953,7 +10755,7 @@ dependencies = [
 
 [[package]]
 name = "lmgr_proc_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -10962,7 +10764,7 @@ dependencies = [
 
 [[package]]
 name = "lmgr_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -10973,7 +10775,7 @@ dependencies = [
 
 [[package]]
 name = "locale"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
 ]
@@ -10990,7 +10792,7 @@ dependencies = [
 
 [[package]]
 name = "lock"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "deadlock_seams",
  "dynahash",
@@ -11032,7 +10834,7 @@ dependencies = [
 
 [[package]]
 name = "lock_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -11095,7 +10897,7 @@ checksum = "0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad"
 
 [[package]]
 name = "logical"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "datum",
@@ -11129,7 +10931,7 @@ dependencies = [
 
 [[package]]
 name = "logical_decode"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "heapam_xlog",
@@ -11151,7 +10953,7 @@ dependencies = [
 
 [[package]]
 name = "logical_message"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "transam_xlog",
@@ -11164,7 +10966,7 @@ dependencies = [
 
 [[package]]
 name = "logical_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -11173,7 +10975,7 @@ dependencies = [
 
 [[package]]
 name = "logical_worker_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -11182,7 +10984,7 @@ dependencies = [
 
 [[package]]
 name = "logicalfuncs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_regproc",
  "arrayfuncs",
@@ -11400,7 +11202,7 @@ dependencies = [
 
 [[package]]
 name = "ltree"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32c",
  "datum",
@@ -11430,7 +11232,7 @@ dependencies = [
 
 [[package]]
 name = "lwlock"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "lmgr_proc_seams",
@@ -11443,7 +11245,7 @@ dependencies = [
 
 [[package]]
 name = "lz4_block"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lz4_flex",
 ]
@@ -11465,11 +11267,12 @@ checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
 
 [[package]]
 name = "main_main"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocarena",
  "antithesis-instrumentation",
  "antithesis_sdk",
+ "be_secure_openssl",
  "bootstrap",
  "conv",
  "dict_snowball",
@@ -11489,6 +11292,7 @@ dependencies = [
  "oauth_validators",
  "pagepool",
  "parquet_read",
+ "pg_errno",
  "pg_locale",
  "pg_path",
  "pgsync",
@@ -11541,7 +11345,7 @@ dependencies = [
 
 [[package]]
 name = "matview_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -11585,22 +11389,23 @@ dependencies = [
 
 [[package]]
 name = "mcx"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocator-api2",
- "hashbrown 0.14.5",
+ "hashbrown 0.17.1",
  "libc",
  "memledger",
  "mempolicy",
  "mimalloc",
  "pagepool",
  "rustc-hash",
+ "test_registry",
  "types_error",
 ]
 
 [[package]]
 name = "mcxt_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -11621,7 +11426,7 @@ dependencies = [
 
 [[package]]
 name = "md"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_core",
  "elog",
@@ -11631,6 +11436,7 @@ dependencies = [
  "libc",
  "mcx",
  "memledger",
+ "pg_errno",
  "pgstat",
  "pgsync",
  "relpath_seams",
@@ -11659,7 +11465,7 @@ dependencies = [
 
 [[package]]
 name = "memledger"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "pg_clock",
@@ -11668,7 +11474,7 @@ dependencies = [
 
 [[package]]
 name = "mempolicy"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "memledger",
  "pgsync",
@@ -11676,7 +11482,7 @@ dependencies = [
 
 [[package]]
 name = "memruntime"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "allocarena",
  "backend_status",
@@ -11721,7 +11527,7 @@ dependencies = [
 
 [[package]]
 name = "miscinit"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dfmgr",
  "elog",
@@ -11760,7 +11566,7 @@ dependencies = [
 
 [[package]]
 name = "miscinit_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -11770,7 +11576,7 @@ dependencies = [
 
 [[package]]
 name = "moddatetime"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "datum",
@@ -11788,7 +11594,7 @@ dependencies = [
 
 [[package]]
 name = "multixact"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dbcommands_seams",
  "elog",
@@ -11825,7 +11631,7 @@ dependencies = [
 
 [[package]]
 name = "multixact_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -11835,7 +11641,7 @@ dependencies = [
 
 [[package]]
 name = "multixactfuncs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "fmgr_core",
@@ -11854,7 +11660,7 @@ dependencies = [
 
 [[package]]
 name = "name"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayfuncs",
  "datum",
@@ -11877,7 +11683,7 @@ dependencies = [
 
 [[package]]
 name = "namespace_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "rel_vocab",
@@ -11900,7 +11706,7 @@ dependencies = [
 
 [[package]]
 name = "nbt_validate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_regproc",
  "elog",
@@ -12195,158 +12001,46 @@ name = "nodemodifytable"
 version = "0.1.0"
 dependencies = [
  "aclchk_seams",
- "adt_bool",
- "adt_float",
- "aio_seams",
- "async_seams",
- "autovacuum_seams",
- "backend_progress_seams",
- "backend_status_seams",
- "be_fsstubs_seams",
- "bufmgr_seams",
  "catalog",
- "catalog_index_seams",
- "catalog_seams",
- "catalog_storage_seams",
  "clauses",
- "clog",
- "combocid_seams",
- "commit_ts_seams",
- "condition_variable_seams",
- "controldata_utils",
  "datum",
- "dbcommands_seams",
- "deadlock_seams",
  "execexpr",
  "execpartition",
  "exectuples",
  "executils",
- "fd",
  "foreigncmds_seams",
- "freespace_seams",
- "gram_core",
- "guc",
- "guc_tables",
- "heapam_visibility",
- "init_small",
- "inval",
- "ipc_seams",
- "latch_seams",
- "lmgr_proc",
- "lmgr_seams",
- "lock",
- "lock_seams",
- "logical_seams",
- "logical_worker_seams",
  "lsyscache",
- "lwlock",
  "mcx",
  "miscinit_seams",
- "multixact_seams",
- "namespace_seams",
  "nodes_core",
- "origin_seams",
- "parallel_seams",
- "parse_expr",
- "parser_analyze",
- "parser_driver",
- "parser_seams",
- "pg_enum_seams",
- "pg_sema_seams",
- "pgstat",
- "planner",
- "pmsignal_seams",
- "predicate_seams",
- "procarray",
- "pruneheap_seams",
  "readfuncs",
- "rel_vocab",
- "relation_seams",
- "resowner",
- "rewrite_handler",
- "rmgr",
- "s_lock_seams",
- "scan_fgram",
- "shmem",
- "sinval_seams",
- "snapbuild_seams",
- "snapmgr",
- "spi_seams",
- "subtrans",
- "sync_seams",
- "syncrep_seams",
  "syscache_seams",
  "table",
- "tableam_vocab",
- "tablecmds_seams",
- "tcop_dest",
- "timeout_seams",
- "timestamp_seams",
- "transam",
- "transam_seams",
- "transam_xlog",
- "transam_xlog_seams",
- "trigger_seams",
  "tupdesc",
- "tuplestore",
- "tuplestore_hold_seams",
- "typcache_seams",
  "types_core",
- "types_dest",
  "types_error",
  "types_nodes",
- "types_portal",
  "types_rel",
- "types_scan",
  "types_slot",
  "types_tuple",
  "vars",
- "varsup",
- "waitevent_seams",
- "xact",
- "xloginsert",
- "xloginsert_seams",
- "xlogreader",
- "xlogreader_seams",
- "xlogutils",
 ]
 
 [[package]]
 name = "nodenamedtuplestorescan"
 version = "0.1.0"
 dependencies = [
- "aclchk_seams",
- "backend_status_seams",
- "datum",
  "execexpr",
  "execscan",
- "exectuples",
  "executils",
- "gram_core",
- "guc_tables",
- "init_small",
  "mcx",
- "miscinit_seams",
- "parse_expr",
- "parser_analyze",
- "parser_seams",
- "planner",
- "postgres_seams",
  "queryenvironment",
- "rewrite_handler",
- "syscache_seams",
- "tcop_dest",
- "tstore_receiver",
  "tuplestore",
- "types_core",
- "types_dest",
  "types_error",
  "types_nodes",
  "types_portal",
  "types_scan",
  "types_slot",
- "types_tuple",
- "xact",
 ]
 
 [[package]]
@@ -12466,7 +12160,7 @@ dependencies = [
 
 [[package]]
 name = "oauth_validators"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "auth_oauth",
  "dfmgr",
@@ -12502,7 +12196,7 @@ dependencies = [
 
 [[package]]
 name = "objectaddress_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -12520,7 +12214,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "opclasscmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -12561,7 +12255,7 @@ dependencies = [
 
 [[package]]
 name = "opclasscmds_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -12618,7 +12312,7 @@ dependencies = [
 
 [[package]]
 name = "operatorcmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -12650,7 +12344,7 @@ dependencies = [
 
 [[package]]
 name = "order_key"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "orderedsetaggs"
@@ -12728,7 +12422,7 @@ dependencies = [
 
 [[package]]
 name = "origin_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -12763,11 +12457,12 @@ name = "pagegive"
 version = "0.1.0"
 dependencies = [
  "libc",
+ "test_registry",
 ]
 
 [[package]]
 name = "pageinspect"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayfuncs",
  "brin",
@@ -12813,7 +12508,7 @@ dependencies = [
 
 [[package]]
 name = "pagemask"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "rmgr",
  "types_core",
@@ -12821,7 +12516,7 @@ dependencies = [
 
 [[package]]
 name = "pagepool"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "libmimalloc-sys",
@@ -12831,7 +12526,9 @@ dependencies = [
  "mimalloc",
  "pagegive",
  "pg_clock",
+ "pg_errno",
  "shuttle",
+ "test_registry",
 ]
 
 [[package]]
@@ -12840,7 +12537,7 @@ version = "0.1.0"
 
 [[package]]
 name = "parallel"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_bool",
  "adt_float",
@@ -12947,7 +12644,7 @@ dependencies = [
 
 [[package]]
 name = "parallel_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -12956,7 +12653,7 @@ dependencies = [
 
 [[package]]
 name = "parquet_read"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "brotli-decompressor",
  "lz4_flex",
@@ -12971,7 +12668,7 @@ dependencies = [
 
 [[package]]
 name = "parse_agg"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "mbutils",
@@ -12991,7 +12688,7 @@ dependencies = [
 
 [[package]]
 name = "parse_clause"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_json",
  "adt_jsonpath",
@@ -13038,7 +12735,7 @@ dependencies = [
 
 [[package]]
 name = "parse_clause_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "parser_small1",
@@ -13050,7 +12747,7 @@ dependencies = [
 
 [[package]]
 name = "parse_collate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "elog",
@@ -13070,7 +12767,7 @@ dependencies = [
 
 [[package]]
 name = "parse_collate_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "parser_small1",
@@ -13081,7 +12778,7 @@ dependencies = [
 
 [[package]]
 name = "parse_expr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_jsonb",
@@ -13123,7 +12820,7 @@ dependencies = [
 
 [[package]]
 name = "parse_func"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog_namespace",
  "clauses_seams",
@@ -13193,7 +12890,7 @@ dependencies = [
 
 [[package]]
 name = "parse_oper"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "catalog_namespace",
@@ -13223,7 +12920,7 @@ dependencies = [
 
 [[package]]
 name = "parse_relation"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog_heap",
  "catalog_namespace",
@@ -13260,7 +12957,7 @@ dependencies = [
 
 [[package]]
 name = "parse_relation_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "parser_small1",
@@ -13272,7 +12969,7 @@ dependencies = [
 
 [[package]]
 name = "parse_target"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "coerce",
  "copyfuncs",
@@ -13368,7 +13065,7 @@ dependencies = [
 
 [[package]]
 name = "parser_analyze"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "analyze_seams",
  "backend_status",
@@ -13422,7 +13119,7 @@ dependencies = [
 
 [[package]]
 name = "parser_driver"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "gram_core",
  "mcx",
@@ -13445,7 +13142,7 @@ dependencies = [
 
 [[package]]
 name = "parser_small1"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_numeric",
  "adt_varbit",
@@ -13601,7 +13298,7 @@ dependencies = [
 
 [[package]]
 name = "passwordcheck"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crypt",
  "datum",
@@ -13641,7 +13338,7 @@ dependencies = [
 
 [[package]]
 name = "percentrepl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "types_error",
@@ -13649,7 +13346,7 @@ dependencies = [
 
 [[package]]
 name = "pg_aggregate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -13709,7 +13406,7 @@ version = "0.1.0"
 
 [[package]]
 name = "pg_barrier"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "loom",
@@ -13726,7 +13423,7 @@ version = "0.1.0"
 
 [[package]]
 name = "pg_buffercache"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "datum",
@@ -13746,7 +13443,7 @@ dependencies = [
 
 [[package]]
 name = "pg_cast"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "catalog",
@@ -13773,7 +13470,7 @@ dependencies = [
 
 [[package]]
 name = "pg_class_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -13812,7 +13509,7 @@ dependencies = [
 
 [[package]]
 name = "pg_combinebackup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "controldata_utils",
  "libc",
@@ -13827,7 +13524,7 @@ dependencies = [
 
 [[package]]
 name = "pg_config"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "funcapi",
@@ -13872,7 +13569,7 @@ dependencies = [
 
 [[package]]
 name = "pg_controldata"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "controldata_utils",
  "datum",
@@ -13910,7 +13607,7 @@ dependencies = [
 
 [[package]]
 name = "pg_cron"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "aclchk",
@@ -13980,7 +13677,7 @@ dependencies = [
 
 [[package]]
 name = "pg_database"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "datum",
@@ -14003,7 +13700,7 @@ dependencies = [
 
 [[package]]
 name = "pg_database_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -14013,7 +13710,7 @@ dependencies = [
 
 [[package]]
 name = "pg_db_role_setting"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "arrayfuncs",
  "catalog_indexing",
@@ -14042,7 +13739,7 @@ dependencies = [
 
 [[package]]
 name = "pg_db_role_setting_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -14054,7 +13751,7 @@ dependencies = [
 
 [[package]]
 name = "pg_depend"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "cache_syscache",
@@ -14091,7 +13788,7 @@ dependencies = [
 
 [[package]]
 name = "pg_enum"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "catalog",
@@ -14117,7 +13814,7 @@ dependencies = [
 
 [[package]]
 name = "pg_enum_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -14127,15 +13824,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "pg_errno"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "pg_ffi_fgram"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "types_core",
 ]
 
 [[package]]
 name = "pg_freespacemap"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -14183,7 +13887,7 @@ dependencies = [
 
 [[package]]
 name = "pg_inherits_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -14192,7 +13896,7 @@ dependencies = [
 
 [[package]]
 name = "pg_largeobject"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "catalog",
@@ -14215,7 +13919,7 @@ dependencies = [
 
 [[package]]
 name = "pg_locale"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "format_type",
@@ -14227,6 +13931,7 @@ dependencies = [
  "mbutils",
  "mcx",
  "pg_database_seams",
+ "pg_errno",
  "pg_locale_seams",
  "pgstrcasecmp",
  "pgsync",
@@ -14253,7 +13958,7 @@ dependencies = [
 
 [[package]]
 name = "pg_logicalinspect"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -14297,7 +14002,7 @@ dependencies = [
 
 [[package]]
 name = "pg_operator"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -14328,7 +14033,7 @@ dependencies = [
 
 [[package]]
 name = "pg_overexplain"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "dfmgr",
  "explain",
@@ -14342,7 +14047,7 @@ dependencies = [
 
 [[package]]
 name = "pg_parameter_acl"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "catalog",
@@ -14363,12 +14068,13 @@ name = "pg_path"
 version = "0.1.0"
 dependencies = [
  "libc",
+ "pg_errno",
  "wait_error",
 ]
 
 [[package]]
 name = "pg_prewarm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_timestamp",
@@ -14418,7 +14124,7 @@ dependencies = [
 
 [[package]]
 name = "pg_prng_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -14513,11 +14219,14 @@ dependencies = [
 
 [[package]]
 name = "pg_qsort"
-version = "0.0.0"
+version = "0.1.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "pg_range"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog_indexing",
  "datum",
@@ -14535,14 +14244,14 @@ dependencies = [
 
 [[package]]
 name = "pg_rusage"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "pg_sema"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pg_sema_seams",
  "shmem_seams",
@@ -14553,7 +14262,7 @@ dependencies = [
 
 [[package]]
 name = "pg_sema_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -14561,7 +14270,7 @@ dependencies = [
 
 [[package]]
 name = "pg_sha1"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "pg_sha2"
@@ -14569,7 +14278,7 @@ version = "0.1.0"
 
 [[package]]
 name = "pg_shdepend"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog",
  "catalog_indexing",
@@ -14598,7 +14307,7 @@ dependencies = [
 
 [[package]]
 name = "pg_stat_statements"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_acl",
  "adt_numeric",
@@ -14644,7 +14353,7 @@ dependencies = [
 
 [[package]]
 name = "pg_string"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "string_seams",
 ]
@@ -14685,7 +14394,7 @@ dependencies = [
 
 [[package]]
 name = "pg_surgery"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "arrayfuncs",
@@ -14718,7 +14427,7 @@ dependencies = [
 
 [[package]]
 name = "pg_trgm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_float",
  "adt_oracle_compat",
@@ -14753,7 +14462,7 @@ dependencies = [
 
 [[package]]
 name = "pg_type"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "catalog",
@@ -14785,7 +14494,7 @@ dependencies = [
 
 [[package]]
 name = "pg_upgrade_support"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "arrayfuncs",
@@ -14822,7 +14531,7 @@ dependencies = [
 
 [[package]]
 name = "pg_visibility"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "bufmgr_seams",
@@ -14861,7 +14570,7 @@ dependencies = [
 
 [[package]]
 name = "pg_walinspect"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -14886,7 +14595,7 @@ dependencies = [
 
 [[package]]
 name = "pg_walsummary"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blkreftable",
  "libc",
@@ -14898,7 +14607,7 @@ dependencies = [
 
 [[package]]
 name = "pgarch"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "auxprocess",
@@ -14913,7 +14622,6 @@ dependencies = [
  "interrupt",
  "ipc",
  "latch",
- "libc",
  "libpq_pqsignal",
  "lmgr_proc",
  "lwlock",
@@ -14942,7 +14650,7 @@ dependencies = [
 
 [[package]]
 name = "pgclient"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "fd",
  "file_seams",
@@ -14956,6 +14664,7 @@ dependencies = [
  "openssl-sys",
  "pg_b64",
  "pg_clock",
+ "pg_errno",
  "pg_hmac",
  "pg_md5",
  "pg_prng",
@@ -14976,7 +14685,7 @@ dependencies = [
 
 [[package]]
 name = "pgcrypto"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_uuid",
  "aes",
@@ -15061,7 +14770,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_am"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "elog",
@@ -15121,7 +14830,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_batch"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "memledger",
@@ -15134,11 +14843,11 @@ dependencies = [
 
 [[package]]
 name = "pgrc_claim"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "pgrc_codec"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_jsonb",
  "adt_jsonb_shred",
@@ -15154,7 +14863,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_colcache"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "datum",
@@ -15174,6 +14883,7 @@ dependencies = [
  "snapmgr",
  "table",
  "tableam_vocab",
+ "test_registry",
  "transam_seams",
  "types_core",
  "types_error",
@@ -15189,15 +14899,16 @@ dependencies = [
 
 [[package]]
 name = "pgrc_compact"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pgrc_format",
  "pgrc_write",
+ "test_registry",
 ]
 
 [[package]]
 name = "pgrc_companion"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog_heap",
  "catalog_index",
@@ -15238,7 +14949,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_format"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32c",
  "memledger",
@@ -15246,7 +14957,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_front"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "bufmgr",
@@ -15319,7 +15030,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_front_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "pgrc_am",
@@ -15336,7 +15047,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_ingest_par"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "memledger",
@@ -15347,7 +15058,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_maint"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bgworker",
  "elog",
@@ -15379,7 +15090,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_marks"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "loom",
  "pgsync",
@@ -15387,7 +15098,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_meta"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cost_profile",
  "memledger",
@@ -15397,7 +15108,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_qa"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "pgrc_codec",
@@ -15405,11 +15116,12 @@ dependencies = [
  "pgrc_read",
  "pgrc_write",
  "pgsync",
+ "test_registry",
 ]
 
 [[package]]
 name = "pgrc_read"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cancelpoll",
  "cost_profile",
@@ -15428,7 +15140,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_scan"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_jsonb",
  "datum",
@@ -15450,7 +15162,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_spool"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "pgrc_format",
@@ -15460,7 +15172,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_wal"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "guc_seams",
@@ -15494,7 +15206,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_wal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pgrc_format",
  "pgrc_write",
@@ -15506,7 +15218,7 @@ dependencies = [
 
 [[package]]
 name = "pgrc_write"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_jsonb",
  "adt_jsonb_shred",
@@ -15548,7 +15260,7 @@ dependencies = [
 
 [[package]]
 name = "pgrowlocks"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -15586,7 +15298,7 @@ dependencies = [
 
 [[package]]
 name = "pgstat"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "backend_status_seams",
  "catalog_seams",
@@ -15594,7 +15306,7 @@ dependencies = [
  "elog",
  "fd",
  "guc_tables",
- "hashbrown 0.14.5",
+ "hashbrown 0.17.1",
  "init_small",
  "inval_seams",
  "ipc_seams",
@@ -15619,7 +15331,7 @@ dependencies = [
 
 [[package]]
 name = "pgstat_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -15668,7 +15380,7 @@ dependencies = [
 
 [[package]]
 name = "pgstattuple"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "commands_vacuum",
@@ -15746,7 +15458,7 @@ dependencies = [
 
 [[package]]
 name = "pgtz_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -15754,7 +15466,7 @@ dependencies = [
 
 [[package]]
 name = "pgvector"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_float",
  "adt_numeric",
@@ -15778,7 +15490,7 @@ dependencies = [
 
 [[package]]
 name = "pgvector_hnsw"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "bufmgr_seams",
@@ -15815,7 +15527,7 @@ dependencies = [
 
 [[package]]
 name = "pgvector_hnsw_build"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "bufmgr_seams",
@@ -15899,7 +15611,7 @@ dependencies = [
 
 [[package]]
 name = "plancache_portal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -16049,7 +15761,7 @@ dependencies = [
 
 [[package]]
 name = "plpgsql"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_domains",
@@ -16135,7 +15847,7 @@ dependencies = [
 
 [[package]]
 name = "pmchild"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "guc_tables",
@@ -16157,7 +15869,7 @@ dependencies = [
 
 [[package]]
 name = "pmchild_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -16165,7 +15877,7 @@ dependencies = [
 
 [[package]]
 name = "pmsignal"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "ipc_seams",
@@ -16179,14 +15891,14 @@ dependencies = [
 
 [[package]]
 name = "pmsignal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "policy_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -16286,7 +15998,7 @@ dependencies = [
 
 [[package]]
 name = "portalcmds_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -16423,6 +16135,7 @@ dependencies = [
  "parser_analyze",
  "parser_seams",
  "pg_enum_seams",
+ "pg_errno",
  "pg_prng",
  "pg_sema_seams",
  "pg_string",
@@ -16514,7 +16227,7 @@ dependencies = [
 
 [[package]]
 name = "postgres_fdw"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_quote",
  "cache_syscache",
@@ -16583,7 +16296,7 @@ dependencies = [
 
 [[package]]
 name = "postgres_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -16591,7 +16304,7 @@ dependencies = [
 
 [[package]]
 name = "postinit"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "aclchk_seams",
@@ -16665,7 +16378,7 @@ dependencies = [
 
 [[package]]
 name = "postmaster"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "aio_core",
@@ -16753,7 +16466,7 @@ dependencies = [
 
 [[package]]
 name = "postmaster_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -16762,7 +16475,7 @@ dependencies = [
 
 [[package]]
 name = "postmaster_startup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "auxprocess",
  "elog",
@@ -16770,7 +16483,6 @@ dependencies = [
  "guc_tables",
  "init_small",
  "ipc",
- "libc",
  "libpq_pqsignal",
  "mcxt_seams",
  "miscinit",
@@ -16802,7 +16514,7 @@ dependencies = [
 
 [[package]]
 name = "pqcomm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_secure_seams",
  "elog",
@@ -16814,6 +16526,7 @@ dependencies = [
  "libc",
  "mcx",
  "miscinit_seams",
+ "pg_errno",
  "pgstat_seams",
  "pqcomm_seams",
  "stringinfo",
@@ -16827,7 +16540,7 @@ dependencies = [
 
 [[package]]
 name = "pqcomm_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -16837,7 +16550,7 @@ dependencies = [
 
 [[package]]
 name = "pqcomm_simnet"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_secure_seams",
  "elog",
@@ -16854,12 +16567,13 @@ dependencies = [
 
 [[package]]
 name = "pqcomm_stdio"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "be_secure_seams",
  "elog",
  "fdnb",
  "libc",
+ "pg_errno",
  "postgres_seams",
  "pqcomm",
  "pqcomm_seams",
@@ -17014,7 +16728,7 @@ dependencies = [
 
 [[package]]
 name = "predicate"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "deadlock_seams",
  "dynahash",
@@ -17065,7 +16779,7 @@ dependencies = [
 
 [[package]]
 name = "predicate_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -17192,7 +16906,7 @@ dependencies = [
 
 [[package]]
 name = "procarray"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "autovacuum_seams",
@@ -17243,7 +16957,7 @@ dependencies = [
 
 [[package]]
 name = "procarray_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -17254,7 +16968,7 @@ dependencies = [
 
 [[package]]
 name = "proclang"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "catalog",
@@ -17280,7 +16994,7 @@ dependencies = [
 
 [[package]]
 name = "procsignal"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "async_seams",
  "condition_variable_seams",
@@ -17293,6 +17007,7 @@ dependencies = [
  "logical_worker_seams",
  "mcxt_seams",
  "parallel_seams",
+ "pg_errno",
  "pg_sema_seams",
  "pgsync",
  "postgres_seams",
@@ -17311,7 +17026,7 @@ dependencies = [
 
 [[package]]
 name = "procsignal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -17320,7 +17035,7 @@ dependencies = [
 
 [[package]]
 name = "pruneheap"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "autovacuum_seams",
@@ -17388,7 +17103,7 @@ dependencies = [
 
 [[package]]
 name = "pruneheap_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -17409,7 +17124,7 @@ dependencies = [
 
 [[package]]
 name = "ps_status_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
@@ -17432,7 +17147,7 @@ dependencies = [
 
 [[package]]
 name = "psql"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "mcx",
@@ -17442,13 +17157,14 @@ dependencies = [
  "pg_path",
  "saslprep",
  "scram_common",
+ "test_registry",
  "timingsafe_bcmp",
  "wchar",
 ]
 
 [[package]]
 name = "publicationcmds_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -17610,7 +17326,7 @@ dependencies = [
 
 [[package]]
 name = "read_stream"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_core",
  "aio_seams",
@@ -17641,7 +17357,7 @@ dependencies = [
 
 [[package]]
 name = "refint"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -17674,7 +17390,7 @@ dependencies = [
 
 [[package]]
 name = "regex"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "types_core",
@@ -17699,7 +17415,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "regex_core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "locale",
@@ -17712,6 +17428,7 @@ dependencies = [
  "regex_core_seams",
  "seam_core",
  "stack_depth",
+ "test_registry",
  "types_core",
  "types_error",
  "unicode_case",
@@ -17720,7 +17437,7 @@ dependencies = [
 
 [[package]]
 name = "regex_core_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "regex",
@@ -17738,7 +17455,6 @@ dependencies = [
  "guc_tables",
  "mbutils",
  "mcx",
- "memchr",
  "pkg-config",
  "postgres_seams",
  "regex",
@@ -17749,7 +17465,7 @@ dependencies = [
 
 [[package]]
 name = "regexp_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "regex",
@@ -17760,7 +17476,7 @@ dependencies = [
 
 [[package]]
 name = "regproc_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -17818,7 +17534,7 @@ version = "0.1.0"
 
 [[package]]
 name = "relation"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "inval_seams",
  "lmgr_seams",
@@ -17839,7 +17555,7 @@ dependencies = [
 
 [[package]]
 name = "relation_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "rel_vocab",
@@ -17902,7 +17618,7 @@ dependencies = [
 
 [[package]]
 name = "relcache_build"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "amapi",
  "cache_syscache",
@@ -17937,7 +17653,7 @@ dependencies = [
 
 [[package]]
 name = "relcache_build_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -17951,7 +17667,7 @@ dependencies = [
 
 [[package]]
 name = "relcache_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "jit_deform",
  "mcx",
@@ -17965,7 +17681,7 @@ dependencies = [
 
 [[package]]
 name = "relfilenumbermap"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "fmgr_seams",
@@ -17986,7 +17702,7 @@ dependencies = [
 
 [[package]]
 name = "relfilenumbermap_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -17995,7 +17711,7 @@ dependencies = [
 
 [[package]]
 name = "relmapper"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "catalog_storage_seams",
@@ -18029,7 +17745,7 @@ dependencies = [
 
 [[package]]
 name = "relmapper_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -18062,7 +17778,7 @@ dependencies = [
 
 [[package]]
 name = "relpath"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "relpath_seams",
@@ -18073,7 +17789,7 @@ dependencies = [
 
 [[package]]
 name = "relpath_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -18084,7 +17800,7 @@ dependencies = [
 
 [[package]]
 name = "reorderbuffer"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog",
  "datum",
@@ -18123,7 +17839,7 @@ dependencies = [
 
 [[package]]
 name = "reorderbuffer_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -18132,7 +17848,7 @@ dependencies = [
 
 [[package]]
 name = "repl_gram"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "repl_scanner",
@@ -18142,7 +17858,7 @@ dependencies = [
 
 [[package]]
 name = "repl_scanner"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "mbutils",
@@ -18177,7 +17893,7 @@ dependencies = [
 
 [[package]]
 name = "resowner_portal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_resowner",
@@ -18185,7 +17901,7 @@ dependencies = [
 
 [[package]]
 name = "resowner_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "seam_core",
@@ -18237,7 +17953,7 @@ dependencies = [
 
 [[package]]
 name = "rewrite_define_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -18249,137 +17965,40 @@ dependencies = [
 name = "rewrite_handler"
 version = "0.1.0"
 dependencies = [
- "aclchk_seams",
- "adt_bool",
- "adt_float",
- "aio_seams",
- "async_seams",
- "autovacuum_seams",
- "backend_progress_seams",
- "backend_status_seams",
- "be_fsstubs_seams",
- "bufmgr_seams",
  "cache_syscache",
- "catalog_index_seams",
- "catalog_seams",
- "catalog_storage_seams",
- "clog",
  "coerce",
- "combocid_seams",
- "commit_ts_seams",
- "condition_variable_seams",
- "controldata_utils",
  "copyfuncs",
  "datum",
- "dbcommands_seams",
- "deadlock_seams",
- "execreplication",
- "exectuples",
- "executils",
- "explain",
- "fd",
  "foreigncmds_seams",
  "format_type",
- "freespace_seams",
  "funcapi",
- "gram_core",
- "guc",
  "guc_tables",
- "heapam_visibility",
- "indexcmds_seams",
- "init_small",
- "inval",
- "ipc_seams",
- "latch_seams",
- "lmgr_proc",
- "lmgr_seams",
- "lock",
- "lock_seams",
- "logical_seams",
- "logical_worker_seams",
  "lsyscache",
- "lwlock",
  "mcx",
- "miscinit_seams",
- "multixact_seams",
- "namespace_seams",
  "nodes_core",
- "origin_seams",
- "parallel_seams",
  "parse_expr",
  "parse_relation",
  "parser_analyze",
- "parser_driver",
- "parser_seams",
  "parser_small1",
  "pg_depend",
- "pg_enum_seams",
- "pg_sema_seams",
- "pgstat",
- "planner",
- "pmsignal_seams",
- "postgres_seams",
- "predicate_seams",
- "procarray",
- "pruneheap_seams",
  "readfuncs",
- "rel_vocab",
  "relation",
  "relation_seams",
  "relcache",
  "relcache_build_seams",
- "relcache_seams",
- "resowner",
  "rewrite_handler_seams",
  "rewrite_manip",
  "rewrite_search_cycle",
  "rls_seams",
- "rmgr",
  "rowsecurity",
- "s_lock_seams",
- "scan_fgram",
- "shmem",
- "sinval_seams",
- "snapbuild_seams",
- "snapmgr",
- "spi_seams",
  "stack_depth_core",
- "subtrans",
- "sync_seams",
- "syncrep_seams",
- "syscache_seams",
  "table",
- "tableam",
- "tableam_vocab",
- "tablecmds_seams",
- "tcop_dest",
- "timeout_seams",
- "timestamp_seams",
- "transam",
- "transam_seams",
- "transam_xlog",
- "transam_xlog_seams",
- "trigger_seams",
- "typcache_seams",
  "types_core",
- "types_dest",
  "types_error",
  "types_fmgr",
  "types_nodes",
- "types_portal",
  "types_rel",
- "types_scan",
- "types_slot",
- "types_snapshot",
- "types_storage",
  "types_tuple",
- "varsup",
- "waitevent_seams",
- "xact",
- "xact_seams",
- "xloginsert",
- "xloginsert_seams",
- "xlogutils",
 ]
 
 [[package]]
@@ -18424,7 +18043,7 @@ dependencies = [
 
 [[package]]
 name = "rewriteheap"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr",
  "bulkwrite",
@@ -18455,7 +18074,7 @@ dependencies = [
 
 [[package]]
 name = "rewriteheap_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -18521,7 +18140,7 @@ dependencies = [
 
 [[package]]
 name = "rls"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -18542,7 +18161,7 @@ dependencies = [
 
 [[package]]
 name = "rls_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -18551,7 +18170,7 @@ dependencies = [
 
 [[package]]
 name = "rmgr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "brin_xlog",
  "clog",
@@ -18591,7 +18210,7 @@ dependencies = [
 
 [[package]]
 name = "rmgrdesc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_datetime",
  "adt_timestamp",
@@ -18610,6 +18229,7 @@ dependencies = [
  "standby",
  "storage_xlog",
  "stringinfo",
+ "test_registry",
  "types_brin",
  "types_core",
  "types_error",
@@ -18723,7 +18343,7 @@ dependencies = [
 
 [[package]]
 name = "runtime"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "guc_tables",
@@ -18797,7 +18417,7 @@ version = "0.1.0"
 
 [[package]]
 name = "s_lock"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog_seams",
  "pg_prng",
@@ -18809,7 +18429,7 @@ dependencies = [
 
 [[package]]
 name = "s_lock_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
@@ -18827,7 +18447,7 @@ dependencies = [
 
 [[package]]
 name = "scalar_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
@@ -18920,7 +18540,7 @@ version = "0.1.0"
 
 [[package]]
 name = "seams_init"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -19231,6 +18851,7 @@ dependencies = [
  "test_custom_types",
  "test_decoding",
  "test_oat_hooks",
+ "test_registry",
  "timeline",
  "timeout",
  "transam",
@@ -19278,7 +18899,7 @@ dependencies = [
 
 [[package]]
 name = "seclabel"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catalog",
  "catalog_indexing",
@@ -19377,7 +18998,7 @@ dependencies = [
 
 [[package]]
 name = "sequence_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -19428,7 +19049,7 @@ checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.3",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -19445,8 +19066,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_spanned"
+version = "1.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
 name = "session"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "catalog_namespace",
@@ -19472,7 +19102,7 @@ dependencies = [
 
 [[package]]
 name = "session_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -19500,12 +19130,11 @@ dependencies = [
 
 [[package]]
 name = "sharedtuplestore"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "fd",
  "init_small",
- "libc",
  "lwlock",
  "mcx",
  "postgres_seams",
@@ -19516,7 +19145,7 @@ dependencies = [
 
 [[package]]
 name = "shell_archive"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "guc_tables",
@@ -19536,14 +19165,13 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "shm_mq"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bgworker_seams",
  "elog",
  "init_small",
  "ipc_seams",
  "latch",
- "libc",
  "lmgr_proc",
  "lmgr_proc_seams",
  "mcx",
@@ -19563,7 +19191,7 @@ dependencies = [
 
 [[package]]
 name = "shmem"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dynahash",
@@ -19583,7 +19211,7 @@ dependencies = [
 
 [[package]]
 name = "shmem_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -19660,7 +19288,7 @@ dependencies = [
 
 [[package]]
 name = "signalfuncs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "acl_seams",
  "backend_status",
@@ -19694,7 +19322,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "sink"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "types_core",
@@ -19704,7 +19332,7 @@ dependencies = [
 
 [[package]]
 name = "sink_support"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "backend_progress",
  "mcx",
@@ -19715,7 +19343,7 @@ dependencies = [
 
 [[package]]
 name = "sinval"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "catcache_seams",
  "condition_variable_seams",
@@ -19741,7 +19369,7 @@ dependencies = [
 
 [[package]]
 name = "sinval_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -19772,7 +19400,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "slot"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "autovacuum_seams",
@@ -19830,7 +19458,7 @@ dependencies = [
 
 [[package]]
 name = "slot_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -19839,7 +19467,7 @@ dependencies = [
 
 [[package]]
 name = "slotfuncs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "elog",
@@ -19871,7 +19499,7 @@ dependencies = [
 
 [[package]]
 name = "slotsync"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_bool",
  "adt_pg_lsn",
@@ -19941,7 +19569,7 @@ dependencies = [
 
 [[package]]
 name = "slotsync_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -19949,7 +19577,7 @@ dependencies = [
 
 [[package]]
 name = "slru"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "file_seams",
@@ -19957,6 +19585,7 @@ dependencies = [
  "libc",
  "lmgr_proc_seams",
  "lwlock",
+ "pg_errno",
  "pgstat_seams",
  "shmem_seams",
  "sync_seams",
@@ -19980,7 +19609,7 @@ dependencies = [
 
 [[package]]
 name = "smgr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "bufmgr_seams",
@@ -20011,7 +19640,7 @@ dependencies = [
 
 [[package]]
 name = "smgr_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -20028,7 +19657,7 @@ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
 name = "snapbuild"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crc32c",
  "elog",
@@ -20038,6 +19667,7 @@ dependencies = [
  "libc",
  "lmgr",
  "mcx",
+ "pg_errno",
  "procarray",
  "reorderbuffer",
  "resowner",
@@ -20059,7 +19689,7 @@ dependencies = [
 
 [[package]]
 name = "snapbuild_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -20068,7 +19698,7 @@ dependencies = [
 
 [[package]]
 name = "snapmgr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "condition_variable_seams",
@@ -20111,7 +19741,7 @@ dependencies = [
 
 [[package]]
 name = "snapmgr_portal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -20121,7 +19751,7 @@ dependencies = [
 
 [[package]]
 name = "snapmgr_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -20345,142 +19975,56 @@ dependencies = [
 
 [[package]]
 name = "spi"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
- "aclchk_seams",
- "adt_bool",
- "adt_float",
- "aio_seams",
  "analyze_seams",
- "async_seams",
- "autovacuum_seams",
- "backend_progress_seams",
- "backend_status_seams",
- "be_fsstubs_seams",
- "bufmgr_seams",
  "catalog_heap",
- "catalog_index_seams",
- "catalog_seams",
- "catalog_storage_seams",
- "clog",
  "cmdtag",
- "combocid_seams",
- "commit_ts_seams",
- "condition_variable_seams",
- "controldata_utils",
  "datum",
- "dbcommands_seams",
- "deadlock_seams",
  "elog",
  "execmain",
  "execmain_seams",
- "execreplication_seams",
  "exectuples",
- "fd",
  "fmgr_core",
- "freespace_seams",
- "guc",
  "guc_tables",
- "heapam_visibility",
  "heaptuple",
- "indexcmds_seams",
- "init_small",
- "inval",
- "ipc_seams",
- "latch_seams",
- "lmgr_proc",
- "lmgr_seams",
- "lock",
- "lock_seams",
- "logical_seams",
- "logical_worker_seams",
  "lsyscache",
- "lwlock",
- "mbutils",
  "mcx",
- "miscinit",
- "miscinit_seams",
- "multixact_seams",
- "namespace_seams",
  "nodes_core",
  "nodes_params",
- "origin_seams",
  "outfuncs",
- "parallel_seams",
- "parse_expr",
- "parser_analyze",
- "parser_driver",
  "parser_seams",
  "parser_small1",
- "pg_enum_seams",
- "pg_sema_seams",
- "pgstat",
  "plancache",
- "planner",
- "pmsignal_seams",
- "portalcmds",
  "portalmem",
  "postgres_seams",
  "pquery",
- "predicate_seams",
- "procarray",
- "pruneheap_seams",
  "queryenvironment",
- "rel_vocab",
- "relation_seams",
- "relcache_seams",
- "resowner",
- "rewrite_handler",
  "rewrite_handler_seams",
- "s_lock_seams",
- "scan_fgram",
- "shmem",
- "sinval_seams",
- "snapbuild_seams",
  "snapmgr",
  "spi_seams",
- "subtrans",
- "sync_seams",
- "syncrep_seams",
- "syscache_seams",
  "table",
- "tableam",
- "tableam_vocab",
- "tablecmds_seams",
  "tcop_dest",
- "timeout_seams",
- "timestamp_seams",
- "transam",
- "transam_xlog",
- "trigger_seams",
  "tupdesc",
  "tuplestore",
- "typcache_seams",
  "types_core",
  "types_dest",
  "types_error",
  "types_fmgr",
  "types_nodes",
  "types_portal",
- "types_rel",
  "types_scan",
  "types_slot",
- "types_storage",
  "types_trigger_call",
  "types_tuple",
  "utility",
  "utility_seams",
- "varsup",
- "waitevent_seams",
  "xact",
- "xloginsert",
- "xloginsert_seams",
- "xlogutils",
 ]
 
 [[package]]
 name = "spi_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -20491,7 +20035,7 @@ dependencies = [
 
 [[package]]
 name = "spillset"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "elog",
@@ -20575,7 +20119,7 @@ dependencies = [
 
 [[package]]
 name = "sql_functions_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -20588,7 +20132,7 @@ dependencies = [
 
 [[package]]
 name = "sslinfo"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_numeric",
  "be_secure_openssl",
@@ -20615,7 +20159,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
 name = "stack_depth"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "guc",
  "guc_tables",
@@ -20626,7 +20170,7 @@ dependencies = [
 
 [[package]]
 name = "stack_depth_core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "libc",
@@ -20636,7 +20180,7 @@ dependencies = [
 
 [[package]]
 name = "standby"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "aio_seams",
@@ -20684,7 +20228,7 @@ dependencies = [
 
 [[package]]
 name = "standby_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -20694,7 +20238,7 @@ dependencies = [
 
 [[package]]
 name = "startup_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -20702,7 +20246,7 @@ dependencies = [
 
 [[package]]
 name = "statistics"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_scalar",
  "arrayfuncs",
@@ -20744,7 +20288,7 @@ dependencies = [
 
 [[package]]
 name = "stats_import"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "arrayfuncs",
@@ -20787,7 +20331,7 @@ dependencies = [
 
 [[package]]
 name = "statscmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "cache_syscache",
@@ -20856,7 +20400,7 @@ dependencies = [
 
 [[package]]
 name = "string_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
@@ -20871,7 +20415,7 @@ dependencies = [
 
 [[package]]
 name = "subscriptioncmds"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -20930,7 +20474,7 @@ dependencies = [
 
 [[package]]
 name = "subtrans"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "file_seams",
@@ -20958,7 +20502,7 @@ dependencies = [
 
 [[package]]
 name = "subtrans_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -20967,7 +20511,7 @@ dependencies = [
 
 [[package]]
 name = "superuser"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cache_syscache",
  "datum",
@@ -20981,7 +20525,7 @@ dependencies = [
 
 [[package]]
 name = "superuser_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -21001,9 +20545,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.3"
+version = "3.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53e9bae58849f64dfa4f5d5ae372c8341f7305f82a3868709269343628b659a3"
+checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -21012,7 +20556,7 @@ dependencies = [
 
 [[package]]
 name = "sync"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "checkpointer_seams",
@@ -21045,7 +20589,7 @@ dependencies = [
 
 [[package]]
 name = "sync_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -21054,7 +20598,7 @@ dependencies = [
 
 [[package]]
 name = "syncrep"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "guc",
@@ -21078,7 +20622,7 @@ dependencies = [
 
 [[package]]
 name = "syncrep_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -21087,7 +20631,7 @@ dependencies = [
 
 [[package]]
 name = "syncscan"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "lwlock",
@@ -21104,7 +20648,7 @@ dependencies = [
 
 [[package]]
 name = "syncscan_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -21114,7 +20658,7 @@ dependencies = [
 
 [[package]]
 name = "syscache_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -21127,7 +20671,7 @@ dependencies = [
 
 [[package]]
 name = "syslogger"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "error_small_seams",
@@ -21141,6 +20685,7 @@ dependencies = [
  "libc",
  "localtime",
  "miscinit",
+ "pg_errno",
  "pgtz",
  "ps_status",
  "strftime",
@@ -21156,7 +20701,7 @@ dependencies = [
 
 [[package]]
 name = "syslogger_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_startup",
@@ -21164,7 +20709,7 @@ dependencies = [
 
 [[package]]
 name = "sysv_shmem"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "fd",
@@ -21200,7 +20745,7 @@ dependencies = [
 
 [[package]]
 name = "table_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -21254,7 +20799,7 @@ dependencies = [
 
 [[package]]
 name = "tableam_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -21411,7 +20956,7 @@ dependencies = [
 
 [[package]]
 name = "tablecmds_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "rel_vocab",
@@ -21422,7 +20967,7 @@ dependencies = [
 
 [[package]]
 name = "tablefunc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_quote",
  "datum",
@@ -21466,7 +21011,7 @@ dependencies = [
 
 [[package]]
 name = "tablespace_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -21490,7 +21035,7 @@ checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
 
 [[package]]
 name = "tcn"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "commands_async",
  "datum",
@@ -21581,7 +21126,7 @@ dependencies = [
 
 [[package]]
 name = "test_custom_types"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_int",
  "commands_analyze",
@@ -21595,7 +21140,7 @@ dependencies = [
 
 [[package]]
 name = "test_decoding"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_bool",
  "adt_datetime",
@@ -21621,7 +21166,7 @@ dependencies = [
 
 [[package]]
 name = "test_oat_hooks"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_bool",
  "dfmgr",
@@ -21640,6 +21185,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "test_registry"
+version = "0.1.0"
+
+[[package]]
 name = "thiserror"
 version = "2.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -21656,7 +21205,7 @@ checksum = "bc04cd3e1236dd4a98afca4569f2deb3f120e5422a4023be2cb683f8486292af"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.3",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -21670,7 +21219,7 @@ dependencies = [
 
 [[package]]
 name = "throttle"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "latch_seams",
  "mcx",
@@ -21710,7 +21259,7 @@ dependencies = [
 
 [[package]]
 name = "timeline"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "fd",
@@ -21733,7 +21282,7 @@ dependencies = [
 
 [[package]]
 name = "timeline_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "seam_core",
@@ -21743,7 +21292,7 @@ dependencies = [
 
 [[package]]
 name = "timeout"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "init_small",
  "latch",
@@ -21760,7 +21309,7 @@ dependencies = [
 
 [[package]]
 name = "timeout_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -21769,7 +21318,7 @@ dependencies = [
 
 [[package]]
 name = "timestamp_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -21820,6 +21369,45 @@ dependencies = [
  "types_snapshot",
  "types_tuple",
 ]
+
+[[package]]
+name = "toml"
+version = "1.2.3+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073"
+dependencies = [
+ "indexmap",
+ "serde_core",
+ "serde_spanned",
+ "toml_datetime",
+ "toml_parser",
+ "toml_writer",
+ "winnow",
+]
+
+[[package]]
+name = "toml_datetime"
+version = "1.1.3+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
+name = "toml_parser"
+version = "1.1.7+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
+dependencies = [
+ "winnow",
+]
+
+[[package]]
+name = "toml_writer"
+version = "1.2.0+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tpde_assembler"
@@ -21931,6 +21519,9 @@ dependencies = [
 [[package]]
 name = "tpde_fadec_gen"
 version = "0.1.0"
+dependencies = [
+ "test_registry",
+]
 
 [[package]]
 name = "tpde_function_writer"
@@ -22000,7 +21591,7 @@ dependencies = [
 
 [[package]]
 name = "trace"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tracing"
@@ -22053,7 +21644,7 @@ dependencies = [
 
 [[package]]
 name = "transam"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "clog",
  "elog",
@@ -22077,7 +21668,7 @@ dependencies = [
 
 [[package]]
 name = "transam_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -22086,7 +21677,7 @@ dependencies = [
 
 [[package]]
 name = "transam_xlog"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "aio_seams",
@@ -22170,7 +21761,7 @@ dependencies = [
 
 [[package]]
 name = "transam_xlog_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -22193,7 +21784,7 @@ dependencies = [
 
 [[package]]
 name = "trigger"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk",
  "adt_acl",
@@ -22267,7 +21858,7 @@ dependencies = [
 
 [[package]]
 name = "trigger_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -22412,7 +22003,7 @@ dependencies = [
 
 [[package]]
 name = "tsm_system_rows"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -22426,7 +22017,7 @@ dependencies = [
 
 [[package]]
 name = "tsm_system_time"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -22530,7 +22121,7 @@ dependencies = [
 
 [[package]]
 name = "tuplesort_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -22571,7 +22162,7 @@ dependencies = [
 
 [[package]]
 name = "tuplestore_hold_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_error",
@@ -22581,7 +22172,7 @@ dependencies = [
 
 [[package]]
 name = "twophase"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "catalog_storage",
@@ -22651,14 +22242,14 @@ dependencies = [
 
 [[package]]
 name = "twophase_config"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "guc_tables",
 ]
 
 [[package]]
 name = "twophase_rmgr"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lock",
  "multixact",
@@ -22670,7 +22261,7 @@ dependencies = [
 
 [[package]]
 name = "twophase_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -22715,7 +22306,7 @@ dependencies = [
 
 [[package]]
 name = "typcache_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "mcx",
@@ -22794,7 +22385,7 @@ dependencies = [
 
 [[package]]
 name = "typecmds_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "mcx",
  "pg_depend",
@@ -22840,15 +22431,19 @@ dependencies = [
 
 [[package]]
 name = "types_core"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "types_dest"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "types_error"
-version = "0.0.0"
+version = "0.1.0"
+
+[[package]]
+name = "types_error_ext"
+version = "0.1.0"
 
 [[package]]
 name = "types_fmgr"
@@ -22878,7 +22473,7 @@ dependencies = [
 
 [[package]]
 name = "types_guc"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "types_hash"
@@ -23056,7 +22651,7 @@ dependencies = [
 
 [[package]]
 name = "types_startup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "ip",
  "types_core",
@@ -23106,7 +22701,7 @@ dependencies = [
 
 [[package]]
 name = "tzparser"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_datetime",
  "elog",
@@ -23122,7 +22717,7 @@ dependencies = [
 
 [[package]]
 name = "unaccent"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dfmgr",
@@ -23327,7 +22922,7 @@ dependencies = [
 
 [[package]]
 name = "uuid_ossp"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_uuid",
  "datum",
@@ -23344,7 +22939,7 @@ dependencies = [
 
 [[package]]
 name = "vacuum_morsels"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "runtime",
  "types_core",
@@ -23352,7 +22947,7 @@ dependencies = [
 
 [[package]]
 name = "vacuum_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -23362,7 +22957,7 @@ dependencies = [
 
 [[package]]
 name = "vacuumlazy"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "autovacuum_seams",
@@ -23430,7 +23025,7 @@ dependencies = [
 
 [[package]]
 name = "vacuumparallel"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "amapi",
  "autovacuum_seams",
@@ -23480,7 +23075,7 @@ dependencies = [
 
 [[package]]
 name = "variable"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_acl",
@@ -23580,7 +23175,7 @@ dependencies = [
 
 [[package]]
 name = "varsup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "autovacuum_seams",
  "clog",
@@ -23627,7 +23222,7 @@ dependencies = [
 
 [[package]]
 name = "varsup_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -23648,9 +23243,10 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vfs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
+ "pg_errno",
 ]
 
 [[package]]
@@ -23678,14 +23274,14 @@ dependencies = [
 
 [[package]]
 name = "wait_error"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "waiter"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "loom",
@@ -23695,7 +23291,7 @@ dependencies = [
 
 [[package]]
 name = "waitevent"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "datum",
  "dynahash",
@@ -23719,14 +23315,14 @@ dependencies = [
 
 [[package]]
 name = "waitevent_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "waiteventset"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "fd",
@@ -23747,7 +23343,7 @@ dependencies = [
 
 [[package]]
 name = "waiteventset_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -23771,7 +23367,7 @@ dependencies = [
 
 [[package]]
 name = "waldesc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "libc",
  "mcx",
@@ -23787,7 +23383,7 @@ dependencies = [
 
 [[package]]
 name = "walreceiver"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "auxprocess",
@@ -23808,6 +23404,7 @@ dependencies = [
  "mcx",
  "miscinit",
  "numutils",
+ "pg_errno",
  "pgclient",
  "pgrc_spool",
  "pgstat",
@@ -23838,7 +23435,7 @@ dependencies = [
 
 [[package]]
 name = "walreceiverfuncs"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "condition_variable",
@@ -23869,7 +23466,7 @@ dependencies = [
 
 [[package]]
 name = "walreceiverfuncs_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -23878,7 +23475,7 @@ dependencies = [
 
 [[package]]
 name = "walsender"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "aio_seams",
@@ -23908,6 +23505,7 @@ dependencies = [
  "logical_decode",
  "lwlock",
  "mcx",
+ "pg_errno",
  "pgrc_format",
  "pgrc_spool",
  "pgstat",
@@ -23953,14 +23551,14 @@ dependencies = [
 
 [[package]]
 name = "walsender_config"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "guc_tables",
 ]
 
 [[package]]
 name = "walsender_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "repl_gram",
  "seam_core",
@@ -23969,7 +23567,7 @@ dependencies = [
 
 [[package]]
 name = "walsummarizer"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "auxprocess",
@@ -24028,7 +23626,7 @@ dependencies = [
 
 [[package]]
 name = "walsummarizer_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24037,7 +23635,7 @@ dependencies = [
 
 [[package]]
 name = "walwriter"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "auxjob",
@@ -24053,7 +23651,6 @@ dependencies = [
  "interrupt",
  "ipc",
  "latch",
- "libc",
  "libpq_pqsignal",
  "lmgr_proc",
  "lwlock",
@@ -24083,17 +23680,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09480d646178e5fdd12bb06e812d0af9a3a191dbc9cd697fdc86687beade7393"
 dependencies = [
  "leb128fmt",
- "wasmparser 0.254.0",
-]
-
-[[package]]
-name = "wasm-encoder"
-version = "0.259.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1d0246511d901aacf25d2dc9111f0054947de5e093fe662099e709ff7530dc3"
-dependencies = [
- "leb128fmt",
- "wasmparser 0.259.0",
+ "wasmparser",
 ]
 
 [[package]]
@@ -24110,17 +23697,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "wasmparser"
-version = "0.259.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f7c12eac7bb587801590f6a67ff0bc84d0748513864b71108e4b311cc3df694"
-dependencies = [
- "bitflags",
- "indexmap",
- "semver",
-]
-
-[[package]]
 name = "wasmprinter"
 version = "0.254.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -24128,7 +23704,7 @@ checksum = "64e3ba11e024f504698f87b629b2b66c22a1231758de7607754963f7d198be39"
 dependencies = [
  "anyhow",
  "termcolor",
- "wasmparser 0.254.0",
+ "wasmparser",
 ]
 
 [[package]]
@@ -24156,7 +23732,7 @@ dependencies = [
  "serde_derive",
  "smallvec",
  "target-lexicon",
- "wasmparser 0.254.0",
+ "wasmparser",
  "wasmtime-environ",
  "wasmtime-internal-core",
  "wasmtime-internal-cranelift",
@@ -24192,8 +23768,8 @@ dependencies = [
  "sha2",
  "smallvec",
  "target-lexicon",
- "wasm-encoder 0.254.0",
- "wasmparser 0.254.0",
+ "wasm-encoder",
+ "wasmparser",
  "wasmprinter",
  "wasmtime-internal-component-util",
  "wasmtime-internal-core",
@@ -24235,7 +23811,7 @@ dependencies = [
  "smallvec",
  "target-lexicon",
  "thiserror",
- "wasmparser 0.254.0",
+ "wasmparser",
  "wasmtime-environ",
  "wasmtime-internal-core",
  "wasmtime-internal-unwinder",
@@ -24411,6 +23987,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
+name = "winnow"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+
+[[package]]
 name = "wparser_def"
 version = "0.1.0"
 dependencies = [
@@ -24445,7 +24027,7 @@ dependencies = [
 
 [[package]]
 name = "write_governor"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "elog",
  "libc",
@@ -24541,7 +24123,7 @@ dependencies = [
 
 [[package]]
 name = "xact_portal_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24549,7 +24131,7 @@ dependencies = [
 
 [[package]]
 name = "xact_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24581,7 +24163,7 @@ dependencies = [
 
 [[package]]
 name = "xlogarchive"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "archive",
  "elog",
@@ -24608,7 +24190,7 @@ dependencies = [
 
 [[package]]
 name = "xlogarchive_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24617,7 +24199,7 @@ dependencies = [
 
 [[package]]
 name = "xlogbackup"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "localtime",
  "mcx",
@@ -24630,7 +24212,7 @@ dependencies = [
 
 [[package]]
 name = "xloginsert"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aio_seams",
  "bufmgr",
@@ -24668,7 +24250,7 @@ dependencies = [
 
 [[package]]
 name = "xloginsert_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24677,7 +24259,7 @@ dependencies = [
 
 [[package]]
 name = "xlogprefetcher"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_timestamp",
  "bufmgr",
@@ -24710,14 +24292,14 @@ dependencies = [
 
 [[package]]
 name = "xlogprefetcher_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "xlogreader"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bufmgr_seams",
  "crc32c",
@@ -24726,6 +24308,7 @@ dependencies = [
  "lz4_block",
  "lz4_flex",
  "mcx",
+ "pg_errno",
  "pglz",
  "pgstat_seams",
  "rmgr",
@@ -24740,7 +24323,7 @@ dependencies = [
 
 [[package]]
 name = "xlogreader_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24750,7 +24333,7 @@ dependencies = [
 
 [[package]]
 name = "xlogrecovery"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "aclchk_seams",
  "adt_bool",
@@ -24913,7 +24496,7 @@ dependencies = [
 
 [[package]]
 name = "xlogrecovery_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
  "types_core",
@@ -24930,7 +24513,7 @@ dependencies = [
 
 [[package]]
 name = "xlogutils"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "antithesis_sdk",
  "bufmgr_seams",
@@ -24940,6 +24523,7 @@ dependencies = [
  "init_small",
  "libc",
  "mcx",
+ "pg_errno",
  "postgres_seams",
  "relpath_seams",
  "smgr_seams",
@@ -24957,14 +24541,14 @@ dependencies = [
 
 [[package]]
 name = "xlogutils_seams"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "seam_core",
 ]
 
 [[package]]
 name = "xml2"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "adt_xml",
  "datum",
@@ -25002,6 +24586,13 @@ dependencies = [
  "types_fmgr",
  "types_storage",
  "types_tuple",
+]
+
+[[package]]
+name = "xtask"
+version = "0.1.0"
+dependencies = [
+ "toml",
 ]
 
 [[package]]

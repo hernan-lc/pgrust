@@ -1,3 +1,4 @@
+#![cfg(feature = "text-loader")]
 //! verify's messages with the site labels built only when a message is: every structural, type and dominance check
 //! that names a site (`b<i> params`, `b<i> inst <j>`, `b<i> terminator`, `b<i> terminator: edge to b<k>`) broken once,
 //! the whole text pinned. The expected strings are the messages of the eager labels (one `format!` per instruction and
@@ -187,7 +188,11 @@ fn an_edge_into_the_entry_block_is_named() {
     got.push(text(verify_structure(&pb.finish())));
     // the text loader verifies what it loads
     let src = "(program (fn h () () (block top () (br again)) (block again () (br top))))";
-    got.push(gravity_ir::text::parse_program(src, &|_| Some(0)).map(|_| ()).expect_err("an edge into the entry"));
+    got.push(
+        gravity_ir::text::parse_program(src, &|_| Some(0))
+            .map(|_| ())
+            .expect_err("an edge into the entry"),
+    );
     let want = [
         "fn f: b1 terminator: edge to b0, the entry block (its parameters are the function's arguments)",
         "fn f: b1 terminator: edge to b0, the entry block (its parameters are the function's arguments)",

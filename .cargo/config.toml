@@ -6,9 +6,21 @@
 # this and gets no trim; the tripwire is be_secure_openssl's src/openssl_trim.rs.
 [env]
 OPENSSL_SRC_PERL = { value = "scripts/openssl-src-perl.sh", relative = true }
+# Lets an opt-in `CARGO_BUILD_RUSTC_WRAPPER=sccache` build cache incremental
+# compilations instead of erroring out (cargo sets CARGO_INCREMENTAL for
+# rustc processes; sccache otherwise refuses). Inert without sccache.
+SCCACHE_ALLOW_INCREMENTAL = { value = "cache" }
 
-# Day-to-day commands that skip `fuzzgen` (a ~123k-line test-case generator nothing else depends on).
-# `cargo lint` is what CI-style clippy runs minus that crate; `cargo check-dev` is the quick compile check.
+# CI-style commands skip `fuzzgen` (a ~123k-line test-case generator nothing else depends on), but still check every
+# target enabled for testing. Use the scoped/lib-only aliases for iteration; keep `lint`/`check-dev` for the
+# broad pre-merge validation lane. The explicit target list lets crates with no unit tests opt out of the duplicate
+# lib-test harness with `[lib] test = false`; `--all-targets` would force that harness even for those crates.
 [alias]
-lint = "clippy --workspace --exclude fuzzgen --all-targets --locked -- -D warnings"
-check-dev = "check --workspace --exclude fuzzgen --all-targets --locked"
+xtask = "run --locked -p xtask --quiet --"
+lint = "clippy --workspace --exclude fuzzgen --lib --bins --examples --tests --benches --locked -- -D warnings"
+check-dev = "check --workspace --exclude fuzzgen --lib --bins --examples --tests --benches --locked"
+check-libs = "check --workspace --exclude fuzzgen --lib --locked"
+lint-libs = "clippy --workspace --exclude fuzzgen --lib --locked -- -D warnings"
+check-main = "check -p main_main --locked"
+check-fast = "check -p main_main --no-default-features --features main_main/pagepool-global --locked"
+lint-fast = "clippy -p main_main --no-default-features --features main_main/pagepool-global --locked -- -D warnings"

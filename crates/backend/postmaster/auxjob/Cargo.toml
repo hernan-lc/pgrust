@@ -1,6 +1,6 @@
 [package]
 name = "auxjob"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -30,7 +30,7 @@ types_guc = { path = "../../../_support/types/types_guc" }
 types_resowner = { path = "../../../_support/types/types_resowner" }
 types_storage = { path = "../../../_support/types/types_storage" }
 waitevent_seams = { path = "../../utils/activity/waitevent_seams" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 pg_sema_seams = { path = "../../port/pg_sema_seams" }

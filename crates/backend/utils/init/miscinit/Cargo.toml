@@ -1,6 +1,6 @@
 [package]
 name = "miscinit"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -32,7 +32,7 @@ ipc_seams = { path = "../../../storage/ipc/ipc_seams" }
 shmem_seams = { path = "../../../storage/ipc/shmem_seams" }
 miscinit_seams = { path = "../miscinit_seams" }
 pqcomm_seams = { path = "../../../libpq/pqcomm_seams" }
-libc = "0.2"
+libc = { workspace = true }
 libpq_pqsignal = { path = "../../../libpq/libpq_pqsignal" }
 pg_path = { path = "../../../../port/pg_path" }
 timestamp_seams = { path = "../../adt/timestamp_seams" }

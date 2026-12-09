@@ -1,6 +1,6 @@
 [package]
 name = "walsender"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -9,6 +9,7 @@ name = "walsender"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 adt_timestamp = { path = "../../utils/adt/adt_timestamp" }
 basebackup_incremental = { path = "../../backup/basebackup_incremental" }
 backend_status_seams = { path = "../../utils/activity/backend_status_seams" }
@@ -37,7 +38,7 @@ guc_funcs = { path = "../../utils/misc/guc_funcs" }
 guc_tables = { path = "../../utils/misc/guc_tables" }
 init_small = { path = "../../utils/init/init_small" }
 ipc_seams = { path = "../../storage/ipc/ipc_seams" }
-libc = "0.2"
+libc = { workspace = true }
 lmgr_proc = { path = "../../storage/lmgr/lmgr_proc" }
 lwlock = { path = "../../storage/lmgr/lwlock" }
 mcx = { path = "../../../_support/mcx" }

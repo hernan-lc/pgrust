@@ -1,6 +1,6 @@
 [package]
 name = "md"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -9,6 +9,7 @@ name = "md"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 mcx = { path = "../../../../_support/mcx" }
 # nblocks_cache's map in its holder's home (memsig, memacct 2026-10-16)
 memledger = { path = "../../../../_support/memledger" }
@@ -26,4 +27,4 @@ xlogutils = { path = "../../../access/transam/xlogutils" }
 sync_seams = { path = "../../sync/sync_seams" }
 relpath_seams = { path = "../../../../common/relpath_seams" }
 tablespace_seams = { path = "../../../commands/tablespace_seams" }
-libc = "0.2"
+libc = { workspace = true }

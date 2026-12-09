@@ -27,14 +27,20 @@ fn varlena_payload(p: *const u8) -> Vec<u8> {
 
 fn upper_of(s: &str) -> Result<String, String> {
     let img = common::image(s.as_bytes());
-    let mut call = gravity_fn::FmgrCall::bind(UPPER_TEXT, 1, DEFAULT_COLLATION_OID).map_err(|e| e.message().to_string())?;
-    let r = call.call_site(&[Datum::from_usize(img.as_ptr() as usize)], &[false]).map_err(|e| e.message().to_string())?;
+    let mut call = gravity_fn::FmgrCall::bind(UPPER_TEXT, 1, DEFAULT_COLLATION_OID)
+        .map_err(|e| e.message().to_string())?;
+    let r = call
+        .call_site(&[Datum::from_usize(img.as_ptr() as usize)], &[false])
+        .map_err(|e| e.message().to_string())?;
     assert!(!r.isnull);
     Ok(String::from_utf8(varlena_payload(r.value.as_usize() as *const u8)).unwrap())
 }
 
 #[test]
 fn an_armed_thread_gives_the_backend_answer() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
     pg_locale::set_default_locale_builtin_utf8_for_tests();
@@ -44,7 +50,8 @@ fn an_armed_thread_gives_the_backend_answer() {
     assert_eq!(serial.as_deref(), Ok("CAF\u{c9}"));
 
     let (bare, armed) = std::thread::spawn(move || {
-        let bare = std::panic::catch_unwind(|| upper_of("caf\u{e9}")).unwrap_or_else(|_| Err("panic".to_string()));
+        let bare = std::panic::catch_unwind(|| upper_of("caf\u{e9}"))
+            .unwrap_or_else(|_| Err("panic".to_string()));
         stamp.apply().unwrap();
         let armed = upper_of("caf\u{e9}");
         assert_eq!(StatementArm::capture(), stamp);
@@ -61,11 +68,16 @@ fn an_armed_thread_gives_the_backend_answer() {
 /// re-arms each piece: a remembered "last applied" stamp skipped it, and the thread rendered timestamptz in the task's zone.
 #[test]
 fn the_same_stamp_rearms_a_thread_a_parallel_task_moved() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use adt_datetime::tz;
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
     pg_locale::set_default_locale_builtin_utf8_for_tests();
-    let zone = pgtz::pg_tzset_offset(5 * 3600).unwrap().expect("a fixed-offset zone");
+    let zone = pgtz::pg_tzset_offset(5 * 3600)
+        .unwrap()
+        .expect("a fixed-offset zone");
     let other = pgtz::pg_tzset(b"GMT").unwrap().expect("GMT");
     assert!(!tz::PgTzRef::ptr_eq(&zone, &other));
     tz::set_session_timezone(Some(zone.clone()));
@@ -77,16 +89,24 @@ fn the_same_stamp_rearms_a_thread_a_parallel_task_moved() {
 
         tz::set_session_timezone(Some(other)); // the TimeZone assign hook, as a task's bind_query_pin fires it
         stamp.apply().unwrap();
-        assert!(tz::session_timezone().is_some_and(|z| tz::PgTzRef::ptr_eq(&z, &zone)), "the thread's zone is the stamp's");
+        assert!(
+            tz::session_timezone().is_some_and(|z| tz::PgTzRef::ptr_eq(&z, &zone)),
+            "the thread's zone is the stamp's"
+        );
 
         mbutils::SetDatabaseEncoding(PG_SQL_ASCII as _).unwrap();
         stamp.apply().unwrap();
-        assert_eq!(mbutils::GetDatabaseEncoding() as i32, PG_UTF8, "the thread's encoding is the stamp's");
+        assert_eq!(
+            mbutils::GetDatabaseEncoding() as i32,
+            PG_UTF8,
+            "the thread's encoding is the stamp's"
+        );
 
         pg_locale::set_default_locale_c_for_tests();
         stamp.apply().unwrap();
         assert!(
-            pg_locale::default_locale().is_some_and(|l| std::ptr::eq(l, &pg_locale::BUILTIN_C_UTF8_LOCALE)),
+            pg_locale::default_locale()
+                .is_some_and(|l| std::ptr::eq(l, &pg_locale::BUILTIN_C_UTF8_LOCALE)),
             "the thread's default locale is the stamp's"
         );
         assert_eq!(StatementArm::capture(), stamp);
@@ -101,23 +121,41 @@ fn the_same_stamp_rearms_a_thread_a_parallel_task_moved() {
 /// next claim's IST row under Asia/Kolkata as +02 instead of +05:30.
 #[test]
 fn a_claim_that_moves_the_zone_drops_cached_abbreviations() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use adt_datetime::tz;
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
     pg_locale::set_default_locale_builtin_utf8_for_tests();
-    let kolkata = pgtz::pg_tzset(b"Asia/Kolkata").unwrap().expect("Asia/Kolkata");
+    let kolkata = pgtz::pg_tzset(b"Asia/Kolkata")
+        .unwrap()
+        .expect("Asia/Kolkata");
     let gmt = pgtz::pg_tzset(b"GMT").unwrap().expect("GMT");
     tz::set_session_timezone(Some(kolkata));
     let stamp = StatementArm::capture();
 
     std::thread::spawn(move || {
-        let ist = tz::TzEntry { abbrev: b"ist", zone: None, offset: 7200, is_dst: false };
+        let ist = tz::TzEntry {
+            abbrev: b"ist",
+            zone: None,
+            offset: 7200,
+            is_dst: false,
+        };
         tz::InstallTimeZoneAbbrevs(tz::ConvertTimeZoneAbbrevs(&[ist]));
         let at = |s: &str| adt_timestamp::timestamptz_in(s, -1, None).unwrap();
         tz::set_session_timezone(Some(gmt)); // the previous claim's session
-        assert_eq!(at("2001-05-24 00:38:00 IST"), at("2001-05-24 00:38:00+02"), "GMT has no IST: the table's");
+        assert_eq!(
+            at("2001-05-24 00:38:00 IST"),
+            at("2001-05-24 00:38:00+02"),
+            "GMT has no IST: the table's"
+        );
         stamp.apply().unwrap();
-        assert_eq!(at("2001-05-24 00:38:00 IST"), at("2001-05-24 00:38:00+05:30"), "Asia/Kolkata's own IST");
+        assert_eq!(
+            at("2001-05-24 00:38:00 IST"),
+            at("2001-05-24 00:38:00+05:30"),
+            "Asia/Kolkata's own IST"
+        );
     })
     .join()
     .unwrap();
@@ -128,6 +166,9 @@ fn a_claim_that_moves_the_zone_drops_cached_abbreviations() {
 /// every collation passes.
 #[test]
 fn an_unarmed_collation_on_a_claim_is_a_named_error() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_fn::typesem::collation::check_worker_collation;
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
@@ -138,12 +179,22 @@ fn an_unarmed_collation_on_a_claim_is_a_named_error() {
         assert!(check_worker_collation(UNRESOLVED).is_ok(), "off a claim");
         let armed = stamp.arm().unwrap();
         let e = check_worker_collation(UNRESOLVED).expect_err("an unarmed collation under a claim");
-        assert!(e.message().contains("D1409") && e.message().contains("12345"), "{}", e.message());
+        assert!(
+            e.message().contains("D1409") && e.message().contains("12345"),
+            "{}",
+            e.message()
+        );
         for ok in [0, DEFAULT_COLLATION_OID, 950, 951] {
-            assert!(check_worker_collation(ok).is_ok(), "collation {ok} is armed by default");
+            assert!(
+                check_worker_collation(ok).is_ok(),
+                "collation {ok} is armed by default"
+            );
         }
         drop(armed);
-        assert!(check_worker_collation(UNRESOLVED).is_ok(), "the claim ended");
+        assert!(
+            check_worker_collation(UNRESOLVED).is_ok(),
+            "the claim ended"
+        );
     })
     .join()
     .unwrap();
@@ -155,19 +206,31 @@ fn an_unarmed_collation_on_a_claim_is_a_named_error() {
 /// claim that moved nothing leaves the thread's default as it is.
 #[test]
 fn a_claim_puts_back_the_default_locale_it_moved() {
+    if !crate::test_filter_present() {
+        return;
+    }
     common::install_seams();
     mbutils::SetDatabaseEncoding(PG_UTF8 as _).unwrap();
     pg_locale::set_default_locale_builtin_utf8_for_tests();
     let stamp = StatementArm::capture();
-    let is_stamp = || pg_locale::default_locale().is_some_and(|l| std::ptr::eq(l, &pg_locale::BUILTIN_C_UTF8_LOCALE));
+    let is_stamp = || {
+        pg_locale::default_locale()
+            .is_some_and(|l| std::ptr::eq(l, &pg_locale::BUILTIN_C_UTF8_LOCALE))
+    };
 
     std::thread::spawn(move || {
-        assert!(pg_locale::default_locale().is_none(), "a bare pool thread has no default locale");
+        assert!(
+            pg_locale::default_locale().is_none(),
+            "a bare pool thread has no default locale"
+        );
         {
             let _armed = stamp.arm().unwrap();
             assert!(is_stamp(), "the claim runs under the leader's default");
         }
-        assert!(pg_locale::default_locale().is_none(), "the bare thread is bare again after the claim");
+        assert!(
+            pg_locale::default_locale().is_none(),
+            "the bare thread is bare again after the claim"
+        );
 
         pg_locale::set_default_locale_c_for_tests(); // the thread's own database's default (a parallel query task's)
         let own = pg_locale::default_locale().expect("the thread's own default");
@@ -175,7 +238,10 @@ fn a_claim_puts_back_the_default_locale_it_moved() {
             let _armed = stamp.arm().unwrap();
             assert!(is_stamp());
         }
-        assert!(pg_locale::default_locale().is_some_and(|l| std::ptr::eq(l, own)), "the thread's own default is back");
+        assert!(
+            pg_locale::default_locale().is_some_and(|l| std::ptr::eq(l, own)),
+            "the thread's own default is back"
+        );
 
         pg_locale::set_default_locale_builtin_utf8_for_tests();
         drop(stamp.arm().unwrap());

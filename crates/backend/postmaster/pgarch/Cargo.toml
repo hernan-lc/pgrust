@@ -1,6 +1,6 @@
 [package]
 name = "pgarch"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -45,7 +45,6 @@ shmem = { path = "../../storage/ipc/shmem" }
 timeout_seams = { path = "../../utils/misc/timeout_seams" }
 transam_xlog = { path = "../../access/transam/transam_xlog" }
 waitevent_seams = { path = "../../utils/activity/waitevent_seams" }
-libc = "0.2"
 
 [dev-dependencies]
 xact_seams = { path = "../../access/transam/xact_seams" }

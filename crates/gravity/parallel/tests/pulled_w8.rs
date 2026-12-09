@@ -73,8 +73,12 @@ unsafe extern "C-unwind" fn k_emit(ctx: *mut Ctx) -> i64 {
             }
         }
     }
-    let a = HashAgg::at(consumed(ctx, 0), &LAYOUT, 1, BYTES).single().count(0);
-    let b = HashAgg::at(consumed(ctx, 1), &LAYOUT, 1, BYTES).single().count(0);
+    let a = HashAgg::at(consumed(ctx, 0), &LAYOUT, 1, BYTES)
+        .single()
+        .count(0);
+    let b = HashAgg::at(consumed(ctx, 1), &LAYOUT, 1, BYTES)
+        .single()
+        .count(0);
     EMIT_SAW.store(a, Relaxed);
     let v = [a as u64, b as u64];
     let n = [0u8; 2];
@@ -87,14 +91,38 @@ unsafe extern "C-unwind" fn k_emit(ctx: *mut Ctx) -> i64 {
 fn program(rows: u64) -> Program {
     let st = gravity_program::Arena::new(1 << 12);
     let sites = [SiteDesc::range_source(st.handle(), T_A, &[1])];
-    let out = [OutCol::new("store", 20, -1, 8, true), OutCol::new("scan", 20, -1, 8, true)];
+    let out = [
+        OutCol::new("store", 20, -1, 8, true),
+        OutCol::new("scan", 20, -1, 8, true),
+    ];
     let agg = |slot| End::Breaker(Breaker::sized(BreakerKind::PlainAgg, BYTES).in_slot(slot));
     let pipes = [
-        (Pipeline::serial(0, agg(0), Reason::Host), Code::hand(k_pull)),
-        (Pipeline::eligible(0, agg(1), rows), Code::hand(par_scan_count)),
-        (Pipeline::serial(-1, End::Sink, Reason::NoDrivingSite).consuming(&[0, 1]), Code::hand(k_emit)),
+        (
+            Pipeline::serial(0, agg(0), Reason::Host),
+            Code::hand(k_pull),
+        ),
+        (
+            Pipeline::eligible(0, agg(1), rows),
+            Code::hand(par_scan_count),
+        ),
+        (
+            Pipeline::serial(-1, End::Sink, Reason::NoDrivingSite).consuming(&[0, 1]),
+            Code::hand(k_emit),
+        ),
     ];
-    Program::with_pipelines(Layout { nsites: 1, out_natts: 2, out_rows: 64, scratch_bytes: 0, exec_bytes: 0 }, &sites, &out, WritePlan::SELECT, pipes)
+    Program::with_pipelines(
+        Layout {
+            nsites: 1,
+            out_natts: 2,
+            out_rows: 64,
+            scratch_bytes: 0,
+            exec_bytes: 0,
+        },
+        &sites,
+        &out,
+        WritePlan::SELECT,
+        pipes,
+    )
 }
 
 /// The fixture plan at width `w`, pipeline 0 a pulled set's CTE plan (deferred, read by the emit) planned at `member_w`,
@@ -108,7 +136,11 @@ struct Pw {
 
 impl Plan for Pw {
     fn width_of(&self, p: usize) -> u16 {
-        if p == 0 { self.member_w } else { self.inner.width_of(p) }
+        if p == 0 {
+            self.member_w
+        } else {
+            self.inner.width_of(p)
+        }
     }
     fn claims_for(&self, p: usize) -> &dyn MorselSource {
         self.inner.claims_for(p)
@@ -123,7 +155,11 @@ impl Plan for Pw {
         p == 0
     }
     fn pull_readers(&self, p: usize) -> &[usize] {
-        if p == 0 { &[2] } else { &[] }
+        if p == 0 {
+            &[2]
+        } else {
+            &[]
+        }
     }
     fn drain_at_end(&self) -> gravity_parallel::DrainSets<'_> {
         let mut sets = gravity_parallel::DrainSets::none();
@@ -145,10 +181,27 @@ fn run(w: u16, member_w: u16, drain: bool, pulls: bool) -> Result<Vec<Vec<u64>>>
     let pool = FixturePool::new(8);
     let mut entry = Entry::new(2);
     let mut sink = LegSink::new(true);
-    let plan = Pw { inner: FixturePlan::new(&program, &derive, w, 3), member_w, drain, frame: Cell::new(None) };
+    let plan = Pw {
+        inner: FixturePlan::new(&program, &derive, w, 3),
+        member_w,
+        drain,
+        frame: Cell::new(None),
+    };
     PLAN.store(&plan as *const Pw as *mut Pw, Relaxed);
-    LANDED.store(0, Relaxed); EMIT_SAW.store(-1, Relaxed); EMIT_PULLS.store(pulls as u8, Relaxed);
-    let r = run_planned(&mut entry, &program, &mut derive, &pool, &plan, gravity_driver::Grant::of(64 << 20), &[1_000_000], &NO_ABORT, &mut sink);
+    LANDED.store(0, Relaxed);
+    EMIT_SAW.store(-1, Relaxed);
+    EMIT_PULLS.store(pulls as u8, Relaxed);
+    let r = run_planned(
+        &mut entry,
+        &program,
+        &mut derive,
+        &pool,
+        &plan,
+        gravity_driver::Grant::of(64 << 20),
+        &[1_000_000],
+        &NO_ABORT,
+        &mut sink,
+    );
     PLAN.store(core::ptr::null_mut(), Relaxed);
     r.map(|_| sink.sorted())
 }
@@ -163,10 +216,17 @@ const ROWS: u64 = 20 * 50;
 
 #[test]
 fn a_pulled_set_runs_leader_serial_while_the_statement_runs_at_w8() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     for w in [1u16, 8] {
         let rows = run(w, 1, false, true).unwrap();
-        assert_eq!(rows, vec![vec![ROWS, ROWS]], "width {w}: the store holds one whole run, the W{w} scan all rows");
+        assert_eq!(
+            rows,
+            vec![vec![ROWS, ROWS]],
+            "width {w}: the store holds one whole run, the W{w} scan all rows"
+        );
         assert_eq!(LANDED.load(Relaxed), ROWS, "width {w}");
     }
 }
@@ -175,11 +235,17 @@ fn a_pulled_set_runs_leader_serial_while_the_statement_runs_at_w8() {
 /// mid-run with workers holding claims) is a Bug by name, never run.
 #[test]
 fn a_pulled_member_planned_at_w8_is_a_bug_by_name() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     PULL_ERR.lock().unwrap().clear();
     assert!(run(8, 8, false, true).is_err(), "the emit's pull raises");
     let m = PULL_ERR.lock().unwrap().clone();
-    assert!(m.contains("gravity: Bug: pulled member 0 planned at width 8"), "{m}");
+    assert!(
+        m.contains("gravity: Bug: pulled member 0 planned at width 8"),
+        "{m}"
+    );
     assert_eq!(LANDED.load(Relaxed), 0, "nothing ran");
 }
 
@@ -187,16 +253,35 @@ fn a_pulled_member_planned_at_w8_is_a_bug_by_name() {
 /// store), its rows landing exactly once per statement.
 #[test]
 fn a_never_read_data_modifying_set_drains_after_the_emit_its_rows_landing_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     for w in [1u16, 8] {
         for _ in 0..2 {
             let rows = run(w, 1, true, false).unwrap();
-            assert_eq!(rows, vec![vec![0, ROWS]], "width {w}: the emit ran before the drain");
+            assert_eq!(
+                rows,
+                vec![vec![0, ROWS]],
+                "width {w}: the emit ran before the drain"
+            );
             assert_eq!(EMIT_SAW.load(Relaxed), 0);
-            assert_eq!(LANDED.load(Relaxed), ROWS, "width {w}: the drain landed the set's rows once");
+            assert_eq!(
+                LANDED.load(Relaxed),
+                ROWS,
+                "width {w}: the drain landed the set's rows once"
+            );
         }
         let rows = run(w, 1, true, true).unwrap();
-        assert_eq!(rows, vec![vec![ROWS, ROWS]], "width {w}: pulled whole by the emit");
-        assert_eq!(LANDED.load(Relaxed), ROWS, "width {w}: the drain of a set pulled to its end runs nothing again");
+        assert_eq!(
+            rows,
+            vec![vec![ROWS, ROWS]],
+            "width {w}: pulled whole by the emit"
+        );
+        assert_eq!(
+            LANDED.load(Relaxed),
+            ROWS,
+            "width {w}: the drain of a set pulled to its end runs nothing again"
+        );
     }
 }

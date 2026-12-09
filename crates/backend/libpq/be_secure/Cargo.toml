@@ -1,6 +1,6 @@
 [package]
 name = "be_secure"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -16,6 +16,7 @@ default = ["ssl"]
 ssl = ["dep:be_secure_openssl"]
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 types_error = { path = "../../../_support/types/types_error" }
 types_storage = { path = "../../../_support/types/types_storage" }
 init_small = { path = "../../utils/init/init_small" }
@@ -27,7 +28,7 @@ elog = { path = "../../utils/error/elog" }
 injection_point = { path = "../../utils/misc/injection_point" }
 types_core = { path = "../../../_support/types/types_core" }
 mcx = { path = "../../../_support/mcx" }
-libc = "0.2"
+libc = { workspace = true }
 be_gssapi_common = { path = "../be_gssapi_common" }
 guc_tables = { path = "../../utils/misc/guc_tables" }
 ipc_seams = { path = "../../storage/ipc/ipc_seams" }

@@ -5,12 +5,8 @@
 use std::borrow::Cow;
 
 use ::datum::Datum;
-use ::types_core::Oid;
 use ::types_error::{PgResult, SoftErrorContext};
-use ::types_fmgr::{
-    varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
-    PGFunction,
-};
+use ::types_fmgr::{varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo};
 
 fn in_arg<'a>(fcinfo: &'a Fcinfo) -> Cow<'a, str> {
     // SAFETY: catalog arg 0 of every reg*in is cstring (typlen -2).
@@ -133,7 +129,11 @@ pub fn fc_to_regtypemod(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> 
         let s = String::from_utf8_lossy(payload);
         let mut soft = SoftErrorContext::new(false);
         let r = crate::to_regtypemod(fcinfo.result_mcx(), &s, Some(&mut soft))?;
-        if soft.error_occurred() { None } else { r }
+        if soft.error_occurred() {
+            None
+        } else {
+            r
+        }
     };
     Ok(match result {
         Some(typmod) => Datum::from_i32(typmod),
@@ -165,9 +165,7 @@ pub fn fc_reg_send(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRes
     Ok(varlena_result(pqformat::pq_endtypsend(b)))
 }
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin { foid, name, nargs, strict: true, retset: false, func }
-}
+use ::types_fmgr::builtin_strict as b;
 
 pub const REGPROC_BUILTINS: &[FmgrBuiltin] = &[
     b(44, "regprocin", 1, fc_regprocin),

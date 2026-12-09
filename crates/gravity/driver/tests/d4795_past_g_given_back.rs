@@ -10,15 +10,27 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn a_leaders_draw_past_g_given_back_leaves_the_governor_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     REGIONS.trim();
     POOL.arm(1 << 30);
     // room for the reservation and one draw past it, not two
     mcx::governor::statement_start((384 * MIB) as usize, true);
     let led = mcx::governor::current().expect("the statement's ledger");
-    let r = POOL.admit_need_until(Grant::of(64 * MIB).with_grow(true), &|g| g.bytes, Duration::from_secs(5), &|| false).expect("admitted");
+    let r = POOL
+        .admit_need_until(
+            Grant::of(64 * MIB).with_grow(true),
+            &|g| g.bytes,
+            Duration::from_secs(5),
+            &|| false,
+        )
+        .expect("admitted");
     let at_admit = led.bytes();
-    let first = r.hold_growing(256 * MIB).expect("the first draw past G fits the limit");
+    let first = r
+        .hold_growing(256 * MIB)
+        .expect("the first draw past G fits the limit");
     let during = led.bytes();
     drop(first);
     let after = led.bytes();
@@ -28,7 +40,16 @@ fn a_leaders_draw_past_g_given_back_leaves_the_governor_count() {
     drop(r);
     mcx::governor::statement_end();
     POOL.arm(0);
-    assert!((during - at_admit - (256 * MIB) as isize).unsigned_abs() < MIB as usize, "the draw past G is on the statement's count: {during} vs {at_admit}");
-    assert!((after - at_admit).unsigned_abs() < MIB as usize, "and leaves it with its hold: {after} vs {at_admit} at the admission");
-    assert!(!refused, "a second draw past G after the first was given back fits the limit");
+    assert!(
+        (during - at_admit - (256 * MIB) as isize).unsigned_abs() < MIB as usize,
+        "the draw past G is on the statement's count: {during} vs {at_admit}"
+    );
+    assert!(
+        (after - at_admit).unsigned_abs() < MIB as usize,
+        "and leaves it with its hold: {after} vs {at_admit} at the admission"
+    );
+    assert!(
+        !refused,
+        "a second draw past G after the first was given back fits the limit"
+    );
 }

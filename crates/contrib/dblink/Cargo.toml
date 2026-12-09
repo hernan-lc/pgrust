@@ -1,6 +1,6 @@
 [package]
 name = "dblink"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -9,7 +9,7 @@ name = "dblink"
 path = "src/lib.rs"
 
 [dependencies]
-rustc-hash = "2"
+rustc-hash = { workspace = true, features = ["std"] }
 hashfn = { path = "../../common/hashfn" }
 datum = { path = "../../_support/types/datum" }
 mcx = { path = "../../_support/mcx" }

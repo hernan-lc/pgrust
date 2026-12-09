@@ -1,6 +1,6 @@
 [package]
 name = "procsignal"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -8,10 +8,10 @@ publish.workspace = true
 name = "procsignal"
 path = "src/lib.rs"
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
-
+[lints]
+workspace = true
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 walsender_seams = { path = "../../../replication/walsender_seams" }
 logical_worker_seams = { path = "../../../replication/logical_worker_seams" }
 slotsync_seams = { path = "../../../replication/slotsync_seams" }
@@ -35,7 +35,7 @@ condition_variable_seams = { path = "../../lmgr/condition_variable_seams" }
 smgr_seams = { path = "../../smgr/smgr_seams" }
 mcxt_seams = { path = "../../../utils/mmgr/mcxt_seams" }
 pgsync = { path = "../../../../_support/pgsync" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 pg_sema_seams = { path = "../../../port/pg_sema_seams" }

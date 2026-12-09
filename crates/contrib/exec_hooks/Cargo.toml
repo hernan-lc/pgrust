@@ -1,6 +1,6 @@
 [package]
 name = "exec_hooks"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -15,5 +15,5 @@ execmain = { path = "../../backend/executor/execmain" }
 types_error = { path = "../../_support/types/types_error" }
 types_portal = { path = "../../_support/types/portal" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

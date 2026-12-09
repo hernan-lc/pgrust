@@ -1,6 +1,6 @@
 [package]
 name = "pgrc_codec"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -21,7 +21,7 @@ pgsync = { path = "../../../../_support/pgsync" }
 # arm refuses the wrapper typed (WrapperUnsupported) at both call sites —
 # parity-honest degradation, never a silent wrong answer.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-zstd = { version = "0.13", default-features = false }  # D4503: default features carry the pre-1.0 "legacy" frame decoders; every zstd dependent must keep them off
+zstd = { workspace = true }  # D4503: default features carry the pre-1.0 "legacy" frame decoders; every zstd dependent must keep them off
 
 [dev-dependencies]
 adt_jsonb_shred = { path = "../../../utils/adt/jsonb_shred", features = ["testgen"] }
@@ -31,5 +31,5 @@ mbutils = { path = "../../../utils/mb/mbutils" }
 wchar = { path = "../../../../common/wchar" }
 
 # pgsync::process_global! (ZSTD_IDLE) expands a cfg(loom) arm in this crate.
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

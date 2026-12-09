@@ -169,7 +169,7 @@ pub fn buildint2vector<'mcx>(mcx: Mcx<'mcx>, int2s: &[i16]) -> PgResult<PgVec<'m
     let mut v: PgVec<'mcx, u8> = PgVec::new_in(mcx);
     if v.try_reserve_exact(size).is_err() {
         // C parity: palloc OOM ereports (mcxt.c); exception row int-residual.tsv.
-        return Err(types_error::never_reached!(Box::new(mcx.oom(size))));
+        return Err(types_error_ext::never_reached!(Box::new(mcx.oom(size))));
     }
     let hdr = types_array::int2vector {
         vl_len_: i32::from_ne_bytes(::datum::varlena::set_varsize_4b(size)),
@@ -306,7 +306,7 @@ pub fn int2vectorin<'mcx>(
         }
         if ints.try_reserve(1).is_err() {
             // C parity: repalloc OOM ereports (mcxt.c); exception row int-residual.tsv.
-            return Err(types_error::never_reached!(Box::new(
+            return Err(types_error_ext::never_reached!(Box::new(
                 mcx.oom(core::mem::size_of::<i16>())
             )));
         }
@@ -328,7 +328,7 @@ pub fn int2vectorout<'mcx>(
     let mut out: PgVec<'mcx, u8> = PgVec::new_in(mcx);
     if out.try_reserve_exact(cap.max(1)).is_err() {
         // C parity: palloc OOM ereports (mcxt.c); exception row int-residual.tsv.
-        return Err(types_error::never_reached!(Box::new(mcx.oom(cap))));
+        return Err(types_error_ext::never_reached!(Box::new(mcx.oom(cap))));
     }
     let mut len = 0usize;
     // SAFETY: each value writes at most 7 bytes (space + sign + 5 digits)
@@ -366,7 +366,7 @@ pub fn i2toi4(arg1: i16) -> i32 {
 
 #[inline]
 pub fn i4toi2(arg1: i32) -> PgResult<i16> {
-    if !( SHRT_MIN..= SHRT_MAX).contains(&arg1) {
+    if !(SHRT_MIN..=SHRT_MAX).contains(&arg1) {
         return Err(smallint_out_of_range(384, "i4toi2"));
     }
     Ok(arg1 as i16)

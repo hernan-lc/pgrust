@@ -1,6 +1,6 @@
 [package]
 name = "bgworker"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -16,7 +16,6 @@ guc_tables = { path = "../../utils/misc/guc_tables" }
 init_small = { path = "../../utils/init/init_small" }
 ipc = { path = "../../storage/ipc/ipc" }
 latch = { path = "../../storage/ipc/latch" }
-libc = "0.2"
 libpq_pqsignal = { path = "../../libpq/libpq_pqsignal" }
 lmgr_proc = { path = "../../storage/lmgr/lmgr_proc" }
 mcx = { path = "../../../_support/mcx" }
@@ -39,5 +38,5 @@ types_storage = { path = "../../../_support/types/types_storage" }
 
 [dev-dependencies]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(pgrust_sim)"] }
+[lints]
+workspace = true

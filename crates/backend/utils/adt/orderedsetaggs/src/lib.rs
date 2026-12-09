@@ -14,8 +14,7 @@ use ::types_core::catalog::{FLOAT8OID, INTERVALOID};
 use ::types_core::Oid;
 use ::types_error::{PgError, PgResult, ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE};
 use ::types_fmgr::{
-    byref_result, function_call2_coll_in, FmgrBuiltin, FmgrInfo,
-    FunctionCallInfoBaseData as Fcinfo, PGFunction,
+    byref_result, function_call2_coll_in, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
 };
 use ::types_nodes::primnodes::{Aggref, AGGKIND_HYPOTHETICAL, AGGKIND_NORMAL};
 use ::types_slot::{SlotData, TupleSlotKind};
@@ -46,7 +45,7 @@ unsafe fn agg_get_aggref<'a>(fcinfo: &Fcinfo) -> Option<&'a Aggref<'a>> {
 unsafe fn agg_state_is_shared(fcinfo: &Fcinfo) -> bool {
     // SAFETY: caller contract.
     match unsafe { fcinfo.agg_state_node() } {
-        Some(node) => node.current_agg().is_none_or( |(_, shared)| shared),
+        Some(node) => node.current_agg().is_none_or(|(_, shared)| shared),
         None => true,
     }
 }
@@ -79,24 +78,72 @@ const INT4OID: Oid = 23;
 const INT4_LESS_OPERATOR: Oid = 97;
 const INT4_EQUAL_OPERATOR: Oid = 96;
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin { foid, name, nargs, strict: false, retset: false, func }
-}
+use ::types_fmgr::builtin_nonstrict as b;
 
 pub const ORDEREDSETAGGS_BUILTINS: &[FmgrBuiltin] = &[
     b(3970, "ordered_set_transition", 2, fc_ordered_set_transition),
-    b(3971, "ordered_set_transition_multi", 2, fc_ordered_set_transition_multi),
+    b(
+        3971,
+        "ordered_set_transition_multi",
+        2,
+        fc_ordered_set_transition_multi,
+    ),
     b(3973, "percentile_disc_final", 3, fc_percentile_disc_final),
-    b(3975, "percentile_cont_float8_final", 2, fc_percentile_cont_float8_final),
-    b(3977, "percentile_cont_interval_final", 2, fc_percentile_cont_interval_final),
-    b(3979, "percentile_disc_multi_final", 3, fc_percentile_disc_multi_final),
-    b(3981, "percentile_cont_float8_multi_final", 2, fc_percentile_cont_float8_multi_final),
-    b(3983, "percentile_cont_interval_multi_final", 2, fc_percentile_cont_interval_multi_final),
+    b(
+        3975,
+        "percentile_cont_float8_final",
+        2,
+        fc_percentile_cont_float8_final,
+    ),
+    b(
+        3977,
+        "percentile_cont_interval_final",
+        2,
+        fc_percentile_cont_interval_final,
+    ),
+    b(
+        3979,
+        "percentile_disc_multi_final",
+        3,
+        fc_percentile_disc_multi_final,
+    ),
+    b(
+        3981,
+        "percentile_cont_float8_multi_final",
+        2,
+        fc_percentile_cont_float8_multi_final,
+    ),
+    b(
+        3983,
+        "percentile_cont_interval_multi_final",
+        2,
+        fc_percentile_cont_interval_multi_final,
+    ),
     b(3985, "mode_final", 2, fc_mode_final),
-    b(3987, "hypothetical_rank_final", 2, fc_hypothetical_rank_final),
-    b(3989, "hypothetical_percent_rank_final", 2, fc_hypothetical_percent_rank_final),
-    b(3991, "hypothetical_cume_dist_final", 2, fc_hypothetical_cume_dist_final),
-    b(3993, "hypothetical_dense_rank_final", 2, fc_hypothetical_dense_rank_final),
+    b(
+        3987,
+        "hypothetical_rank_final",
+        2,
+        fc_hypothetical_rank_final,
+    ),
+    b(
+        3989,
+        "hypothetical_percent_rank_final",
+        2,
+        fc_hypothetical_percent_rank_final,
+    ),
+    b(
+        3991,
+        "hypothetical_cume_dist_final",
+        2,
+        fc_hypothetical_cume_dist_final,
+    ),
+    b(
+        3993,
+        "hypothetical_dense_rank_final",
+        2,
+        fc_hypothetical_dense_rank_final,
+    ),
 ];
 
 // OSAPerQueryState's allocator-free slice, cached in the transfn's fn_extra
@@ -148,7 +195,9 @@ unsafe fn osa_shutdown(arg: *mut ()) {
 #[cold]
 #[inline(never)]
 fn non_agg_context() -> Box<PgError> {
-    Box::new(PgError::error("ordered-set aggregate called in non-aggregate context"))
+    Box::new(PgError::error(
+        "ordered-set aggregate called in non-aggregate context",
+    ))
 }
 
 #[track_caller]
@@ -208,7 +257,10 @@ fn build_qmeta(fcinfo: &Fcinfo, use_tuples: bool) -> PgResult<QMeta> {
         for sc_node in &aggref.aggorder {
             let scl = sc_node.as_sort_group_clause().expect("aggorder cell");
             let tle = sortgroupclause_tle(aggref, scl.tleSortGroupRef);
-            assert!(scl.sortop != 0, "sortless SortGroupClause survived the parser");
+            assert!(
+                scl.sortop != 0,
+                "sortless SortGroupClause survived the parser"
+            );
             q.sort_col_idx.push(tle.resno);
             q.sort_ops.push(scl.sortop);
             q.eq_ops.push(scl.eqop);
@@ -246,7 +298,10 @@ fn build_qmeta(fcinfo: &Fcinfo, use_tuples: bool) -> PgResult<QMeta> {
             .as_sort_group_clause()
             .expect("aggorder cell");
         let tle = sortgroupclause_tle(aggref, scl.tleSortGroupRef);
-        assert!(scl.sortop != 0, "sortless SortGroupClause survived the parser");
+        assert!(
+            scl.sortop != 0,
+            "sortless SortGroupClause survived the parser"
+        );
         q.sort_col_type = nodes_core::expr_type(tle.expr);
         q.sort_operator = scl.sortop;
         q.eq_operator = scl.eqop;
@@ -296,8 +351,11 @@ fn ordered_set_startup(
     // resets (AggStateNode::reset contract).
     let gcx: Mcx<'static> = unsafe { core::mem::transmute(gcx) };
     let work_mem = init_small::globals::work_mem();
-    let sortopt =
-        if q.rescan_needed { TUPLESORT_NONE | TUPLESORT_RANDOMACCESS } else { TUPLESORT_NONE };
+    let sortopt = if q.rescan_needed {
+        TUPLESORT_NONE | TUPLESORT_RANDOMACCESS
+    } else {
+        TUPLESORT_NONE
+    };
 
     let mut st = OsaGroupState {
         q,
@@ -347,8 +405,7 @@ fn ordered_set_startup(
 
     let ptr = Box::into_raw(Box::new(st));
     // SAFETY: ptr stays valid until the callback fires exactly once.
-    if let Err(e) = unsafe { agg_register_callback(fcinfo, osa_shutdown, ptr.cast()) }
-    {
+    if let Err(e) = unsafe { agg_register_callback(fcinfo, osa_shutdown, ptr.cast()) } {
         // SAFETY: registration failed, so this frame is still the sole owner.
         drop(unsafe { Box::from_raw(ptr) });
         return Err(e);
@@ -376,7 +433,10 @@ pub fn fc_ordered_set_transition(
     // SAFETY: startup's Box, live until the group shutdown callback.
     let st = unsafe { &mut *st };
     if !fcinfo.argisnull(1) {
-        st.sort.as_mut().expect("live sortstate").putdatum(fcinfo.arg(1), false)?;
+        st.sort
+            .as_mut()
+            .expect("live sortstate")
+            .putdatum(fcinfo.arg(1), false)?;
         st.number_of_rows += 1;
     }
     Ok(Datum::from_usize(st as *mut OsaGroupState as usize))
@@ -413,8 +473,15 @@ pub fn fc_ordered_set_transition_multi(
         exectuples::exec_store_virtual_tuple(slot);
     }
     {
-        let OsaGroupState { sort, insert_slot, gcx, .. } = st;
-        sort.as_mut().unwrap().puttupleslot(insert_slot.as_mut().unwrap(), *gcx)?;
+        let OsaGroupState {
+            sort,
+            insert_slot,
+            gcx,
+            ..
+        } = st;
+        sort.as_mut()
+            .unwrap()
+            .puttupleslot(insert_slot.as_mut().unwrap(), *gcx)?;
     }
     st.number_of_rows += 1;
     Ok(Datum::from_usize(st as *mut OsaGroupState as usize))
@@ -433,8 +500,10 @@ pub fn percentile_range_error(p: f64) -> Box<PgError> {
     let n = ::adt_float::io::format_g_message(p, 6, &mut buf);
     let rendered = core::str::from_utf8(&buf[..n]).expect("ascii");
     Box::new(
-        PgError::error(format!("percentile value {rendered} is not between 0 and 1"))
-            .with_sqlstate(ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE),
+        PgError::error(format!(
+            "percentile value {rendered} is not between 0 and 1"
+        ))
+        .with_sqlstate(ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE),
     )
 }
 
@@ -460,7 +529,10 @@ fn getdatum_copied(st: &mut OsaGroupState, mcx: Mcx<'_>) -> PgResult<Option<Null
     }
     // SAFETY: non-null by-ref datum in live sort memory.
     let copied = unsafe { ::execexpr::agg_datum_copy(mcx, nd.value, st.q.typ_len)? };
-    Ok(Some(NullableDatum { value: copied, isnull: false }))
+    Ok(Some(NullableDatum {
+        value: copied,
+        isnull: false,
+    }))
 }
 
 pub fn fc_percentile_disc_final(
@@ -530,7 +602,11 @@ fn cont_interp_coords(percentile: f64, rowcount: i64) -> (i64, i64, f64) {
     let n1 = (rowcount - 1) as f64;
     let base = percentile * n1;
     let floor = base.floor();
-    (floor as i64, base.ceil() as i64, ::fp_contract::fnmsub(percentile, n1, floor))
+    (
+        floor as i64,
+        base.ceil() as i64,
+        ::fp_contract::fnmsub(percentile, n1, floor),
+    )
 }
 
 /// setup_pct_info's coordinates (orderedsetaggs.c:696-698) for the
@@ -558,9 +634,7 @@ enum Lerp {
 impl Lerp {
     fn apply(&self, mcx: Mcx<'_>, lo: Datum, hi: Datum, pct: f64) -> PgResult<Datum> {
         match self {
-            Lerp::Float8 => {
-                Ok(Datum::from_f64(float8_lerp(lo.as_f64(), hi.as_f64(), pct)))
-            }
+            Lerp::Float8 => Ok(Datum::from_f64(float8_lerp(lo.as_f64(), hi.as_f64(), pct))),
             Lerp::Interval => {
                 // SAFETY: the sort column type is interval (expect_type check).
                 let (lo, hi) = unsafe { (interval_from_datum(lo), interval_from_datum(hi)) };
@@ -595,8 +669,7 @@ fn percentile_cont_final_common(
     debug_assert_eq!(expect_type, st.q.sort_col_type);
     start_scan(st)?;
 
-    let (first_row, second_row, proportion) =
-        cont_interp_coords(percentile, st.number_of_rows);
+    let (first_row, second_row, proportion) = cont_interp_coords(percentile, st.number_of_rows);
     debug_assert!(first_row < st.number_of_rows);
 
     if !st.sort.as_mut().unwrap().skiptuples(first_row, true)? {
@@ -652,7 +725,12 @@ fn setup_pct_info<'mcx>(
     let mut out: PgVec<'mcx, PctInfo> = mcx::vec_with_capacity_in(mcx, percentiles.len())?;
     for (i, (&d, &isnull)) in percentiles.iter().zip(nulls.iter()).enumerate() {
         if isnull {
-            out.push(PctInfo { first_row: 0, second_row: 0, proportion: 0.0, idx: i });
+            out.push(PctInfo {
+                first_row: 0,
+                second_row: 0,
+                proportion: 0.0,
+                idx: i,
+            });
             continue;
         }
         let p = d.as_f64();
@@ -670,7 +748,12 @@ fn setup_pct_info<'mcx>(
         } else {
             // Smallest K with K/N >= percentile, but not less than 1.
             let row = ((p * rowcount as f64).ceil() as i64).max(1);
-            out.push(PctInfo { first_row: row, second_row: row, proportion: 0.0, idx: i });
+            out.push(PctInfo {
+                first_row: row,
+                second_row: row,
+                proportion: 0.0,
+                idx: i,
+            });
         }
     }
     out.sort_unstable_by_key(|a| (a.first_row, a.second_row));
@@ -748,7 +831,12 @@ pub fn fc_percentile_disc_multi_final(
             let target_row = pct[i].first_row;
             let idx = pct[i].idx;
             if target_row > rownum {
-                if !st.sort.as_mut().unwrap().skiptuples(target_row - rownum - 1, true)? {
+                if !st
+                    .sort
+                    .as_mut()
+                    .unwrap()
+                    .skiptuples(target_row - rownum - 1, true)?
+                {
                     return Err(elog_error("missing row in percentile_disc"));
                 }
                 let Some(nd) = getdatum_copied(st, mcx)? else {
@@ -823,9 +911,19 @@ fn percentile_cont_multi_final_common(
         let mut first_val = Datum::null();
         let mut second_val = Datum::null();
         while i < num {
-            let PctInfo { first_row, second_row, proportion, idx } = pct[i];
+            let PctInfo {
+                first_row,
+                second_row,
+                proportion,
+                idx,
+            } = pct[i];
             if first_row > rownum {
-                if !st.sort.as_mut().unwrap().skiptuples(first_row - rownum - 1, true)? {
+                if !st
+                    .sort
+                    .as_mut()
+                    .unwrap()
+                    .skiptuples(first_row - rownum - 1, true)?
+                {
                     return Err(elog_error("missing row in percentile_cont"));
                 }
                 match getdatum_copied(st, mcx)? {
@@ -894,7 +992,9 @@ pub fn fc_mode_final(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgR
         return null_result(fcinfo);
     }
     if st.equalfn.is_none() {
-        st.equalfn = Some(fmgr_core::fmgr_info(lsyscache::get_opcode(st.q.eq_operator)?)?);
+        st.equalfn = Some(fmgr_core::fmgr_info(lsyscache::get_opcode(
+            st.q.eq_operator,
+        )?)?);
     }
     start_scan(st)?;
 
@@ -936,8 +1036,11 @@ pub fn fc_mode_final(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgR
 
     loop {
         ::tuplesort::cfi()?;
-        let Some((nd, abbrev)) =
-            st.sort.as_mut().expect("live sortstate").getdatum_abbrev(true)?
+        let Some((nd, abbrev)) = st
+            .sort
+            .as_mut()
+            .expect("live sortstate")
+            .getdatum_abbrev(true)?
         else {
             break;
         };
@@ -983,7 +1086,11 @@ pub fn fc_mode_final(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgR
                     }
                 }
             } else {
-                last_val = if copy_held { held(&mut last_buf, val, typ_len) } else { val };
+                last_val = if copy_held {
+                    held(&mut last_buf, val, typ_len)
+                } else {
+                    val
+                };
                 // Reusing abbreviated keys avoids equality calls (C ditto).
                 last_abbrev = abbrev;
                 last_val_freq = 1;
@@ -1037,8 +1144,15 @@ fn insert_hypothetical_row(
         base.tts_isnull[nargs] = false;
         exectuples::exec_store_virtual_tuple(slot);
     }
-    let OsaGroupState { sort, insert_slot, gcx, .. } = st;
-    sort.as_mut().unwrap().puttupleslot(insert_slot.as_mut().unwrap(), *gcx)
+    let OsaGroupState {
+        sort,
+        insert_slot,
+        gcx,
+        ..
+    } = st;
+    sort.as_mut()
+        .unwrap()
+        .puttupleslot(insert_slot.as_mut().unwrap(), *gcx)
 }
 
 // hypothetical_rank_common (orderedsetaggs.c): (rank, number_of_rows).
@@ -1054,8 +1168,10 @@ fn hypothetical_rank_common(
     // SAFETY: final-arg contract (group_state).
     let st = unsafe { group_state(fcinfo) };
     let number_of_rows = st.number_of_rows;
-    if ! nargs.is_multiple_of( 2) {
-        return Err(elog_error("wrong number of arguments in hypothetical-set function"));
+    if !nargs.is_multiple_of(2) {
+        return Err(elog_error(
+            "wrong number of arguments in hypothetical-set function",
+        ));
     }
     let nargs = nargs / 2;
     hypothetical_check_argtypes(flinfo, nargs, st)?;
@@ -1070,9 +1186,18 @@ fn hypothetical_rank_common(
     let mut rank: i64 = 1;
     loop {
         ::tuplesort::cfi()?;
-        let OsaGroupState { sort, fetch_slot, gcx, .. } = st;
+        let OsaGroupState {
+            sort,
+            fetch_slot,
+            gcx,
+            ..
+        } = st;
         let slot = fetch_slot.as_mut().expect("tuple-path fetch slot");
-        if !sort.as_mut().unwrap().gettupleslot(true, false, slot, *gcx)? {
+        if !sort
+            .as_mut()
+            .unwrap()
+            .gettupleslot(true, false, slot, *gcx)?
+        {
             break;
         }
         exectuples::slot_getsomeattrs(slot, nargs as i32 + 1);
@@ -1086,7 +1211,9 @@ fn hypothetical_rank_common(
         rank += 1;
     }
     {
-        let OsaGroupState { fetch_slot, gcx, .. } = st;
+        let OsaGroupState {
+            fetch_slot, gcx, ..
+        } = st;
         exectuples::exec_clear_tuple(fetch_slot.as_mut().unwrap(), *gcx);
     }
     Ok((rank, number_of_rows))
@@ -1133,8 +1260,10 @@ pub fn fc_hypothetical_dense_rank_final(
     }
     // SAFETY: final-arg contract (group_state).
     let st = unsafe { group_state(fcinfo) };
-    if ! nargs.is_multiple_of( 2) {
-        return Err(elog_error("wrong number of arguments in hypothetical-set function"));
+    if !nargs.is_multiple_of(2) {
+        return Err(elog_error(
+            "wrong number of arguments in hypothetical-set function",
+        ));
     }
     let nargs = nargs / 2;
     hypothetical_check_argtypes(flinfo, nargs, st)?;
@@ -1142,8 +1271,7 @@ pub fn fc_hypothetical_dense_rank_final(
     // Flag column omitted from the comparison: only flag == 0 rows compare.
     let num_distinct_cols = st.q.sort_col_idx.len() - 1;
     if st.compare_tuple.is_none() {
-        let mut eqfuncoids: PgVec<'_, Oid> =
-            mcx::vec_with_capacity_in(st.gcx, num_distinct_cols)?;
+        let mut eqfuncoids: PgVec<'_, Oid> = mcx::vec_with_capacity_in(st.gcx, num_distinct_cols)?;
         for &op in st.q.eq_ops.iter().take(num_distinct_cols) {
             eqfuncoids.push(lsyscache::get_opcode(op)?);
         }
@@ -1185,13 +1313,24 @@ pub fn fc_hypothetical_dense_rank_final(
     let mut cmp_cx = st.gcx.context().new_child_bump("hypothetical-set compare");
     loop {
         ::tuplesort::cfi()?;
-        let OsaGroupState { sort, fetch_slot, extra_slot, compare_tuple, gcx, .. } = st;
+        let OsaGroupState {
+            sort,
+            fetch_slot,
+            extra_slot,
+            compare_tuple,
+            gcx,
+            ..
+        } = st;
         let (cur, prev) = if use_extra {
             (extra_slot.as_mut().unwrap(), fetch_slot.as_mut().unwrap())
         } else {
             (fetch_slot.as_mut().unwrap(), extra_slot.as_mut().unwrap())
         };
-        if !sort.as_mut().unwrap().gettupleslot(true, spilled, cur, *gcx)? {
+        if !sort
+            .as_mut()
+            .unwrap()
+            .gettupleslot(true, spilled, cur, *gcx)?
+        {
             break;
         }
         exectuples::slot_getsomeattrs(cur, nargs as i32 + 1);
@@ -1222,7 +1361,12 @@ pub fn fc_hypothetical_dense_rank_final(
         rank += 1;
     }
     {
-        let OsaGroupState { fetch_slot, extra_slot, gcx, .. } = st;
+        let OsaGroupState {
+            fetch_slot,
+            extra_slot,
+            gcx,
+            ..
+        } = st;
         exectuples::exec_clear_tuple(fetch_slot.as_mut().unwrap(), *gcx);
         if let Some(es) = extra_slot.as_mut() {
             exectuples::exec_clear_tuple(es, *gcx);
@@ -1236,7 +1380,11 @@ mod cont_interp_parity {
     use super::{cont_interp_coords, cont_interp_coords_multi, float8_lerp};
 
     fn arm<T>(aarch64: T, x86_64: T) -> T {
-        if cfg!(target_arch = "aarch64") { aarch64 } else { x86_64 }
+        if cfg!(target_arch = "aarch64") {
+            aarch64
+        } else {
+            x86_64
+        }
     }
 
     /// D400: orderedsetaggs.c:603 (proportion, fnmsub) and :508 (lerp,
@@ -1264,19 +1412,28 @@ mod cont_interp_parity {
         let (lo_row, hi_row, prop) = cont_interp_coords(0.3, 8);
         assert_eq!((lo_row, hi_row), (2, 3));
         assert_eq!(prop.to_bits(), arm(0x3fb9999999999994, 0x3fb99999999999a0));
-        assert_eq!(float8_lerp(-1.5, 2.25, prop).to_bits(), arm(0xbff2000000000001, 0xbff1fffffffffffe));
+        assert_eq!(
+            float8_lerp(-1.5, 2.25, prop).to_bits(),
+            arm(0xbff2000000000001, 0xbff1fffffffffffe)
+        );
 
         // p=0.9, N=7: both print 1000.12.
         let (lo_row, hi_row, prop) = cont_interp_coords(0.9, 7);
         assert_eq!((lo_row, hi_row), (5, 6));
         assert_eq!(prop.to_bits(), arm(0x3fd999999999999c, 0x3fd99999999999a0));
-        assert_eq!(float8_lerp(1000.0, 1000.3, prop).to_bits(), 0x408f40f5c28f5c29);
+        assert_eq!(
+            float8_lerp(1000.0, 1000.3, prop).to_bits(),
+            0x408f40f5c28f5c29
+        );
 
         // p=0.15 over g*1.5, g=1..40: aarch64 10.275, amd64 10.274999999999999.
         let (lo_row, hi_row, prop) = cont_interp_coords(0.15, 40);
         assert_eq!((lo_row, hi_row), (5, 6));
         assert_eq!(prop.to_bits(), arm(0x3feb333333333331, 0x3feb333333333330));
-        assert_eq!(float8_lerp(9.0, 10.5, prop).to_bits(), arm(0x40248ccccccccccd, 0x40248ccccccccccc));
+        assert_eq!(
+            float8_lerp(9.0, 10.5, prop).to_bits(),
+            arm(0x40248ccccccccccd, 0x40248ccccccccccc)
+        );
     }
 
     /// setup_pct_info (the percentile_cont(float8[]) path) is NOT contracted
@@ -1287,7 +1444,10 @@ mod cont_interp_parity {
     fn multi_path_stays_unfused() {
         let (_, _, p) = cont_interp_coords_multi(0.15, 40);
         assert_eq!(p.to_bits(), 0x3feb333333333330);
-        assert_eq!(float8_lerp(9.0, 10.5, p), arm(10.274999999999999, 10.274999999999999));
+        assert_eq!(
+            float8_lerp(9.0, 10.5, p),
+            arm(10.274999999999999, 10.274999999999999)
+        );
         let (_, _, p) = cont_interp_coords_multi(0.3, 8);
         assert_eq!(p.to_bits(), 0x3fb99999999999a0);
         let (_, _, p) = cont_interp_coords_multi(0.6, 40);

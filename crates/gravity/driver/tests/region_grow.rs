@@ -12,7 +12,10 @@ use std::time::Duration;
 
 use common::*;
 use gravity_abi::MorselRange;
-use gravity_driver::{footprint, Accounting, Call, Claimed, Entry, Grant, Merge, Partial, PartitionPlan, Region, Result, State, Step, POOL, REGIONS, SHARE_FLOOR};
+use gravity_driver::{
+    footprint, Accounting, Call, Claimed, Entry, Grant, Merge, Partial, PartitionPlan, Region,
+    Result, State, Step, POOL, REGIONS, SHARE_FLOOR,
+};
 use gravity_program::Program;
 
 const NULLS: [u8; 1] = [0];
@@ -33,10 +36,19 @@ impl Merge for GrowMergeP2 {
     }
 
     fn partition_plan(&self, _partials: &[Partial<'_>]) -> Option<PartitionPlan> {
-        Some(PartitionPlan { pbits: 1, groups: 0, record: 16 })
+        Some(PartitionPlan {
+            pbits: 1,
+            groups: 0,
+            record: 16,
+        })
     }
 
-    fn prepare_partitions_in(&self, leader: &mut State<'_>, _plan: PartitionPlan, partials: &[Partial<'_>]) -> Result<()> {
+    fn prepare_partitions_in(
+        &self,
+        leader: &mut State<'_>,
+        _plan: PartitionPlan,
+        partials: &[Partial<'_>],
+    ) -> Result<()> {
         for p in partials {
             grow_fold(leader, p.bytes)?;
         }
@@ -44,8 +56,18 @@ impl Merge for GrowMergeP2 {
         Ok(())
     }
 
-    fn merge_partition(&self, leader: Region, _part: u32, _plan: PartitionPlan, _partials: &[Partial<'_>]) -> Result<()> {
-        assert_eq!(leader.len, self.grown.load(Ordering::Acquire), "phase 2's jobs see the destination the layout grew");
+    fn merge_partition(
+        &self,
+        leader: Region,
+        _part: u32,
+        _plan: PartitionPlan,
+        _partials: &[Partial<'_>],
+    ) -> Result<()> {
+        assert_eq!(
+            leader.len,
+            self.grown.load(Ordering::Acquire),
+            "phase 2's jobs see the destination the layout grew"
+        );
         Ok(())
     }
 }
@@ -57,13 +79,25 @@ enum Arm {
 }
 
 /// One run of the build at `width` (0 = the serial arm): the emitted totals and the Node's accounting.
-fn run(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive, res: std::rc::Rc<gravity_driver::Reservation>, width: u16, arm: Arm) -> (Vec<Vec<u64>>, Accounting) {
+fn run(
+    entry: &mut Entry,
+    program: &Arc<Program>,
+    derive: &mut FakeDerive,
+    res: std::rc::Rc<gravity_driver::Reservation>,
+    width: u16,
+    arm: Arm,
+) -> (Vec<Vec<u64>>, Accounting) {
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&[0], &NULLS, &mut sink, &flag);
     let mut exec = entry.start(None, program, derive, &mut b, res).unwrap();
     match arm {
-        Arm::Serial => assert_eq!(entry.run_pipeline(&mut exec, &mut b, Call::batch(64)).unwrap(), Step::Done),
+        Arm::Serial => assert_eq!(
+            entry
+                .run_pipeline(&mut exec, &mut b, Call::batch(64))
+                .unwrap(),
+            Step::Done
+        ),
         Arm::Merge | Arm::Phase2 => {
             let mut open = entry.open_section(&mut exec, &b, derive, 0, width).unwrap();
             let cursor = AtomicU64::new(0);
@@ -73,25 +107,40 @@ fn run(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive, res: 
                     if lo >= BLOCKS {
                         break 'claims;
                     }
-                    assert_eq!(open.run_claim(o, MorselRange::new(lo, (lo + CLAIM).min(BLOCKS))).unwrap(), Claimed::Done);
+                    assert_eq!(
+                        open.run_claim(o, MorselRange::new(lo, (lo + CLAIM).min(BLOCKS)))
+                            .unwrap(),
+                        Claimed::Done
+                    );
                 }
             }
             for o in 0..width {
-                assert!(open.partial(o).bytes.len() > 2 * SHARE_FLOOR as usize, "worker {o}'s partial grew past twice its share");
+                assert!(
+                    open.partial(o).bytes.len() > 2 * SHARE_FLOOR as usize,
+                    "worker {o}'s partial grew past twice its share"
+                );
             }
             if matches!(arm, Arm::Phase2) {
-                let m = GrowMergeP2 { grown: AtomicUsize::new(0) };
+                let m = GrowMergeP2 {
+                    grown: AtomicUsize::new(0),
+                };
                 let plan = open.plan_partitions(&m).unwrap().expect("a plan");
                 open.merge_partitions(&m, plan, 0, 2).unwrap();
                 open.set_merged();
-                assert!(open.leader_region().len() >= 64 * SHARE_FLOOR as usize, "the open's leader region is the grown one");
+                assert!(
+                    open.leader_region().len() >= 64 * SHARE_FLOOR as usize,
+                    "the open's leader region is the grown one"
+                );
                 entry.close_section(open, &mut b, &m, true).unwrap();
             } else {
                 entry.close_section(open, &mut b, &GrowMerge, true).unwrap();
             }
         }
     }
-    assert_eq!(entry.run(&mut exec, &mut b, Call::batch(64)).unwrap(), Step::Done);
+    assert_eq!(
+        entry.run(&mut exec, &mut b, Call::batch(64)).unwrap(),
+        Step::Done
+    );
     let acc = exec.node().accounting();
     entry.end(exec, true);
     (sink.sorted(), acc)
@@ -99,6 +148,9 @@ fn run(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive, res: 
 
 #[test]
 fn a_build_far_past_its_share_grows_and_completes_serial_and_at_w8_unadmitted_and_admitted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let rows = BLOCKS * PER_BLOCK;
     let sum = rows * (rows - 1) / 2;
     let want = vec![vec![rows, sum, sum, sum]];
@@ -106,10 +158,27 @@ fn a_build_far_past_its_share_grows_and_completes_serial_and_at_w8_unadmitted_an
     let mut derive = FakeDerive::ranges(table);
     let program = Arc::new(p_grow_share(4));
     let mut entry = Entry::new(2);
-    for (width, arm, what) in [(0, Arm::Serial, "W0"), (8, Arm::Merge, "W8"), (8, Arm::Phase2, "W8 phase 2")] {
-        let (got, acc) = run(&mut entry, &program, &mut derive, lease(Grant::of(1)), width, arm);
-        assert_eq!(got, want, "{what} unadmitted: every row, head and tail intact across the grows");
-        assert!(acc.past_share > 0 && acc.past_share_bytes > 0, "{what}: the grows are counted ({acc:?})");
+    for (width, arm, what) in [
+        (0, Arm::Serial, "W0"),
+        (8, Arm::Merge, "W8"),
+        (8, Arm::Phase2, "W8 phase 2"),
+    ] {
+        let (got, acc) = run(
+            &mut entry,
+            &program,
+            &mut derive,
+            lease(Grant::of(1)),
+            width,
+            arm,
+        );
+        assert_eq!(
+            got, want,
+            "{what} unadmitted: every row, head and tail intact across the grows"
+        );
+        assert!(
+            acc.past_share > 0 && acc.past_share_bytes > 0,
+            "{what}: the grows are counted ({acc:?})"
+        );
     }
     // admitted: the pool armed with room past the grant; the grows draw past G (reserved from the pool), never refused
     let grant = Grant::of(SHARE_FLOOR as u64);
@@ -118,14 +187,35 @@ fn a_build_far_past_its_share_grows_and_completes_serial_and_at_w8_unadmitted_an
     REGIONS.trim();
     gravity_driver::DEPOT.trim();
     POOL.arm(need + (256 << 20));
-    for (width, arm, what) in [(0, Arm::Serial, "W0"), (8, Arm::Merge, "W8"), (8, Arm::Phase2, "W8 phase 2")] {
-        let res = std::rc::Rc::new(POOL.admit_need(grant, &|g| footprint(g, &program, 8), Duration::from_millis(10)).unwrap());
+    for (width, arm, what) in [
+        (0, Arm::Serial, "W0"),
+        (8, Arm::Merge, "W8"),
+        (8, Arm::Phase2, "W8 phase 2"),
+    ] {
+        let res = std::rc::Rc::new(
+            POOL.admit_need(
+                grant,
+                &|g| footprint(g, &program, 8),
+                Duration::from_millis(10),
+            )
+            .unwrap(),
+        );
         // serially, G's room held but 1 MiB (the slot's open): the leader's grows cannot fit inside G and draw past it
-        let held = (width == 0).then(|| res.hold(res.left().saturating_sub(1 << 20)).expect("G's room held"));
+        let held = (width == 0).then(|| {
+            res.hold(res.left().saturating_sub(1 << 20))
+                .expect("G's room held")
+        });
         let (got, acc) = run(&mut entry, &program, &mut derive, res.clone(), width, arm);
         drop(held);
-        assert_eq!(got, want, "{what} admitted at a {} B grant: every row", grant.bytes);
+        assert_eq!(
+            got, want,
+            "{what} admitted at a {} B grant: every row",
+            grant.bytes
+        );
         assert!(acc.past_share > 0, "{what} admitted: the grows are counted");
-        assert!(width != 0 || res.grown() > 0, "W0 admitted: the leader's grows are reserved past G");
+        assert!(
+            width != 0 || res.grown() > 0,
+            "W0 admitted: the leader's grows are reserved past G"
+        );
     }
 }

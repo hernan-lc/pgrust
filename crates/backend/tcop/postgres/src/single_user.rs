@@ -22,16 +22,16 @@ pub fn PostgresSingleUserMain(argv: &[String], username: &str) -> ! {
     // unwind-ok: log-then-die
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
         || -> core::convert::Infallible {
-        let err = match single_user_main_inner(argv, username) {
-            Ok(never) => match never {},
-            Err(err) => err,
-        };
-        // A FATAL that unwound as Err (rather than ereport-finish): report
-        // it, then take C's proc_exit(1). Nothing here has a handler yet, so
-        // an ERROR is FATAL (elog.c:375-380).
-        report_startup_error(&err);
-        ipc_seams::proc_exit::call(1, init_small::globals::MyProcPid())
-    },
+            let err = match single_user_main_inner(argv, username) {
+                Ok(never) => match never {},
+                Err(err) => err,
+            };
+            // A FATAL that unwound as Err (rather than ereport-finish): report
+            // it, then take C's proc_exit(1). Nothing here has a handler yet, so
+            // an ERROR is FATAL (elog.c:375-380).
+            report_startup_error(&err);
+            ipc_seams::proc_exit::call(1, init_small::globals::MyProcPid())
+        },
     ));
     let payload = match outcome {
         Ok(never) => match never {},
@@ -232,28 +232,10 @@ pub(crate) fn install_single_user_signal_bridge() {
 
 #[cfg(not(target_family = "wasm"))]
 fn get_errno() -> i32 {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error()
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location()
-    }
+    pg_errno::errno()
 }
 
 #[cfg(not(target_family = "wasm"))]
 fn set_errno(value: i32) {
-    #[cfg(any(target_os = "macos", target_os = "ios"))]
-    // SAFETY: __error returns this thread's valid errno location.
-    unsafe {
-        *libc::__error() = value;
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
-    // SAFETY: __errno_location returns this thread's valid errno location.
-    unsafe {
-        *libc::__errno_location() = value;
-    }
+    pg_errno::set_errno(value);
 }

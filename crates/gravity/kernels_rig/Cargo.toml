@@ -6,7 +6,7 @@
 # (gravity_kernels' turns it on) compiles owner_fns_for's hand-kernel arms; without it the rig builds for the lib's tests.
 [package]
 name = "gravity_kernels_rig"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 

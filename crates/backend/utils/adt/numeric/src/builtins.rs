@@ -8,9 +8,10 @@
 use ::datum::Datum;
 use ::mcx::Allocator;
 use ::types_error::PgResult;
+use ::types_fmgr::builtin;
 use ::types_fmgr::{
     byref_result, varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
-    OutInto, PGFunction, OUT_CHARS_NUMERIC,
+    OutInto, OUT_CHARS_NUMERIC,
 };
 
 use crate::var::NumericImage;
@@ -198,7 +199,11 @@ pub struct ShortNum(pub [u8; 128]);
 
 /// # Safety
 /// Arg `i` is a non-null, untoasted numeric varlena.
-unsafe fn num_arg_local<'a>(fcinfo: &'a Fcinfo, i: usize, buf: &'a mut ShortNum) -> PgResult<Num<'a>> {
+unsafe fn num_arg_local<'a>(
+    fcinfo: &'a Fcinfo,
+    i: usize,
+    buf: &'a mut ShortNum,
+) -> PgResult<Num<'a>> {
     // SAFETY: forwarded caller contract.
     let v = unsafe { fcinfo.arg_varlena_packed(i)? };
     if !v.is_short() {
@@ -970,7 +975,10 @@ unsafe fn int8_transarray_at(fcinfo: &Fcinfo, i: usize, copy: bool) -> PgResult<
             p.cast_mut()
         }
     };
-    debug_assert!((arr as usize).is_multiple_of( 8), "transarray must be MAXALIGNed");
+    debug_assert!(
+        (arr as usize).is_multiple_of(8),
+        "transarray must be MAXALIGNed"
+    );
     // SAFETY: 4B-U image at least header-readable; size validated before the
     // data pointer is used.
     unsafe {
@@ -1396,250 +1404,368 @@ pub fn fc_generate_series_numeric_support(
     }
 }
 
-const fn b(
-    foid: ::types_core::Oid,
-    name: &'static str,
-    nargs: i16,
-    strict: bool,
-    func: PGFunction,
-) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict,
-        retset: false,
-        func,
-    }
-}
-
-const fn srf(
-    foid: ::types_core::Oid,
-    name: &'static str,
-    nargs: i16,
-    func: PGFunction,
-) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict: true,
-        retset: true,
-        func,
-    }
-}
+use ::types_fmgr::builtin_strict_retset as srf;
 
 // pg_proc.dat rows, OID-ascending (1840/1841 proisstrict 'f', rest 't').
 pub const NUMERIC_BUILTINS: &[FmgrBuiltin] = &[
-    b(1376, "factorial", 1, true, fc_numeric_fac),
-    b(1701, "numeric_in", 3, true, fc_numeric_in),
-    b(1702, "numeric_out", 1, true, fc_numeric_out),
-    b(1703, "numeric", 2, true, fc_numeric),
-    b(1704, "numeric_abs", 1, true, fc_numeric_abs),
-    b(1718, "numeric_eq", 2, true, fc_numeric_eq),
-    b(1719, "numeric_ne", 2, true, fc_numeric_ne),
-    b(1720, "numeric_gt", 2, true, fc_numeric_gt),
-    b(1721, "numeric_ge", 2, true, fc_numeric_ge),
-    b(1722, "numeric_lt", 2, true, fc_numeric_lt),
-    b(1723, "numeric_le", 2, true, fc_numeric_le),
-    b(1724, "numeric_add", 2, true, fc_numeric_add),
-    b(1725, "numeric_sub", 2, true, fc_numeric_sub),
-    b(1726, "numeric_mul", 2, true, fc_numeric_mul),
-    b(1727, "numeric_div", 2, true, fc_numeric_div),
-    b(1728, "mod", 2, true, fc_numeric_mod),
-    b(1729, "numeric_mod", 2, true, fc_numeric_mod),
-    b(1730, "sqrt", 1, true, fc_numeric_sqrt),
-    b(1731, "numeric_sqrt", 1, true, fc_numeric_sqrt),
-    b(1732, "exp", 1, true, fc_numeric_exp),
-    b(1733, "numeric_exp", 1, true, fc_numeric_exp),
-    b(1734, "ln", 1, true, fc_numeric_ln),
-    b(1735, "numeric_ln", 1, true, fc_numeric_ln),
-    b(1736, "log", 2, true, fc_numeric_log),
-    b(1737, "numeric_log", 2, true, fc_numeric_log),
-    b(1738, "pow", 2, true, fc_numeric_power),
-    b(1739, "numeric_power", 2, true, fc_numeric_power),
-    b(1740, "int4_numeric", 1, true, fc_int4_numeric),
-    b(1742, "float4_numeric", 1, true, fc_float4_numeric),
-    b(1743, "float8_numeric", 1, true, fc_float8_numeric),
-    b(1744, "numeric_int4", 1, true, fc_numeric_int4),
-    b(1745, "numeric_float4", 1, true, fc_numeric_float4),
-    b(1746, "numeric_float8", 1, true, fc_numeric_float8),
-    b(1779, "numeric_int8", 1, true, fc_numeric_int8),
-    b(1766, "numeric_smaller", 2, true, fc_numeric_smaller),
-    b(1767, "numeric_larger", 2, true, fc_numeric_larger),
-    b(1769, "numeric_cmp", 2, true, fc_numeric_cmp),
-    b(1771, "numeric_uminus", 1, true, fc_numeric_uminus),
-    b(1781, "int8_numeric", 1, true, fc_int8_numeric),
-    b(1782, "int2_numeric", 1, true, fc_int2_numeric),
-    b(1833, "numeric_accum", 2, false, fc_numeric_accum),
-    b(1834, "int2_accum", 2, false, fc_int2_accum),
-    b(1835, "int4_accum", 2, false, fc_int4_accum),
-    b(1836, "int8_accum", 2, false, fc_int8_accum),
-    b(1837, "numeric_avg", 1, false, fc_numeric_avg),
-    b(1838, "numeric_var_samp", 1, false, fc_numeric_var_samp),
-    b(
+    builtin(1376, "factorial", 1, true, false, fc_numeric_fac),
+    builtin(1701, "numeric_in", 3, true, false, fc_numeric_in),
+    builtin(1702, "numeric_out", 1, true, false, fc_numeric_out),
+    builtin(1703, "numeric", 2, true, false, fc_numeric),
+    builtin(1704, "numeric_abs", 1, true, false, fc_numeric_abs),
+    builtin(1718, "numeric_eq", 2, true, false, fc_numeric_eq),
+    builtin(1719, "numeric_ne", 2, true, false, fc_numeric_ne),
+    builtin(1720, "numeric_gt", 2, true, false, fc_numeric_gt),
+    builtin(1721, "numeric_ge", 2, true, false, fc_numeric_ge),
+    builtin(1722, "numeric_lt", 2, true, false, fc_numeric_lt),
+    builtin(1723, "numeric_le", 2, true, false, fc_numeric_le),
+    builtin(1724, "numeric_add", 2, true, false, fc_numeric_add),
+    builtin(1725, "numeric_sub", 2, true, false, fc_numeric_sub),
+    builtin(1726, "numeric_mul", 2, true, false, fc_numeric_mul),
+    builtin(1727, "numeric_div", 2, true, false, fc_numeric_div),
+    builtin(1728, "mod", 2, true, false, fc_numeric_mod),
+    builtin(1729, "numeric_mod", 2, true, false, fc_numeric_mod),
+    builtin(1730, "sqrt", 1, true, false, fc_numeric_sqrt),
+    builtin(1731, "numeric_sqrt", 1, true, false, fc_numeric_sqrt),
+    builtin(1732, "exp", 1, true, false, fc_numeric_exp),
+    builtin(1733, "numeric_exp", 1, true, false, fc_numeric_exp),
+    builtin(1734, "ln", 1, true, false, fc_numeric_ln),
+    builtin(1735, "numeric_ln", 1, true, false, fc_numeric_ln),
+    builtin(1736, "log", 2, true, false, fc_numeric_log),
+    builtin(1737, "numeric_log", 2, true, false, fc_numeric_log),
+    builtin(1738, "pow", 2, true, false, fc_numeric_power),
+    builtin(1739, "numeric_power", 2, true, false, fc_numeric_power),
+    builtin(1740, "int4_numeric", 1, true, false, fc_int4_numeric),
+    builtin(1742, "float4_numeric", 1, true, false, fc_float4_numeric),
+    builtin(1743, "float8_numeric", 1, true, false, fc_float8_numeric),
+    builtin(1744, "numeric_int4", 1, true, false, fc_numeric_int4),
+    builtin(1745, "numeric_float4", 1, true, false, fc_numeric_float4),
+    builtin(1746, "numeric_float8", 1, true, false, fc_numeric_float8),
+    builtin(1779, "numeric_int8", 1, true, false, fc_numeric_int8),
+    builtin(1766, "numeric_smaller", 2, true, false, fc_numeric_smaller),
+    builtin(1767, "numeric_larger", 2, true, false, fc_numeric_larger),
+    builtin(1769, "numeric_cmp", 2, true, false, fc_numeric_cmp),
+    builtin(1771, "numeric_uminus", 1, true, false, fc_numeric_uminus),
+    builtin(1781, "int8_numeric", 1, true, false, fc_int8_numeric),
+    builtin(1782, "int2_numeric", 1, true, false, fc_int2_numeric),
+    builtin(1833, "numeric_accum", 2, false, false, fc_numeric_accum),
+    builtin(1834, "int2_accum", 2, false, false, fc_int2_accum),
+    builtin(1835, "int4_accum", 2, false, false, fc_int4_accum),
+    builtin(1836, "int8_accum", 2, false, false, fc_int8_accum),
+    builtin(1837, "numeric_avg", 1, false, false, fc_numeric_avg),
+    builtin(
+        1838,
+        "numeric_var_samp",
+        1,
+        false,
+        false,
+        fc_numeric_var_samp,
+    ),
+    builtin(
         1839,
         "numeric_stddev_samp",
         1,
         false,
+        false,
         fc_numeric_stddev_samp,
     ),
-    b(1840, "int2_sum", 2, false, fc_int2_sum),
-    b(1841, "int4_sum", 2, false, fc_int4_sum),
-    b(1842, "int8_sum", 2, false, fc_int8_sum),
-    b(1962, "int2_avg_accum", 2, true, fc_int2_avg_accum),
-    b(1963, "int4_avg_accum", 2, true, fc_int4_avg_accum),
-    b(1964, "int8_avg", 1, true, fc_int8_avg),
-    b(1915, "numeric_uplus", 1, true, fc_numeric_uplus),
-    b(1707, "numeric_round", 2, true, fc_numeric_round),
-    b(1709, "numeric_trunc", 2, true, fc_numeric_trunc),
-    b(1783, "numeric_int2", 1, true, fc_numeric_int2),
-    b(1973, "numeric_div_trunc", 2, true, fc_numeric_div_trunc),
-    b(3281, "numeric_scale", 1, true, fc_numeric_scale),
-    b(5042, "numeric_min_scale", 1, true, fc_numeric_min_scale),
-    b(5043, "numeric_trim_scale", 1, true, fc_numeric_trim_scale),
-    b(1980, "numeric_div_trunc", 2, true, fc_numeric_div_trunc),
-    b(2169, "power", 2, true, fc_numeric_power),
-    b(2170, "width_bucket", 4, true, fc_width_bucket_numeric),
-    b(2460, "numeric_recv", 3, true, fc_numeric_recv),
-    b(2461, "numeric_send", 1, true, fc_numeric_send),
-    b(2514, "numeric_var_pop", 1, false, fc_numeric_var_pop),
-    b(2596, "numeric_stddev_pop", 1, false, fc_numeric_stddev_pop),
-    b(2746, "int8_avg_accum", 2, false, fc_int8_avg_accum),
-    b(3548, "numeric_accum_inv", 2, false, fc_numeric_accum_inv),
-    b(3567, "int2_accum_inv", 2, false, fc_int2_accum_inv),
-    b(3568, "int4_accum_inv", 2, false, fc_int4_accum_inv),
-    b(3569, "int8_accum_inv", 2, false, fc_int8_accum_inv),
-    b(3387, "int8_avg_accum_inv", 2, false, fc_int8_avg_accum_inv),
-    b(3570, "int2_avg_accum_inv", 2, true, fc_int2_avg_accum_inv),
-    b(3571, "int4_avg_accum_inv", 2, true, fc_int4_avg_accum_inv),
-    b(3572, "int2int4_sum", 1, true, fc_int2int4_sum),
-    b(
+    builtin(1840, "int2_sum", 2, false, false, fc_int2_sum),
+    builtin(1841, "int4_sum", 2, false, false, fc_int4_sum),
+    builtin(1842, "int8_sum", 2, false, false, fc_int8_sum),
+    builtin(1962, "int2_avg_accum", 2, true, false, fc_int2_avg_accum),
+    builtin(1963, "int4_avg_accum", 2, true, false, fc_int4_avg_accum),
+    builtin(1964, "int8_avg", 1, true, false, fc_int8_avg),
+    builtin(1915, "numeric_uplus", 1, true, false, fc_numeric_uplus),
+    builtin(1707, "numeric_round", 2, true, false, fc_numeric_round),
+    builtin(1709, "numeric_trunc", 2, true, false, fc_numeric_trunc),
+    builtin(1783, "numeric_int2", 1, true, false, fc_numeric_int2),
+    builtin(
+        1973,
+        "numeric_div_trunc",
+        2,
+        true,
+        false,
+        fc_numeric_div_trunc,
+    ),
+    builtin(3281, "numeric_scale", 1, true, false, fc_numeric_scale),
+    builtin(
+        5042,
+        "numeric_min_scale",
+        1,
+        true,
+        false,
+        fc_numeric_min_scale,
+    ),
+    builtin(
+        5043,
+        "numeric_trim_scale",
+        1,
+        true,
+        false,
+        fc_numeric_trim_scale,
+    ),
+    builtin(
+        1980,
+        "numeric_div_trunc",
+        2,
+        true,
+        false,
+        fc_numeric_div_trunc,
+    ),
+    builtin(2169, "power", 2, true, false, fc_numeric_power),
+    builtin(
+        2170,
+        "width_bucket",
+        4,
+        true,
+        false,
+        fc_width_bucket_numeric,
+    ),
+    builtin(2460, "numeric_recv", 3, true, false, fc_numeric_recv),
+    builtin(2461, "numeric_send", 1, true, false, fc_numeric_send),
+    builtin(2514, "numeric_var_pop", 1, false, false, fc_numeric_var_pop),
+    builtin(
+        2596,
+        "numeric_stddev_pop",
+        1,
+        false,
+        false,
+        fc_numeric_stddev_pop,
+    ),
+    builtin(2746, "int8_avg_accum", 2, false, false, fc_int8_avg_accum),
+    builtin(
+        3548,
+        "numeric_accum_inv",
+        2,
+        false,
+        false,
+        fc_numeric_accum_inv,
+    ),
+    builtin(3567, "int2_accum_inv", 2, false, false, fc_int2_accum_inv),
+    builtin(3568, "int4_accum_inv", 2, false, false, fc_int4_accum_inv),
+    builtin(3569, "int8_accum_inv", 2, false, false, fc_int8_accum_inv),
+    builtin(
+        3387,
+        "int8_avg_accum_inv",
+        2,
+        false,
+        false,
+        fc_int8_avg_accum_inv,
+    ),
+    builtin(
+        3570,
+        "int2_avg_accum_inv",
+        2,
+        true,
+        false,
+        fc_int2_avg_accum_inv,
+    ),
+    builtin(
+        3571,
+        "int4_avg_accum_inv",
+        2,
+        true,
+        false,
+        fc_int4_avg_accum_inv,
+    ),
+    builtin(3572, "int2int4_sum", 1, true, false, fc_int2int4_sum),
+    builtin(
         3283,
         "numeric_sortsupport",
         1,
         true,
+        false,
         ::types_fmgr::fc_internal_dispatch_only,
     ),
-    b(2858, "numeric_avg_accum", 2, false, fc_numeric_avg_accum),
-    b(3341, "numeric_combine", 2, false, fc_numeric_combine),
-    b(
+    builtin(
+        2858,
+        "numeric_avg_accum",
+        2,
+        false,
+        false,
+        fc_numeric_avg_accum,
+    ),
+    builtin(3341, "numeric_combine", 2, false, false, fc_numeric_combine),
+    builtin(
         3337,
         "numeric_avg_combine",
         2,
         false,
+        false,
         fc_numeric_avg_combine,
     ),
-    b(
+    builtin(
         2740,
         "numeric_avg_serialize",
         1,
         true,
+        false,
         fc_numeric_avg_serialize,
     ),
-    b(
+    builtin(
         2741,
         "numeric_avg_deserialize",
         2,
         true,
+        false,
         fc_numeric_avg_deserialize,
     ),
-    b(3335, "numeric_serialize", 1, true, fc_numeric_serialize),
-    b(3336, "numeric_deserialize", 2, true, fc_numeric_deserialize),
-    b(
+    builtin(
+        3335,
+        "numeric_serialize",
+        1,
+        true,
+        false,
+        fc_numeric_serialize,
+    ),
+    builtin(
+        3336,
+        "numeric_deserialize",
+        2,
+        true,
+        false,
+        fc_numeric_deserialize,
+    ),
+    builtin(
         3338,
         "numeric_poly_combine",
         2,
         false,
+        false,
         fc_numeric_poly_combine,
     ),
-    b(
+    builtin(
         3339,
         "numeric_poly_serialize",
         1,
         true,
+        false,
         fc_numeric_poly_serialize,
     ),
-    b(
+    builtin(
         3340,
         "numeric_poly_deserialize",
         2,
         true,
+        false,
         fc_numeric_poly_deserialize,
     ),
-    b(2785, "int8_avg_combine", 2, false, fc_int8_avg_combine),
-    b(3324, "int4_avg_combine", 2, true, fc_int4_avg_combine),
-    b(2786, "int8_avg_serialize", 1, true, fc_int8_avg_serialize),
-    b(
+    builtin(
+        2785,
+        "int8_avg_combine",
+        2,
+        false,
+        false,
+        fc_int8_avg_combine,
+    ),
+    builtin(
+        3324,
+        "int4_avg_combine",
+        2,
+        true,
+        false,
+        fc_int4_avg_combine,
+    ),
+    builtin(
+        2786,
+        "int8_avg_serialize",
+        1,
+        true,
+        false,
+        fc_int8_avg_serialize,
+    ),
+    builtin(
         2787,
         "int8_avg_deserialize",
         2,
         true,
+        false,
         fc_int8_avg_deserialize,
     ),
-    b(2917, "numerictypmodin", 1, true, fc_numerictypmodin),
-    b(3178, "numeric_sum", 1, false, fc_numeric_sum),
-    b(3388, "numeric_poly_sum", 1, false, fc_numeric_poly_sum),
-    b(3389, "numeric_poly_avg", 1, false, fc_numeric_poly_avg),
-    b(
+    builtin(2917, "numerictypmodin", 1, true, false, fc_numerictypmodin),
+    builtin(3178, "numeric_sum", 1, false, false, fc_numeric_sum),
+    builtin(
+        3388,
+        "numeric_poly_sum",
+        1,
+        false,
+        false,
+        fc_numeric_poly_sum,
+    ),
+    builtin(
+        3389,
+        "numeric_poly_avg",
+        1,
+        false,
+        false,
+        fc_numeric_poly_avg,
+    ),
+    builtin(
         3390,
         "numeric_poly_var_pop",
         1,
         false,
+        false,
         fc_numeric_poly_var_pop,
     ),
-    b(
+    builtin(
         3391,
         "numeric_poly_var_samp",
         1,
         false,
+        false,
         fc_numeric_poly_var_samp,
     ),
-    b(
+    builtin(
         3392,
         "numeric_poly_stddev_pop",
         1,
         false,
+        false,
         fc_numeric_poly_stddev_pop,
     ),
-    b(
+    builtin(
         3393,
         "numeric_poly_stddev_samp",
         1,
         false,
+        false,
         fc_numeric_poly_stddev_samp,
     ),
-    b(5048, "gcd", 2, true, fc_numeric_gcd),
-    b(5049, "lcm", 2, true, fc_numeric_lcm),
-    b(1705, "abs", 1, true, fc_numeric_abs),
-    b(1706, "sign", 1, true, fc_numeric_sign),
-    b(1711, "ceil", 1, true, fc_numeric_ceil),
-    b(1712, "floor", 1, true, fc_numeric_floor),
-    b(1764, "numeric_inc", 1, true, fc_numeric_inc),
-    b(2167, "ceiling", 1, true, fc_numeric_ceil),
-    b(3157, "numeric_support", 1, true, fc_numeric_support),
-    b(432, "hash_numeric", 1, true, fc_hash_numeric),
-    b(
+    builtin(5048, "gcd", 2, true, false, fc_numeric_gcd),
+    builtin(5049, "lcm", 2, true, false, fc_numeric_lcm),
+    builtin(1705, "abs", 1, true, false, fc_numeric_abs),
+    builtin(1706, "sign", 1, true, false, fc_numeric_sign),
+    builtin(1711, "ceil", 1, true, false, fc_numeric_ceil),
+    builtin(1712, "floor", 1, true, false, fc_numeric_floor),
+    builtin(1764, "numeric_inc", 1, true, false, fc_numeric_inc),
+    builtin(2167, "ceiling", 1, true, false, fc_numeric_ceil),
+    builtin(3157, "numeric_support", 1, true, false, fc_numeric_support),
+    builtin(432, "hash_numeric", 1, true, false, fc_hash_numeric),
+    builtin(
         780,
         "hash_numeric_extended",
         2,
         true,
+        false,
         fc_hash_numeric_extended,
     ),
     srf(3259, "generate_series", 3, fc_generate_series_numeric),
     srf(3260, "generate_series", 2, fc_generate_series_numeric),
-    b(
+    builtin(
         4141,
         "in_range_numeric_numeric",
         5,
         true,
+        false,
         fc_in_range_numeric_numeric,
     ),
-    b(
+    builtin(
         6357,
         "generate_series_numeric_support",
         1,
         true,
+        false,
         fc_generate_series_numeric_support,
     ),
 ];
@@ -1660,7 +1786,11 @@ fn with_num<R>(v: Datum, f: impl FnOnce(crate::Num<'_>) -> R) -> Option<R> {
             // a short payload is under 127 bytes
             let data = img.data();
             let mut words = [0u64; 16];
-            core::ptr::copy_nonoverlapping(data.as_ptr(), words.as_mut_ptr().cast::<u8>(), data.len());
+            core::ptr::copy_nonoverlapping(
+                data.as_ptr(),
+                words.as_mut_ptr().cast::<u8>(),
+                data.len(),
+            );
             let bytes = core::slice::from_raw_parts(words.as_ptr().cast::<u8>(), data.len());
             return Some(f(crate::Num::from_payload(bytes)));
         }
@@ -1672,8 +1802,15 @@ fn numeric_bound(v: Datum) -> Option<usize> {
 }
 unsafe fn numeric_render(v: Datum, dst: *mut u8) -> PgResult<usize> {
     // SAFETY: numeric_bound returned Some: `dst` has room for numeric_out_bound bytes of the same image.
-    Ok(with_num(v, |n| unsafe { crate::io::numeric_out_raw(n, dst) }).expect("numeric_render after numeric_bound"))
+    Ok(
+        with_num(v, |n| unsafe { crate::io::numeric_out_raw(n, dst) })
+            .expect("numeric_render after numeric_bound"),
+    )
 }
 
-pub static NUMERIC_OUT_INTO: &[OutInto] =
-    &[OutInto { foid: 1702, bound: numeric_bound, render: numeric_render, chars: Some(OUT_CHARS_NUMERIC) }];
+pub static NUMERIC_OUT_INTO: &[OutInto] = &[OutInto {
+    foid: 1702,
+    bound: numeric_bound,
+    render: numeric_render,
+    chars: Some(OUT_CHARS_NUMERIC),
+}];

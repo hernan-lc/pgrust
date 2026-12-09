@@ -24,8 +24,7 @@ pub type FmNodePtr = Option<NonNull<FmNode>>;
 
 // C's PGFunction; `flinfo` travels as a parameter (`None` = C's NULL flinfo);
 // errors return as `Err`, not an ereport longjmp.
-pub type PGFunction =
-    fn(Option<&mut FmgrInfo>, &mut FunctionCallInfoBaseData) -> PgResult<Datum>;
+pub type PGFunction = fn(Option<&mut FmgrInfo>, &mut FunctionCallInfoBaseData) -> PgResult<Datum>;
 
 // Rust may duplicate or merge function addresses; identity is resolver data.
 #[repr(u8)]
@@ -517,7 +516,13 @@ fn unresolved_function(
 }
 
 impl FmgrInfo {
-    pub fn new(fn_addr: PGFunction, fn_oid: Oid, fn_nargs: i16, fn_strict: bool, fn_retset: bool,) -> Self {
+    pub fn new(
+        fn_addr: PGFunction,
+        fn_oid: Oid,
+        fn_nargs: i16,
+        fn_strict: bool,
+        fn_retset: bool,
+    ) -> Self {
         Self {
             fn_addr,
             fn_oid,
@@ -544,7 +549,13 @@ impl FmgrInfo {
     }
 
     pub fn unresolved() -> Self {
-        let mut f = Self::new(unresolved_function, ::types_core::primitive::InvalidOid, 0, false, false,);
+        let mut f = Self::new(
+            unresolved_function,
+            ::types_core::primitive::InvalidOid,
+            0,
+            false,
+            false,
+        );
         f.fn_kind = FnKind::Unresolved;
         f
     }
@@ -788,7 +799,11 @@ pub fn function_call1_coll_in_nullok(
     unsafe { fcinfo.set_result_mcx(mcx) };
     fcinfo.set_arg(0, arg1);
     let result = flinfo.invoke(&mut fcinfo)?;
-    Ok(if fcinfo.isnull { Datum::from_usize(0) } else { result })
+    Ok(if fcinfo.isnull {
+        Datum::from_usize(0)
+    } else {
+        result
+    })
 }
 
 #[inline]
@@ -805,7 +820,11 @@ pub fn function_call2_coll_in_nullok(
     fcinfo.set_arg(0, arg1);
     fcinfo.set_arg(1, arg2);
     let result = flinfo.invoke(&mut fcinfo)?;
-    Ok(if fcinfo.isnull { Datum::from_usize(0) } else { result })
+    Ok(if fcinfo.isnull {
+        Datum::from_usize(0)
+    } else {
+        result
+    })
 }
 
 // `func` referees the registration: `thin` is handed out only for a carrier
@@ -836,7 +855,11 @@ pub struct OutInto {
 /// A text output function's result under PostgreSQL's contract: a fresh `cap`-byte cstring in the frame's result context,
 /// rendered in place (`render` writes at most `cap - 1` bytes and returns the count; the NUL goes after them).
 #[inline(always)]
-pub fn out_cstring(fcinfo: &FunctionCallInfoBaseData, cap: usize, render: impl FnOnce(&mut [u8]) -> usize,) -> PgResult<Datum> {
+pub fn out_cstring(
+    fcinfo: &FunctionCallInfoBaseData,
+    cap: usize,
+    render: impl FnOnce(&mut [u8]) -> usize,
+) -> PgResult<Datum> {
     let p = fcinfo.result_mcx().alloc_bytes(cap)?.as_ptr();
     // SAFETY: a fresh `cap`-byte allocation, exclusively ours until returned.
     let buf = unsafe { core::slice::from_raw_parts_mut(p, cap) };
@@ -847,7 +870,11 @@ pub fn out_cstring(fcinfo: &FunctionCallInfoBaseData, cap: usize, render: impl F
 
 /// `out_cstring` for a renderer that can raise.
 #[inline(always)]
-pub fn out_cstring_try(fcinfo: &FunctionCallInfoBaseData, cap: usize, render: impl FnOnce(&mut [u8]) -> PgResult<usize>,) -> PgResult<Datum> {
+pub fn out_cstring_try(
+    fcinfo: &FunctionCallInfoBaseData,
+    cap: usize,
+    render: impl FnOnce(&mut [u8]) -> PgResult<usize>,
+) -> PgResult<Datum> {
     let p = fcinfo.result_mcx().alloc_bytes(cap)?.as_ptr();
     // SAFETY: as out_cstring.
     let buf = unsafe { core::slice::from_raw_parts_mut(p, cap) };
@@ -861,7 +888,8 @@ pub const OUT_CHARS_INT: &[u8] = b"-0123456789";
 pub const OUT_CHARS_FLOAT: &[u8] = b"+-.0123456789INaefinty";
 pub const OUT_CHARS_NUMERIC: &[u8] = b"-.0123456789INaefinty";
 pub const OUT_CHARS_BOOL: &[u8] = b"ft";
-pub const OUT_CHARS_DATETIME: &[u8] = b" +-./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+pub const OUT_CHARS_DATETIME: &[u8] =
+    b" +-./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 #[derive(Clone, Copy, Debug)]
 pub struct Pg_finfo_record {
@@ -876,4 +904,92 @@ pub struct FmgrBuiltin {
     pub strict: bool,
     pub retset: bool,
     pub func: PGFunction,
+}
+
+/// The general pg_proc.dat row constructor, for tables whose strict/retset bits are dynamic data.
+/// Fixed-shape tables should prefer the narrower constructors below.
+pub const fn builtin(
+    foid: Oid,
+    name: &'static str,
+    nargs: i16,
+    strict: bool,
+    retset: bool,
+    func: PGFunction,
+) -> FmgrBuiltin {
+    FmgrBuiltin {
+        foid,
+        name,
+        nargs,
+        strict,
+        retset,
+        func,
+    }
+}
+
+/// pg_proc.dat row constructors for builtin tables. C spells these as bare
+/// struct initializers next to each table; centralizing them here keeps the
+/// per-module tables to their entries only. `strict` mirrors proisstrict and
+/// `retset` mirrors proretset.
+pub const fn builtin_strict(
+    foid: Oid,
+    name: &'static str,
+    nargs: i16,
+    func: PGFunction,
+) -> FmgrBuiltin {
+    FmgrBuiltin {
+        foid,
+        name,
+        nargs,
+        strict: true,
+        retset: false,
+        func,
+    }
+}
+
+pub const fn builtin_nonstrict(
+    foid: Oid,
+    name: &'static str,
+    nargs: i16,
+    func: PGFunction,
+) -> FmgrBuiltin {
+    FmgrBuiltin {
+        foid,
+        name,
+        nargs,
+        strict: false,
+        retset: false,
+        func,
+    }
+}
+
+pub const fn builtin_strict_retset(
+    foid: Oid,
+    name: &'static str,
+    nargs: i16,
+    func: PGFunction,
+) -> FmgrBuiltin {
+    FmgrBuiltin {
+        foid,
+        name,
+        nargs,
+        strict: true,
+        retset: true,
+        func,
+    }
+}
+
+pub const fn builtin_nonstrict_retset(
+    foid: Oid,
+    name: &'static str,
+    nargs: i16,
+    func: PGFunction,
+) -> FmgrBuiltin {
+    FmgrBuiltin {
+        foid,
+        name,
+        nargs,
+        strict: false,
+        retset: true,
+        func,
+    }
 }

@@ -3,9 +3,8 @@
 
 use datum::varlena::VARHDRSZ;
 use datum::Datum;
-use types_core::Oid;
 use types_error::PgResult;
-use types_fmgr::{varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo, PGFunction};
+use types_fmgr::{varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo};
 
 use crate::IcScratch;
 
@@ -65,7 +64,9 @@ fc_bytealike! {
 }
 
 fn ic_scratch<'a>(flinfo: Option<&'a mut FmgrInfo>, name: &'static str) -> &'a mut IcScratch {
-    let Some(flinfo) = flinfo else { no_flinfo(name) };
+    let Some(flinfo) = flinfo else {
+        no_flinfo(name)
+    };
     if !flinfo.has_fn_extra() {
         flinfo.set_fn_extra(IcScratch::default());
     }
@@ -126,7 +127,8 @@ fn escape_out(
     } else {
         crate::like_escape_into(pat.data(), esc.data(), &mut buf)?;
     }
-    let mut image: ::mcx::PgVec<'_, u8> = ::mcx::vec_with_capacity_in(fcinfo.result_mcx(), buf.len())?;
+    let mut image: ::mcx::PgVec<'_, u8> =
+        ::mcx::vec_with_capacity_in(fcinfo.result_mcx(), buf.len())?;
     image.extend_from_slice(&buf);
     Ok(varlena_result(datum::Varlena::from_image(image)))
 }
@@ -171,16 +173,7 @@ fc_like_support! {
     fc_text_starts_with_support: "text_starts_with_support";
 }
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict: true,
-        retset: false,
-        func,
-    }
-}
+use ::types_fmgr::builtin_strict as b;
 
 // pg_proc.dat rows (all proisstrict, none retset); 1569-1572/2007-2009 are the
 // like()/notlike() aliases, 1631/1632/1660/1661 the bpchar rows.
@@ -211,5 +204,10 @@ pub const LIKE_BUILTINS: &[FmgrBuiltin] = &[
     b(2007, "like", 2, fc_bytealike),
     b(2008, "notlike", 2, fc_byteanlike),
     b(2009, "like_escape", 2, fc_like_escape_bytea),
-    b(6242, "text_starts_with_support", 1, fc_text_starts_with_support),
+    b(
+        6242,
+        "text_starts_with_support",
+        1,
+        fc_text_starts_with_support,
+    ),
 ];

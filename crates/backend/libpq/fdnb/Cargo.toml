@@ -8,13 +8,14 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-libc = "0.2"
+pg_errno = { path = "../../../port/pg_errno" }
+libc = { workspace = true }
 
 # Loom lives ONLY under --cfg loom, dev-only: the duplex protocol models in
 # tests/loom.rs (LOOM-BREADTH inc-2 item 1). Zero native codegen impact — the
 # lib never references loom, and the test file is `#![cfg(loom)]`.
 [target.'cfg(loom)'.dev-dependencies]
-loom = "0.7"
+loom = { workspace = true }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

@@ -1,6 +1,6 @@
 [package]
 name = "gravity_tpde"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -33,6 +33,7 @@ tpde_function_writer_x64 = { path = "../../../tpde/function-writer-x64" }
 tpde_fadec = { path = "../../../tpde/fadec" }
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 gravity_ir = { path = "../../ir", features = ["text-loader"] }
 gravity_interp = { path = "../interp" }
 

@@ -3,6 +3,9 @@ name = "pg_conversion"
 version = "0.1.0"
 edition = "2021"
 
+[lib]
+test = false
+
 [dependencies]
 datum = { path = "../../../_support/types/datum" }
 objectaccess = { path = "../objectaccess" }

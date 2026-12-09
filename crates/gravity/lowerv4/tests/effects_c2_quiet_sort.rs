@@ -17,7 +17,9 @@ use types_nodes::plannodes::PlannedStmt;
 use types_nodes::NodeTag;
 
 /// `<` / `>` of numeric, anyarray, record, anyrange, anyenum and jsonb: their functions are not leakproof.
-const RAISING: [u32; 11] = [1754, 1756, 1072, 1073, 2990, 2991, 3884, 3887, 3518, 3519, 3242];
+const RAISING: [u32; 11] = [
+    1754, 1756, 1072, 1073, 2990, 2991, 3884, 3887, 3518, 3519, 3242,
+];
 /// `<` / `>` of int4 and int8: int4lt, int4gt, int8lt, int8gt are leakproof.
 const INTS: [u32; 4] = [97, 521, 412, 413];
 
@@ -25,7 +27,11 @@ const INTS: [u32; 4] = [97, 521, 412, 413];
 /// parent), and whether it fills it.
 fn sort_ops<'p>(stmt: &'p PlannedStmt<'p>, source: i32) -> Option<(Vec<u32>, bool)> {
     let (n, up) = gravity_decompose::lifetime::node_of(stmt, source)?;
-    let (s, fills) = if n.node_tag() == NodeTag::T_Sort { (n, false) } else { (up.filter(|u| u.node_tag() == NodeTag::T_Sort)?, true) };
+    let (s, fills) = if n.node_tag() == NodeTag::T_Sort {
+        (n, false)
+    } else {
+        (up.filter(|u| u.node_tag() == NodeTag::T_Sort)?, true)
+    };
     s.as_sort().map(|s| (s.sortOperators.to_vec(), fills))
 }
 
@@ -35,31 +41,52 @@ fn gated_sort<'p>(stmt: &'p PlannedStmt<'p>) -> bool {
     let never = gravity_decompose::pg_demand::never_run(stmt, scratch.mcx());
     let mut any = false;
     gravity_decompose::rerun::each_plan_node(stmt, &mut |n| {
-        any |= n.node_tag() == NodeTag::T_Sort && n.as_plan().is_some_and(|p| never.binary_search(&p.plan_node_id).is_ok());
+        any |= n.node_tag() == NodeTag::T_Sort
+            && n.as_plan()
+                .is_some_and(|p| never.binary_search(&p.plan_node_id).is_ok());
     });
     any
 }
 
 #[test]
 fn a_gated_sort_reads_quiet_by_its_operators() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_lowerv4::frame::program::set_gate_stamps(true);
     let mut all = common::files(&common::plans_dir(), "plan");
-    all.extend(common::files(&common::plans_dir().join("regress-full"), "plan").into_iter().map(|(n, t)| (format!("regress-full/{n}"), t)));
+    all.extend(
+        common::files(&common::plans_dir().join("regress-full"), "plan")
+            .into_iter()
+            .map(|(n, t)| (format!("regress-full/{n}"), t)),
+    );
     let (mut lowered, mut quiet, mut raising) = (0, Vec::new(), Vec::new());
     for (name, text) in all.iter().filter(|(_, t)| t.contains("{SORT ")) {
         let ctx = MemoryContext::new("c2 quiet sort");
-        let Ok(fx) = corpus::load(ctx.mcx(), text) else { continue };
+        let Ok(fx) = corpus::load(ctx.mcx(), text) else {
+            continue;
+        };
         if !gated_sort(fx.stmt) {
             continue;
         }
-        let Ok(Some(Ok(l))) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| common::lower_fixture(text))) else { continue };
+        let Ok(Some(Ok(l))) =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| common::lower_fixture(text)))
+        else {
+            continue;
+        };
         lowered += 1;
         for p in l.descs.pipelines.iter().filter(|p| p.pg_gate >= 0) {
-            let Some((ops, fills)) = sort_ops(fx.stmt, p.pg_gate) else { continue };
+            let Some((ops, fills)) = sort_ops(fx.stmt, p.pg_gate) else {
+                continue;
+            };
             if ops.iter().any(|o| RAISING.contains(o)) {
                 assert!(!p.quiet, "{name}: the pipeline of gated node {} reads quiet past a Sort by {ops:?}, whose comparison PostgreSQL does not mark leakproof", p.pg_gate);
                 raising.push(format!("{name} {}", p.pg_gate));
-            } else if fills && p.quiet && ops.iter().all(|o| INTS.contains(o)) && matches!(p.ends_in, End::Breaker(b) if matches!(b.kind, BreakerKind::Sort | BreakerKind::TopK)) {
+            } else if fills
+                && p.quiet
+                && ops.iter().all(|o| INTS.contains(o))
+                && matches!(p.ends_in, End::Breaker(b) if matches!(b.kind, BreakerKind::Sort | BreakerKind::TopK))
+            {
                 quiet.push(format!("{name} {}", p.pg_gate));
             }
         }

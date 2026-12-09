@@ -1,6 +1,6 @@
 [package]
 name = "janitor"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -10,9 +10,8 @@ path = "src/lib.rs"
 
 # pgsync::process_global! expands cfg(loom)/cfg(pgrust_sim) arms (the pgsync
 # and latch Cargo.toml precedent).
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
-
+[lints]
+workspace = true
 [dependencies]
 pagegive = { path = "../../../_support/pagegive" }
 aclchk = { path = "../../catalog/aclchk" }
@@ -33,7 +32,7 @@ init_small = { path = "../../utils/init/init_small" }
 interrupt = { path = "../interrupt" }
 janitor_seams = { path = "../janitor_seams" }
 latch = { path = "../../storage/ipc/latch" }
-libc = "0.2"
+libc = { workspace = true }
 lmgr_proc = { path = "../../storage/lmgr/lmgr_proc" }
 mbutils = { path = "../../utils/mb/mbutils" }
 pg_clock = { path = "../../../port/pg_clock" }

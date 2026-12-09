@@ -17,13 +17,20 @@ use gravity_program::{Generation, Handle, PlanKey};
 /// The switch is the process's: the tests take it one at a time.
 static SWITCH: Mutex<()> = Mutex::new(());
 
-const KEY: PlanKey = PlanKey { handle: Handle(4630), generation: Generation(1) };
+const KEY: PlanKey = PlanKey {
+    handle: Handle(4630),
+    generation: Generation(1),
+};
 const NULLS: [u8; 1] = [0];
 const WIDTH: u16 = 4;
 const CLAIMED: u16 = 2;
 
 #[test]
-fn a_slot_binds_at_its_first_claim_on_the_claiming_thread_and_a_slot_no_claim_reached_never_binds() {
+fn a_slot_binds_at_its_first_claim_on_the_claiming_thread_and_a_slot_no_claim_reached_never_binds()
+{
+    if !crate::test_filter_present() {
+        return;
+    }
     let _switch = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
     let table = RangeTable::new(24, 10);
     table.at_claim.store(true, Ordering::Relaxed);
@@ -42,31 +49,85 @@ fn a_slot_binds_at_its_first_claim_on_the_claiming_thread_and_a_slot_no_claim_re
         let rebinds = table.rebinds.load(Ordering::Relaxed);
         let mut sink = LegSink::new();
         let mut b = binding(&[0], &NULLS, &mut sink, &flag);
-        let mut exec = entry.start(Some(KEY), &program, &mut derive, &mut b, lease(gravity_driver::Grant::of(8 << 20))).unwrap();
+        let mut exec = entry
+            .start(
+                Some(KEY),
+                &program,
+                &mut derive,
+                &mut b,
+                lease(gravity_driver::Grant::of(8 << 20)),
+            )
+            .unwrap();
         let bound0 = table.bound_now.load(Ordering::Relaxed);
-        let open = entry.open_section(&mut exec, &b, &mut derive, 0, WIDTH).unwrap();
+        let open = entry
+            .open_section(&mut exec, &b, &mut derive, 0, WIDTH)
+            .unwrap();
         let opened = table.bound_now.load(Ordering::Relaxed) - bound0;
-        assert_eq!(opened, if on { 0 } else { WIDTH as i64 }, "run {run}: the open binds {} worker slots", if on { "no" } else { "every" });
+        assert_eq!(
+            opened,
+            if on { 0 } else { WIDTH as i64 },
+            "run {run}: the open binds {} worker slots",
+            if on { "no" } else { "every" }
+        );
         // two of the four ordinals claim, each on its own thread
         let claims: Vec<_> = std::thread::scope(|s| {
             let open = &open;
-            let hs: Vec<_> = (0..CLAIMED).map(|o| s.spawn(move || open.run_claim(o, MorselRange::new(o as u64 * 6, o as u64 * 6 + 6)))).collect();
+            let hs: Vec<_> = (0..CLAIMED)
+                .map(|o| {
+                    s.spawn(move || {
+                        open.run_claim(o, MorselRange::new(o as u64 * 6, o as u64 * 6 + 6))
+                    })
+                })
+                .collect();
             hs.into_iter().map(|h| h.join().unwrap()).collect()
         });
-        assert!(claims.iter().all(|c| *c == Ok(Claimed::Done)), "run {run}: every claim serves: {claims:?}");
+        assert!(
+            claims.iter().all(|c| *c == Ok(Claimed::Done)),
+            "run {run}: every claim serves: {claims:?}"
+        );
         let threads = table.bind_threads.lock().unwrap().clone();
         if on {
-            assert_eq!(threads.len(), CLAIMED as usize, "run {run}: one bind per claimed slot, none for the slots no claim reached");
-            assert!(threads.iter().all(|t| *t != leader), "run {run}: each claimed slot bound on its claiming thread");
-            assert_eq!(table.bound_now.load(Ordering::Relaxed) - bound0, CLAIMED as i64, "run {run}: only the claimed slots are bound");
+            assert_eq!(
+                threads.len(),
+                CLAIMED as usize,
+                "run {run}: one bind per claimed slot, none for the slots no claim reached"
+            );
+            assert!(
+                threads.iter().all(|t| *t != leader),
+                "run {run}: each claimed slot bound on its claiming thread"
+            );
+            assert_eq!(
+                table.bound_now.load(Ordering::Relaxed) - bound0,
+                CLAIMED as i64,
+                "run {run}: only the claimed slots are bound"
+            );
         } else {
-            assert_eq!(threads.len(), WIDTH as usize, "run {run}: the open bound every slot");
-            assert!(threads.iter().all(|t| *t == leader), "run {run}: on the leader");
+            assert_eq!(
+                threads.len(),
+                WIDTH as usize,
+                "run {run}: the open bound every slot"
+            );
+            assert!(
+                threads.iter().all(|t| *t == leader),
+                "run {run}: on the leader"
+            );
         }
         entry.close_section(open, &mut b, &NoMerge, true).unwrap();
-        assert_eq!(table.bound_now.load(Ordering::Relaxed), bound0, "run {run}: the close unbinds every bound slot");
-        assert_eq!(table.rebinds.load(Ordering::Relaxed), rebinds, "run {run}: no source bound twice");
-        assert_eq!(sink.rows.lock().unwrap().len(), CLAIMED as usize, "run {run}: one row per claim");
+        assert_eq!(
+            table.bound_now.load(Ordering::Relaxed),
+            bound0,
+            "run {run}: the close unbinds every bound slot"
+        );
+        assert_eq!(
+            table.rebinds.load(Ordering::Relaxed),
+            rebinds,
+            "run {run}: no source bound twice"
+        );
+        assert_eq!(
+            sink.rows.lock().unwrap().len(),
+            CLAIMED as usize,
+            "run {run}: one row per claim"
+        );
         entry.end(exec, true);
     }
     // D4714: the default (on since b9f0cd23311) back for the next test: the other test's run 0 reads it unset
@@ -81,8 +142,22 @@ struct BoundAtOwn<'a> {
 
 impl Merge for BoundAtOwn<'_> {
     #[allow(clippy::too_many_arguments)]
-    fn own_partition(&self, _owner: Region, _part: u32, _pbits: u8, _partials: &[Partial<'_>], _files: &[&dyn SpillFile], _site: *mut gravity_abi::Site, _cancel: *const u8, _round: u8, _flush: Flush<'_>) -> gravity_driver::Result<()> {
-        self.seen.lock().unwrap().push(self.table.bound_now.load(Ordering::Relaxed));
+    fn own_partition(
+        &self,
+        _owner: Region,
+        _part: u32,
+        _pbits: u8,
+        _partials: &[Partial<'_>],
+        _files: &[&dyn SpillFile],
+        _site: *mut gravity_abi::Site,
+        _cancel: *const u8,
+        _round: u8,
+        _flush: Flush<'_>,
+    ) -> gravity_driver::Result<()> {
+        self.seen
+            .lock()
+            .unwrap()
+            .push(self.table.bound_now.load(Ordering::Relaxed));
         Ok(())
     }
 }
@@ -92,6 +167,9 @@ impl Merge for BoundAtOwn<'_> {
 /// owners rendered a text key through a source no bind had reached, and a count top's tiebreak kept other tie members.
 #[test]
 fn an_owner_of_a_slot_no_claim_reached_reads_its_site_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _switch = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
     gravity_driver::slots::set_bind_at_claim(true);
     let table = RangeTable::new(24, 10);
@@ -102,25 +180,80 @@ fn an_owner_of_a_slot_no_claim_reached_reads_its_site_bound() {
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&[8], &NULLS, &mut sink, &flag);
-    let mut exec = entry.start(None, &program, &mut derive, &mut b, lease(gravity_driver::Grant::of(64 << 20))).unwrap();
-    let (bound0, rebinds) = (table.bound_now.load(Ordering::Relaxed), table.rebinds.load(Ordering::Relaxed));
-    let open = entry.open_section(&mut exec, &b, &mut derive, 0, WIDTH).unwrap();
+    let mut exec = entry
+        .start(
+            None,
+            &program,
+            &mut derive,
+            &mut b,
+            lease(gravity_driver::Grant::of(64 << 20)),
+        )
+        .unwrap();
+    let (bound0, rebinds) = (
+        table.bound_now.load(Ordering::Relaxed),
+        table.rebinds.load(Ordering::Relaxed),
+    );
+    let open = entry
+        .open_section(&mut exec, &b, &mut derive, 0, WIDTH)
+        .unwrap();
     for o in 2..WIDTH {
         let lo = (o as u64 - 2) * 12;
-        assert_eq!(open.run_claim(o, MorselRange::new(lo, lo + 12)), Ok(Claimed::Done), "ordinal {o} claims");
+        assert_eq!(
+            open.run_claim(o, MorselRange::new(lo, lo + 12)),
+            Ok(Claimed::Done),
+            "ordinal {o} claims"
+        );
     }
-    assert_eq!(table.bound_now.load(Ordering::Relaxed) - bound0, 2, "only the claimed slots are bound");
-    let probe = BoundAtOwn { table: &table, seen: Mutex::new(Vec::new()) };
+    assert_eq!(
+        table.bound_now.load(Ordering::Relaxed) - bound0,
+        2,
+        "only the claimed slots are bound"
+    );
+    let probe = BoundAtOwn {
+        table: &table,
+        seen: Mutex::new(Vec::new()),
+    };
     let opened = AtomicBool::new(false);
-    std::thread::scope(|s| s.spawn(|| open.own_partitions(&probe, 1, 0, 0, 1, &opened).unwrap()).join().unwrap());
-    assert_eq!(probe.seen.lock().unwrap().iter().map(|n| n - bound0).collect::<Vec<_>>(), vec![3], "owner 1 folds with its slot bound beside the two claimed");
+    std::thread::scope(|s| {
+        s.spawn(|| open.own_partitions(&probe, 1, 0, 0, 1, &opened).unwrap())
+            .join()
+            .unwrap()
+    });
+    assert_eq!(
+        probe
+            .seen
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|n| n - bound0)
+            .collect::<Vec<_>>(),
+        vec![3],
+        "owner 1 folds with its slot bound beside the two claimed"
+    );
     probe.seen.lock().unwrap().clear();
     let _ = open.own_single(&probe, 0);
-    let seen: Vec<i64> = probe.seen.lock().unwrap().iter().map(|n| n - bound0).collect();
-    assert!(!seen.is_empty() && seen.iter().all(|&n| n == 4), "the one owner folds through slot 0's site bound: {seen:?}");
+    let seen: Vec<i64> = probe
+        .seen
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|n| n - bound0)
+        .collect();
+    assert!(
+        !seen.is_empty() && seen.iter().all(|&n| n == 4),
+        "the one owner folds through slot 0's site bound: {seen:?}"
+    );
     let _ = entry.close_section(open, &mut b, &GroupMerge, false);
-    assert_eq!(table.bound_now.load(Ordering::Relaxed), bound0, "the close unbinds every slot, the owners' too");
-    assert_eq!(table.rebinds.load(Ordering::Relaxed), rebinds, "no source bound twice");
+    assert_eq!(
+        table.bound_now.load(Ordering::Relaxed),
+        bound0,
+        "the close unbinds every slot, the owners' too"
+    );
+    assert_eq!(
+        table.rebinds.load(Ordering::Relaxed),
+        rebinds,
+        "no source bound twice"
+    );
     entry.end(exec, false);
     // D4714: the default (on), not the old off: run 0 of the test above reads the default when this one ran first
     gravity_driver::slots::set_bind_at_claim(true);

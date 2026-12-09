@@ -1,6 +1,6 @@
 [package]
 name = "gravity_expr"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -66,7 +66,7 @@ typcache_seams = { path = "../../backend/utils/cache/typcache_seams" }
 # check_stack_depth at each level of the compiler's and tier 0's recursions (54001, never the thread's stack end)
 stack_depth_core = { path = "../../backend/utils/misc/stack_depth_core" }
 
-wasmtime = { version = "48", default-features = false, features = ["cranelift", "runtime", "std"], optional = true }
+wasmtime = { workspace = true, optional = true }
 
 # Oracle tests that run compiled code under wasmtime (cranelift). Off by default: the tests that need it
 # are compiled out, so a plain build or test run does not compile wasmtime. Run them with --features wasmtime-oracle.
@@ -74,6 +74,7 @@ wasmtime = { version = "48", default-features = false, features = ["cranelift", 
 wasmtime-oracle = ["dep:wasmtime"]
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 types_rel = { path = "../../_support/types/rel" }
 relation_seams = { path = "../../backend/access/common/relation_seams" }
 gravity_backend = { path = "../backend" }
@@ -94,41 +95,17 @@ xact_seams = { path = "../../backend/access/transam/xact_seams" }
 mbutils = { path = "../../backend/utils/mb/mbutils" }
 wchar = { path = "../../common/wchar" }
 
-# The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,
-# gravity_expr_suite (tests/gravity_expr_suite.rs: `#[path = "<stem>.rs"]` and `mod t_<stem>;` per file); ct runs it
-# once per module and keys the results as the former targets <stem>. A NEW test file goes there, unless it cannot share
-# a process with the others (tests/registered.rs's rule: a name of ct's serial tail; a #[global_allocator]; text naming
-# process-wide or process-global state; a `pub static` that holds state; a seam set or another process-state call): then
-# it gets a [[test]] entry here, named <stem>. autotests = false, and tests/registered.rs fails until the file is in
-# exactly one of the two places.
+# The integration tests (tests/*.rs). Files that can share one process are ordinary modules of gravity_expr_suite
+# (tests/gravity_expr_suite.rs). Files that need a fresh process but not their own crate root are also modules of
+# that same binary and are listed in its PROCESS_MODULES: an unfiltered cargo run executes only the coordinator for
+# them, which reruns every module in a child process selected by its t_<stem>:: filter. ct already invokes one module
+# filter per process, so ct behavior and result keys stay unchanged. Files needing their own crate root
+# (#[global_allocator], current_exe, or a custom harness) keep a [[test]] entry here named <stem>. autotests = false,
+# and tests/registered.rs fails until every file is in exactly one of those places.
 [[test]]
 name = "gravity_expr_suite"
 path = "tests/gravity_expr_suite.rs"
 
 [[test]]
-name = "agg"
-path = "tests/agg.rs"
-
-[[test]]
-name = "aggregate_gate"
-path = "tests/aggregate_gate.rs"
-
-[[test]]
 name = "alloc"
 path = "tests/alloc.rs"
-
-[[test]]
-name = "compat"
-path = "tests/compat.rs"
-
-[[test]]
-name = "differential"
-path = "tests/differential.rs"
-
-[[test]]
-name = "emit"
-path = "tests/emit.rs"
-
-[[test]]
-name = "tail"
-path = "tests/tail.rs"

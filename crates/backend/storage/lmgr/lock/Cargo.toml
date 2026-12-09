@@ -1,6 +1,6 @@
 [package]
 name = "lock"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -26,7 +26,7 @@ deadlock_seams = { path = "../deadlock_seams" }
 procsignal_seams = { path = "../../ipc/procsignal_seams" }
 lmgr_seams = { path = "../lmgr_seams" }
 latch_seams = { path = "../../ipc/latch_seams" }
-libc = "0.2"
+libc = { workspace = true }
 standby_seams = { path = "../../ipc/standby_seams" }
 xlogutils_seams = { path = "../../../access/transam/xlogutils_seams" }
 init_small = { path = "../../../utils/init/init_small" }

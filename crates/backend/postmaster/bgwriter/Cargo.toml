@@ -1,6 +1,6 @@
 [package]
 name = "bgwriter"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -46,4 +46,3 @@ standby_seams = { path = "../../storage/ipc/standby_seams" }
 timestamp_seams = { path = "../../utils/adt/timestamp_seams" }
 transam_xlog = { path = "../../access/transam/transam_xlog" }
 waitevent_seams = { path = "../../utils/activity/waitevent_seams" }
-libc = "0.2"

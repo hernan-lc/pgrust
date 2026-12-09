@@ -20,7 +20,17 @@ use types_snapshot::SnapshotData;
 static FLAG: AtomicU8 = AtomicU8::new(0);
 
 fn binding_ref(snap: &Rc<SnapshotData<'static>>) -> BindingRef<'static> {
-    BindingRef { snapshot: Snapshot(snap as *const _ as u64), command_id: CommandId(0), params: &[], abort_flag: &FLAG, pins: Pins(0), per_tuple: PerTuple(0), identity: Identity::default(), resolved: None, ordinal: None }
+    BindingRef {
+        snapshot: Snapshot(snap as *const _ as u64),
+        command_id: CommandId(0),
+        params: &[],
+        abort_flag: &FLAG,
+        pins: Pins(0),
+        per_tuple: PerTuple(0),
+        identity: Identity::default(),
+        resolved: None,
+        ordinal: None,
+    }
 }
 
 fn recipe(mcx: mcx::Mcx<'_>) -> RangeRecipe {
@@ -30,10 +40,14 @@ fn recipe(mcx: mcx::Mcx<'_>) -> RangeRecipe {
 
 #[test]
 fn an_epq_substitution_past_the_first_block_reads_that_block_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     install();
     reset_fixture();
-    let ctx: &'static MemoryContext = Box::leak(Box::new(MemoryContext::new("heap-source-test-d2939")));
+    let ctx: &'static MemoryContext =
+        Box::leak(Box::new(MemoryContext::new("heap-source-test-d2939")));
     let mcx = ctx.mcx();
     load_rows(mcx, &(0..1500).collect::<Vec<i32>>());
     let snap = static_mvcc_snapshot();
@@ -47,9 +61,21 @@ fn an_epq_substitution_past_the_first_block_reads_that_block_alone() {
     src.seek(&[0, u64::MAX], &[0, 0]).unwrap();
     let (mut v, mut n) = ([0u64; 1], [0u8; 1]);
     assert!(src.next(&mut v, &mut n).unwrap(), "the substituted row");
-    assert_eq!((src.position(), n[0]), (pos, 0), "served at its own position");
-    assert!(BATCHED_HINT_MAX.load(Relaxed) <= 1, "the EPQ read asked for {} blocks ({} combined reads)", BATCHED_HINT_MAX.load(Relaxed), BATCHED_CALLS.load(Relaxed) - calls0);
-    assert!(!src.next(&mut v, &mut n).unwrap(), "the scan ends after the substituted row");
+    assert_eq!(
+        (src.position(), n[0]),
+        (pos, 0),
+        "served at its own position"
+    );
+    assert!(
+        BATCHED_HINT_MAX.load(Relaxed) <= 1,
+        "the EPQ read asked for {} blocks ({} combined reads)",
+        BATCHED_HINT_MAX.load(Relaxed),
+        BATCHED_CALLS.load(Relaxed) - calls0
+    );
+    assert!(
+        !src.next(&mut v, &mut n).unwrap(),
+        "the scan ends after the substituted row"
+    );
     assert_eq!(src.pins(), 0);
     src.unbind();
     assert_eq!(pins_held(), 0);

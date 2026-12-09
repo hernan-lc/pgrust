@@ -20,6 +20,7 @@ pub fn arm_exception_audit() {
     EXCEPTION_AUDIT.store(true, Ordering::Relaxed);
 }
 
+#[allow(clippy::inline_always)] // expanded at every never_reached!/always_true! site; the audit check must stay one load
 #[inline(always)]
 #[doc(hidden)]
 pub fn exception_audit_armed() -> bool {

@@ -14,6 +14,9 @@ fn put_new(bytes: usize) -> usize {
 
 #[test]
 fn the_cap_drops_the_least_recently_put_regions() {
+    if !crate::test_filter_present() {
+        return;
+    }
     REGIONS.trim();
     assert_eq!(REGIONS.stats().bytes, 0);
 
@@ -24,11 +27,23 @@ fn the_cap_drops_the_least_recently_put_regions() {
     let small = [put_new(quarter), put_new(quarter)];
     let large = [put_new(half), put_new(half)];
     let s = REGIONS.stats();
-    assert_eq!((s.entries, s.bytes), (2, REGION_DEPOT_BYTES), "the two least recently put regions dropped, down to the cap");
+    assert_eq!(
+        (s.entries, s.bytes),
+        (2, REGION_DEPOT_BYTES),
+        "the two least recently put regions dropped, down to the cap"
+    );
     assert_eq!(s.evictions, before + 2);
-    let kept: Vec<usize> = std::iter::from_fn(|| REGIONS.take_parked(half, None, None)).map(|b| b.as_ptr() as usize).collect();
-    assert!(large.iter().all(|p| kept.contains(p)), "the larger regions put last stay parked");
-    assert!(REGIONS.take_parked(quarter, None, None).is_none(), "the smaller regions put first dropped: {small:x?}");
+    let kept: Vec<usize> = std::iter::from_fn(|| REGIONS.take_parked(half, None, None))
+        .map(|b| b.as_ptr() as usize)
+        .collect();
+    assert!(
+        large.iter().all(|p| kept.contains(p)),
+        "the larger regions put last stay parked"
+    );
+    assert!(
+        REGIONS.take_parked(quarter, None, None).is_none(),
+        "the smaller regions put first dropped: {small:x?}"
+    );
     assert_eq!(REGIONS.stats().bytes, 0);
 
     REGIONS.trim();

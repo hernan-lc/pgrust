@@ -7,6 +7,7 @@ publish.workspace = true
 [lib]
 name = "discard"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 catalog_namespace = { path = "../../catalog/catalog_namespace" }

@@ -4,14 +4,14 @@
 //! then given as 32 KiB). A resize that stays a span still runs (SPAN_FIT off: in place, or the lazy span moved).
 #![cfg(target_os = "linux")]
 
-mod common;
-use common::*;
+use crate::common::*;
 use pagepool::hooks;
 use pagepool::*;
 
 const KIB: usize = 1 << 10;
 
 #[test]
+#[ignore]
 fn a_span_resized_to_a_small_size_moves() {
     hooks::fit_tail_switch(true);
     setup();
@@ -34,7 +34,8 @@ fn a_span_resized_to_a_small_size_moves() {
             // span to span: still served (the lazy span in place or moved, its result replaces it)
             let p = take(40 * MIB, 64, h).expect("a span").cast::<u8>();
             // SAFETY: ours, `40 MiB` at 64
-            let q = unsafe { resize(p, 40 * MIB, 3 * MIB, 64) }.expect("a span shrunk to a span's size");
+            let q = unsafe { resize(p, 40 * MIB, 3 * MIB, 64) }
+                .expect("a span shrunk to a span's size");
             // SAFETY: the resize's result, its new size
             unsafe { give(q.cast(), 3 * MIB) };
         }

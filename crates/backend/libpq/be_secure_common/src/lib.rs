@@ -11,23 +11,17 @@ fn loc(funcname: &'static str) -> ErrorLocation {
     ErrorLocation::new(site.file(), site.line() as i32, funcname)
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[inline]
 fn errno() -> i32 {
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
-fn errno() -> i32 {
-    unsafe { *libc::__errno_location() }
-}
+
+
 
 // replace_percent_placeholders (common/percentrepl.c), "p"-only instance;
 // homed here until common-percentrepl lands.
-fn replace_percent_placeholder(
-    string: &str,
-    guc_name: &str,
-    prompt: &str
-) -> PgResult<String> {
+fn replace_percent_placeholder(string: &str, guc_name: &str, prompt: &str) -> PgResult<String> {
     let mut result = String::new();
     result
         .try_reserve(string.len() + prompt.len())
@@ -47,7 +41,9 @@ fn replace_percent_placeholder(
                     .errmsg(format!(
                         "invalid value for parameter \"{guc_name}\": \"{string}\""
                     ))
-                    .errdetail(format!("String contains unexpected placeholder \"%{other}\"."))
+                    .errdetail(format!(
+                        "String contains unexpected placeholder \"%{other}\"."
+                    ))
                     .finish(loc("replace_percent_placeholders"))
                     .map(|()| String::new());
             }
@@ -184,7 +180,9 @@ pub fn run_ssl_passphrase_command(
             ereport(loglevel)
                 .with_saved_errno(e)
                 .errcode_for_file_access()
-                .errmsg(format!("could not read from command \"{command}\": {PCT_M}"))
+                .errmsg(format!(
+                    "could not read from command \"{command}\": {PCT_M}"
+                ))
                 .finish(loc("run_ssl_passphrase_command"))?;
             return Ok(0);
         }
@@ -223,7 +221,9 @@ pub fn check_ssl_key_file_permissions(ssl_key_file: &str, is_server_start: bool)
         ereport(loglevel)
             .with_saved_errno(errno())
             .errcode_for_file_access()
-            .errmsg(format!("could not access private key file \"{ssl_key_file}\": {PCT_M}"))
+            .errmsg(format!(
+                "could not access private key file \"{ssl_key_file}\": {PCT_M}"
+            ))
             .finish(loc("check_ssl_key_file_permissions"))?;
         return Ok(false);
     }
@@ -231,7 +231,9 @@ pub fn check_ssl_key_file_permissions(ssl_key_file: &str, is_server_start: bool)
     if st.st_mode & libc::S_IFMT != libc::S_IFREG {
         ereport(loglevel)
             .errcode(ERRCODE_CONFIG_FILE_ERROR)
-            .errmsg(format!("private key file \"{ssl_key_file}\" is not a regular file"))
+            .errmsg(format!(
+                "private key file \"{ssl_key_file}\" is not a regular file"
+            ))
             .finish(loc("check_ssl_key_file_permissions"))?;
         return Ok(false);
     }

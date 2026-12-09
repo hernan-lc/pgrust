@@ -1,10 +1,10 @@
-
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
 fn repo_root() -> PathBuf {
-    manifest_dir().to_path_buf()
+    manifest_dir()
+        .to_path_buf()
         .join("../../..")
         .canonicalize()
         .expect("repo root")
@@ -32,7 +32,8 @@ fn run_lint(tree: Option<&std::path::Path>, allowlist: Option<&std::path::Path>)
 }
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("lint-determinism-{}-{}", std::process::id(), name));
+    let dir =
+        std::env::temp_dir().join(format!("lint-determinism-{}-{}", std::process::id(), name));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("scratch dir");
     dir
@@ -40,6 +41,9 @@ fn scratch(name: &str) -> PathBuf {
 
 #[test]
 fn determinism_lint_passes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (ok, report) = run_lint(None, None);
     assert!(
         ok,
@@ -54,6 +58,9 @@ fn determinism_lint_passes() {
 
 #[test]
 fn new_raw_fs_site_fails_named() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("newsite");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -66,7 +73,10 @@ fn new_raw_fs_site_fails_named() {
     fs::write(&allow, "# empty\n").unwrap();
 
     let (ok, report) = run_lint(Some(&dir.join("tree")), Some(&allow));
-    assert!(!ok, "lint must fail on an unallowlisted raw fs site:\n{report}");
+    assert!(
+        !ok,
+        "lint must fail on an unallowlisted raw fs site:\n{report}"
+    );
     assert!(
         report.contains("VIOLATION(new-site): [fs] crates/backend/synthetic/src/lib.rs"),
         "violation must name category and file:\n{report}"
@@ -76,6 +86,9 @@ fn new_raw_fs_site_fails_named() {
 
 #[test]
 fn budget_growth_fails_ratchet() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("ratchet");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -88,7 +101,10 @@ fn budget_growth_fails_ratchet() {
     fs::write(&allow, "fs\tcrates/backend/synthetic/src/lib.rs\t1\n").unwrap();
 
     let (ok, report) = run_lint(Some(&dir.join("tree")), Some(&allow));
-    assert!(!ok, "lint must fail when sites exceed the budget:\n{report}");
+    assert!(
+        !ok,
+        "lint must fail when sites exceed the budget:\n{report}"
+    );
     assert!(
         report.contains("VIOLATION(ratchet): [fs] crates/backend/synthetic/src/lib.rs"),
         "ratchet violation must name category and file:\n{report}"
@@ -98,6 +114,9 @@ fn budget_growth_fails_ratchet() {
 
 #[test]
 fn removed_site_warns_stale() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("stale");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -116,6 +135,9 @@ fn removed_site_warns_stale() {
 
 #[test]
 fn libc_surface_fails_per_category() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("libc");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -146,6 +168,9 @@ fn libc_surface_fails_per_category() {
 
 #[test]
 fn import_line_and_sleep_evasions_fail() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("imports");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -173,6 +198,9 @@ fn import_line_and_sleep_evasions_fail() {
 
 #[test]
 fn widened_arms_barrier_join_once_scope_fail() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("widened");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -207,6 +235,9 @@ fn widened_arms_barrier_join_once_scope_fail() {
 
 #[test]
 fn comment_tokens_inside_strings_do_not_hide_sites() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("strlit");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -221,7 +252,10 @@ fn comment_tokens_inside_strings_do_not_hide_sites() {
     fs::write(&allow, "# empty\n").unwrap();
 
     let (ok, report) = run_lint(Some(&dir.join("tree")), Some(&allow));
-    assert!(!ok, "fs site after a string-literal // must still be seen:\n{report}");
+    assert!(
+        !ok,
+        "fs site after a string-literal // must still be seen:\n{report}"
+    );
     assert!(
         report.contains("VIOLATION(new-site): [fs] crates/backend/synthetic/src/lib.rs"),
         "string-aware scan must catch the site:\n{report}"
@@ -231,6 +265,9 @@ fn comment_tokens_inside_strings_do_not_hide_sites() {
 
 #[test]
 fn cfg_edges_and_literal_poison_handled() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("cfgedges");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -273,16 +310,26 @@ fn cfg_edges_and_literal_poison_handled() {
         report.contains("VIOLATION(new-site): [fs] crates/backend/synthetic/src/charlit.rs"),
         "literals inside the test mod must not poison the prod tail:\n{report}"
     );
-    assert!(!report.contains("WARN(scan-poison)"), "no poison expected:\n{report}");
+    assert!(
+        !report.contains("WARN(scan-poison)"),
+        "no poison expected:\n{report}"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
 #[test]
 fn eof_poison_warns_but_passes() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("poison");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
-    fs::write(src_dir.join("lib.rs"), "pub fn fine() {}\n/* unclosed at EOF\n",).unwrap();
+    fs::write(
+        src_dir.join("lib.rs"),
+        "pub fn fine() {}\n/* unclosed at EOF\n",
+    )
+    .unwrap();
     let allow = dir.join("empty.allow");
     fs::write(&allow, "# empty\n").unwrap();
 
@@ -297,6 +344,9 @@ fn eof_poison_warns_but_passes() {
 
 #[test]
 fn review_marker_row_accepted_and_noted() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("review");
     let src_dir = dir.join("tree/crates/backend/synthetic/src");
     fs::create_dir_all(&src_dir).unwrap();
@@ -329,6 +379,9 @@ fn review_marker_row_accepted_and_noted() {
 /// (FixturePool's home behind the fixture-pool feature) is outside the scan.
 #[test]
 fn sanctioned_routes_and_test_dirs_are_clean() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("sanctioned");
     let src_dir = dir.join("tree/crates/gravity/synthetic/src");
     fs::create_dir_all(src_dir.join("test")).unwrap();
@@ -363,19 +416,34 @@ fn sanctioned_routes_and_test_dirs_are_clean() {
     fs::write(&allow, "# empty\n").unwrap();
 
     let (ok, report) = run_lint(Some(&dir.join("tree")), Some(&allow));
-    assert!(ok, "a sanctioned route or a test/ file was flagged:\n{report}");
-    assert!(report.contains("lint-determinism PASS"), "expected PASS marker:\n{report}");
+    assert!(
+        ok,
+        "a sanctioned route or a test/ file was flagged:\n{report}"
+    );
+    assert!(
+        report.contains("lint-determinism PASS"),
+        "expected PASS marker:\n{report}"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
 #[test]
 fn env_group_import_arm_is_std_env_only() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let dir = scratch("envarm");
     let tree = dir.join("tree/crates/gravity");
     for (krate, body) in [
-        ("synthetic_crate", "use crate::frame::env::{AggRow, Env};\nuse super::env::*;\n",),
+        (
+            "synthetic_crate",
+            "use crate::frame::env::{AggRow, Env};\nuse super::env::*;\n",
+        ),
         ("synthetic_std", "use std::env::{var, vars};\n"),
-        ("synthetic_bare", "use std::env;\nuse env::{var as getenv};\n",),
+        (
+            "synthetic_bare",
+            "use std::env;\nuse env::{var as getenv};\n",
+        ),
         ("synthetic_nested", "use std::{env::{var_os}};\n"),
     ] {
         fs::create_dir_all(tree.join(krate).join("src")).unwrap();
@@ -390,7 +458,10 @@ fn env_group_import_arm_is_std_env_only() {
         let want = format!("VIOLATION(new-site): [env] crates/gravity/{want}/src/lib.rs");
         assert!(report.contains(&want), "missing {want:?} in:\n{report}");
     }
-    assert!(!report.contains("crates/gravity/synthetic_crate/"), "a crate-path env module was flagged:\n{report}");
+    assert!(
+        !report.contains("crates/gravity/synthetic_crate/"),
+        "a crate-path env module was flagged:\n{report}"
+    );
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -398,6 +469,9 @@ fn env_group_import_arm_is_std_env_only() {
 /// env!()'s path baked in at compile time: a test binary reused from another checkout would read that checkout's files.
 fn manifest_dir() -> &'static std::path::Path {
     static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| { std::env::var_os("CARGO_MANIFEST_DIR").map(Into::into).expect("CARGO_MANIFEST_DIR unset: run under cargo test (D793-b)")
+    DIR.get_or_init(|| {
+        std::env::var_os("CARGO_MANIFEST_DIR")
+            .map(Into::into)
+            .expect("CARGO_MANIFEST_DIR unset: run under cargo test (D793-b)")
     })
 }

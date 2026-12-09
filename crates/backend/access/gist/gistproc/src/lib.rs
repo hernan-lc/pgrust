@@ -3,17 +3,19 @@
 //! consistent (all strategy groups), poly_ops and circle_ops
 //! compress/consistent, distance procs (point exact; box/poly/circle bbox
 //! lower bounds, poly/circle lossy). LOUD: sortsupport (sorted-build lane).
-#![allow(non_snake_case,non_upper_case_globals)]
+#![allow(non_snake_case, non_upper_case_globals)]
 
-use ::adt_float::{
-    float8_cmp_internal, float8_eq, float8_ge, float8_gt, float8_le, float8_lt
+use ::adt_float::{float8_cmp_internal, float8_eq, float8_ge, float8_gt, float8_le, float8_lt};
+use ::adt_geo::{
+    adjust_box, box_contain_box, box_ov, point_eq_point, rt_box_union, FPeq, FPge, FPgt, FPle,
+    FPlt, PolyRef,
 };
-use ::adt_geo::{adjust_box, box_contain_box, box_ov, point_eq_point, rt_box_union, FPeq, FPge, FPgt, FPle, FPlt, PolyRef,};
 use ::datum::Datum;
 use ::types_core::geo::{Point, BOX, CIRCLE};
-use ::types_core::Oid;
 use ::types_error::{PgError, PgResult};
-use ::types_fmgr::{byref_result, datum_varlena_packed, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,};
+use ::types_fmgr::{
+    byref_result, datum_varlena_packed, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
+};
 use ::types_gist::{GistEntryVector, GistSortSupportShim, GistSplitVec, GISTENTRY};
 
 use ::pg_qsort::pg_qsort;
@@ -84,7 +86,10 @@ fn circle_bbox(c: &CIRCLE) -> PgResult<BOX> {
     let high_y = ::adt_float::float8_pl(c.center.y, c.radius)?;
     let low_y = ::adt_float::float8_mi(c.center.y, c.radius)?;
     Ok(BOX {
-        high: Point { x: high_x, y: high_y, },
+        high: Point {
+            x: high_x,
+            y: high_y,
+        },
         low: Point { x: low_x, y: low_y },
     })
 }
@@ -148,8 +153,7 @@ fn gist_box_leaf_consistent(key: &BOX, query: &BOX, strategy: u16) -> PgResult<b
         RTOverlap => box_ov(key, query),
         RTOverRight => FPge(key.low.x, query.low.x),
         RTRight => FPgt(key.low.x, query.high.x),
-        RTSame =>
-            point_eq_point(&key.high, &query.high) && point_eq_point(&key.low, &query.low),
+        RTSame => point_eq_point(&key.high, &query.high) && point_eq_point(&key.low, &query.low),
         RTContains => box_contain_box(key, query),
         RTContainedBy => box_contain_box(query, key),
         RTOverBelow => FPle(key.high.y, query.high.y),
@@ -163,7 +167,7 @@ fn gist_box_leaf_consistent(key: &BOX, query: &BOX, strategy: u16) -> PgResult<b
 // rtree_internal_consistent.
 fn rtree_internal_consistent(key: &BOX, query: &BOX, strategy: u16) -> PgResult<bool> {
     Ok(match strategy {
-        RTLeft => !FPge(key.low.x, query.low.x),   // !box_overright
+        RTLeft => !FPge(key.low.x, query.low.x), // !box_overright
         RTOverLeft => !FPgt(key.low.x, query.high.x), // !box_right
         RTOverlap => box_ov(key, query),
         RTOverRight => !FPlt(key.high.x, query.low.x), // !box_left
@@ -255,7 +259,11 @@ fn fc_gist_box_same(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<
 }
 
 // fallbackSplit.
-fn fallback_split(entryvec: &GistEntryVector, v: &mut GistSplitVec, fcinfo: &Fcinfo,) -> PgResult<()> {
+fn fallback_split(
+    entryvec: &GistEntryVector,
+    v: &mut GistSplitVec,
+    fcinfo: &Fcinfo,
+) -> PgResult<()> {
     let maxoff = (entryvec.n - 1) as usize;
     v.spl_left = ::mcx::std_vec_with_capacity("access", maxoff + 2)?;
     v.spl_right = ::mcx::std_vec_with_capacity("access", maxoff + 2)?;
@@ -354,9 +362,7 @@ fn g_box_consider_split(
         if context.first {
             selectthis = true;
         } else if context.dim == dim_num {
-            if overlap < context.overlap
-                || (overlap == context.overlap && ratio > context.ratio)
-            {
+            if overlap < context.overlap || (overlap == context.overlap && ratio > context.ratio) {
                 selectthis = true;
             }
         } else if non_negative(overlap) < non_negative(context.overlap)
@@ -413,16 +419,24 @@ fn fc_gist_box_picksplit(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRe
         }
     }
 
-    let mut intervals_lower = ::mcx::std_vec_from_elem("access", SplitInterval::default(), nentries)?;
-    let mut intervals_upper = ::mcx::std_vec_from_elem("access", SplitInterval::default(), nentries)?;
+    let mut intervals_lower =
+        ::mcx::std_vec_from_elem("access", SplitInterval::default(), nentries)?;
+    let mut intervals_upper =
+        ::mcx::std_vec_from_elem("access", SplitInterval::default(), nentries)?;
 
     for dim in 0..2i32 {
         for i in 1..=maxoff {
             let b = key_at(i);
             intervals_lower[i - 1] = if dim == 0 {
-                SplitInterval { lower: b.low.x, upper: b.high.x, }
+                SplitInterval {
+                    lower: b.low.x,
+                    upper: b.high.x,
+                }
             } else {
-                SplitInterval { lower: b.low.y, upper: b.high.y, }
+                SplitInterval {
+                    lower: b.low.y,
+                    upper: b.high.y,
+                }
             };
         }
         intervals_upper.copy_from_slice(&intervals_lower);
@@ -454,7 +468,14 @@ fn fc_gist_box_picksplit(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRe
                 i2 += 1;
             }
 
-            g_box_consider_split(&mut context, dim, right_lower, i1 as i32, left_upper, i2 as i32,)?;
+            g_box_consider_split(
+                &mut context,
+                dim,
+                right_lower,
+                i1 as i32,
+                left_upper,
+                i2 as i32,
+            )?;
         }
 
         // upper bound of left group sweep
@@ -532,7 +553,10 @@ fn fc_gist_box_picksplit(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRe
 
         if float8_le(upper, context.left_upper) {
             if float8_ge(lower, context.right_lower) {
-                common_entries.push(CommonEntry { index: i, delta: 0.0, });
+                common_entries.push(CommonEntry {
+                    index: i,
+                    delta: 0.0,
+                });
             } else {
                 place_left!(b, i);
             }
@@ -740,7 +764,9 @@ fn compute_distance(is_leaf: bool, b: &BOX, point: &Point) -> PgResult<f64> {
         if point.y < b.low.y {
             return ::adt_float::float8_mi(b.low.y, point.y);
         }
-        return Err(Box::new(PgError::error("inconsistent point values".to_string(),)));
+        return Err(Box::new(PgError::error(
+            "inconsistent point values".to_string(),
+        )));
     }
     if point.y <= b.high.y && point.y >= b.low.y {
         if point.x > b.high.x {
@@ -749,14 +775,22 @@ fn compute_distance(is_leaf: bool, b: &BOX, point: &Point) -> PgResult<f64> {
         if point.x < b.low.x {
             return ::adt_float::float8_mi(b.low.x, point.x);
         }
-        return Err(Box::new(PgError::error("inconsistent point values".to_string(),)));
+        return Err(Box::new(PgError::error(
+            "inconsistent point values".to_string(),
+        )));
     }
     // closest point is a vertex
     let mut result = ::adt_geo::point_dt(point, &b.low)?;
     for p in [
         b.high,
-        Point { x: b.low.x, y: b.high.y, },
-        Point { x: b.high.x, y: b.low.y, },
+        Point {
+            x: b.low.x,
+            y: b.high.y,
+        },
+        Point {
+            x: b.high.x,
+            y: b.low.y,
+        },
     ] {
         let sub = ::adt_geo::point_dt(point, &p)?;
         if result > sub {
@@ -929,16 +963,7 @@ fn fc_gist_translate_cmptype_common(
     )))
 }
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: ::types_fmgr::PGFunction,) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict: true,
-        retset: false,
-        func,
-    }
-}
+use ::types_fmgr::builtin_strict as b;
 
 pub const GISTPROC_BUILTINS: &[FmgrBuiltin] = &[
     b(332, "gisthandler", 1, ::types_fmgr::fc_am_handler_stub),
@@ -959,7 +984,12 @@ pub const GISTPROC_BUILTINS: &[FmgrBuiltin] = &[
     b(3288, "gist_poly_distance", 5, fc_gist_poly_distance),
     b(3435, "gist_point_sortsupport", 1, fc_gist_point_sortsupport),
     b(3998, "gist_box_distance", 5, fc_gist_box_distance),
-    b(6347, "gist_translate_cmptype_common", 1, fc_gist_translate_cmptype_common,),
+    b(
+        6347,
+        "gist_translate_cmptype_common",
+        1,
+        fc_gist_translate_cmptype_common,
+    ),
 ];
 
 #[cfg(test)]

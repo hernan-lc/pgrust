@@ -1,6 +1,6 @@
 [package]
 name = "varsup"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -34,7 +34,7 @@ dbcommands_seams = { path = "../../../commands/dbcommands_seams" }
 shmem_seams = { path = "../../../storage/ipc/shmem_seams" }
 
 [dev-dependencies]
-libc = "0.2"
+libc = { workspace = true }
 file_seams = { path = "../../../storage/file/file_seams" }
 sync_seams = { path = "../../../storage/sync/sync_seams" }
 pgstat_seams = { path = "../../../utils/activity/pgstat_seams" }

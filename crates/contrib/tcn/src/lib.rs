@@ -65,7 +65,9 @@ fn fc_triggered_change_notification(
 
     let trigger = td.tg_trigger;
     if trigger.tgnargs > 1 {
-        return Err(protocol_err("must not be called with more than one parameter"));
+        return Err(protocol_err(
+            "must not be called with more than one parameter",
+        ));
     }
     let channel = if trigger.tgnargs == 0 {
         "tcn"
@@ -133,13 +135,7 @@ fn lookup(function: &str) -> Option<PGFunction> {
     }
 }
 
-pub fn init_seams() {
-    dfmgr::register_builtin_library(dfmgr::BuiltinLibraryEntry {
-        name: LIBRARY,
-        lookup,
-        pg_init: None,
-    });
-}
+dfmgr::builtin_library_seams!();
 
 #[cfg(test)]
 mod tests {

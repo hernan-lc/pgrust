@@ -1,6 +1,6 @@
 [package]
 name = "ipci"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -83,5 +83,5 @@ init_small_seams = { path = "../../../utils/init/init_small_seams" }
 condition_variable_seams = { path = "../../lmgr/condition_variable_seams" }
 
 # pgsync's process_global! macro expands `#[cfg(not(loom))]` here.
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+[lints]
+workspace = true

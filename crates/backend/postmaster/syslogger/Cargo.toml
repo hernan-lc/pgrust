@@ -1,6 +1,6 @@
 [package]
 name = "syslogger"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -8,7 +8,13 @@ publish.workspace = true
 name = "syslogger"
 path = "src/lib.rs"
 
+[features]
+default = ["native-code"]
+# Native code (gravity_backend's TPDE compiler): on by default; off, programs run in tier 0's interpreter.
+native-code = ["launch_backend/native-code"]
+
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 types_core = { path = "../../../_support/types/types_core" }
 types_dest = { path = "../../../_support/types/types_dest" }
 types_error = { path = "../../../_support/types/types_error" }
@@ -23,7 +29,7 @@ guc_tables = { path = "../../utils/misc/guc_tables" }
 init_small = { path = "../../utils/init/init_small" }
 ipc = { path = "../../storage/ipc/ipc" }
 latch = { path = "../../storage/ipc/latch" }
-launch_backend = { path = "../launch_backend" }
+launch_backend = { path = "../launch_backend", default-features = false }
 localtime = { path = "../../timezone/localtime" }
 miscinit = { path = "../../utils/init/miscinit" }
 pgtz = { path = "../../timezone/pgtz" }
@@ -31,4 +37,4 @@ ps_status = { path = "../../utils/misc/ps_status" }
 strftime = { path = "../../timezone/strftime" }
 syslogger_seams = { path = "../syslogger_seams" }
 waiteventset = { path = "../../storage/ipc/waiteventset" }
-libc = "0.2"
+libc = { workspace = true }

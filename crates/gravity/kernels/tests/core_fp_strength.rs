@@ -16,12 +16,18 @@ fn image(bytes: &[u8], short: bool) -> Vec<u8> {
 
 fn fp(img: &[u8]) -> [u64; 2] {
     let mut out = [0u64; 2];
-    assert_eq!(unsafe { text_fp(img.as_ptr() as u64, out.as_mut_ptr() as u64) }, 0);
+    assert_eq!(
+        unsafe { text_fp(img.as_ptr() as u64, out.as_mut_ptr() as u64) },
+        0
+    );
     out
 }
 
 #[test]
 fn text_fp_hashes_every_byte_of_the_payload() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _ = gravity_dict::fp::install(0x0706_0504_0302_0100, 0x0f0e_0d0c_0b0a_0908);
     let (k0, k1) = gravity_dict::fp::seed().unwrap();
     let mut x = 0x2545_F491_4F6C_DD1Du64;

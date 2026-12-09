@@ -1,6 +1,6 @@
 [package]
 name = "predicate"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -55,4 +55,4 @@ file_seams = { path = "../../file/file_seams" }
 sync_seams = { path = "../../sync/sync_seams" }
 pgstat_seams = { path = "../../../utils/activity/pgstat_seams" }
 xlogutils_seams = { path = "../../../access/transam/xlogutils_seams" }
-libc = "0.2"
+libc = { workspace = true }

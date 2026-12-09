@@ -1,6 +1,6 @@
 [package]
 name = "sysv_shmem"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -24,7 +24,7 @@ guc_seams = { path = "../../utils/misc/guc_seams" }
 types_guc = { path = "../../../_support/types/types_guc" }
 # GetHugePageSize's MAP_HUGE_SHIFT encoding (sysv_shmem.c:552): pg_ceil_log2_64.
 pg_bitutils = { path = "../../../port/pg_bitutils" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 # The key-space walk's FATAL refusal exits through elog's proc_exit seam; the

@@ -66,14 +66,20 @@ impl PosixVfs {
         let mut highestfd: i32 = 0;
         let mut stop_errno: i32 = 0;
 
-        let mut rlim = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        let mut rlim = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
         // SAFETY: getrlimit writes the out-param struct.
         let getrlimit_status = unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut rlim) };
-        let getrlimit_errno = if getrlimit_status != 0 { get_errno() } else { 0 };
+        let getrlimit_errno = if getrlimit_status != 0 {
+            get_errno()
+        } else {
+            0
+        };
 
         loop {
-            if getrlimit_status == 0 && highestfd as u64 >=rlim.rlim_cur.wrapping_sub(1)
-            {
+            if getrlimit_status == 0 && highestfd as u64 >= rlim.rlim_cur.wrapping_sub(1) {
                 break;
             }
 
@@ -138,7 +144,10 @@ impl PosixVfs {
 
     #[cfg(not(target_family = "wasm"))]
     pub fn raise_fd_soft_limit_to_hard(&self) -> FdSoftLimitRaise {
-        let mut rlim = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        let mut rlim = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
         // SAFETY: getrlimit writes the out-param struct.
         if unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, &mut rlim) } != 0 {
             return FdSoftLimitRaise {
@@ -160,7 +169,11 @@ impl PosixVfs {
         let mut report = FdSoftLimitRaise {
             soft_before,
             soft_after: soft_before,
-            hard: if hard == libc::RLIM_INFINITY { u64::MAX } else { hard },
+            hard: if hard == libc::RLIM_INFINITY {
+                u64::MAX
+            } else {
+                hard
+            },
             getrlimit_failed: false,
             getrlimit_errno: 0,
             setrlimit_errno: 0,
@@ -182,7 +195,10 @@ impl PosixVfs {
 
         let mut last_errno = 0;
         while target > soft_before {
-            let want = libc::rlimit { rlim_cur: target, rlim_max: hard };
+            let want = libc::rlimit {
+                rlim_cur: target,
+                rlim_max: hard,
+            };
             // SAFETY: setrlimit reads the struct; failure leaves limits as-is.
             if unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &want) } == 0 {
                 report.soft_after = target;
@@ -218,7 +234,11 @@ fn kernel_per_process_fd_cap() -> Option<u64> {
                 0,
             )
         };
-        if rc == 0 && value > 0 { Some(value as u64) } else { None }
+        if rc == 0 && value > 0 {
+            Some(value as u64)
+        } else {
+            None
+        }
     }
     #[cfg(not(any(target_os = "macos", target_os = "ios")))]
     {
@@ -239,9 +259,8 @@ impl Vfs for PosixVfs {
         {
             // SAFETY: NUL-terminated path; PG_O_DIRECT is a synthetic bit
             // masked off before reaching the kernel.
-            let raw = unsafe {
-                libc::open(path.as_ptr(), flags & !PG_O_DIRECT, mode as libc::c_uint)
-            };
+            let raw =
+                unsafe { libc::open(path.as_ptr(), flags & !PG_O_DIRECT, mode as libc::c_uint) };
             if raw >= 0 && flags & PG_O_DIRECT != 0 {
                 // SAFETY: `raw` is live; F_NOCACHE is macOS's O_DIRECT analogue.
                 if unsafe { libc::fcntl(raw, libc::F_NOCACHE, 1) } < 0 {
@@ -257,7 +276,7 @@ impl Vfs for PosixVfs {
         #[cfg(not(target_os = "macos"))]
         {
             let _ = PG_O_DIRECT; // real O_DIRECT (or 0): passes straight through
-            // SAFETY: NUL-terminated path.
+                                 // SAFETY: NUL-terminated path.
             unsafe { libc::open(path.as_ptr(), flags, mode as libc::c_uint) }
         }
     }
@@ -376,7 +395,10 @@ impl Vfs for PosixVfs {
                 ra_offset: libc::off_t,
                 ra_count: libc::c_int,
             }
-            let ra = Radvisory { ra_offset: off, ra_count: len as libc::c_int };
+            let ra = Radvisory {
+                ra_offset: off,
+                ra_count: len as libc::c_int,
+            };
             // SAFETY: F_RDADVISE reads `ra`; fd is caller-owned.
             unsafe { libc::fcntl(fd, libc::F_RDADVISE, &ra) }
         }
@@ -405,9 +427,23 @@ impl Vfs for PosixVfs {
                 len: u64,
             }
             // struct cachestat: nr_cache, nr_dirty, nr_writeback, nr_evicted, nr_recently_evicted
-            let (r, mut st) = (Range { off: lo, len: hi - lo }, [0u64; 5]);
+            let (r, mut st) = (
+                Range {
+                    off: lo,
+                    len: hi - lo,
+                },
+                [0u64; 5],
+            );
             // SAFETY: cachestat(2) (syscall 451 on every architecture) reads `r`, writes `st`; fd is caller-owned.
-            let rc = unsafe { libc::syscall(451, fd, &r as *const Range, st.as_mut_ptr(), 0 as libc::c_uint) };
+            let rc = unsafe {
+                libc::syscall(
+                    451,
+                    fd,
+                    &r as *const Range,
+                    st.as_mut_ptr(),
+                    0 as libc::c_uint,
+                )
+            };
             if rc == 0 {
                 *out = [st[0], pages];
             }
@@ -542,13 +578,13 @@ fn file_info_from_stat(st: &libc::stat) -> FileInfo {
     FileInfo {
         size: st.st_size,
         mode: st.st_mode,
-        nlink: st.st_nlink,
+        nlink: st.st_nlink.into(),
         mtime_sec,
         mtime_nsec,
         dev: st.st_dev,
         ino: st.st_ino,
         uid: st.st_uid,
         gid: st.st_gid,
-        blksize: st.st_blksize,
+        blksize: st.st_blksize.into(),
     }
 }

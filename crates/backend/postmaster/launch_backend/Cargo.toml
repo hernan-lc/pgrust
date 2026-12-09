@@ -1,6 +1,6 @@
 [package]
 name = "launch_backend"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -10,10 +10,12 @@ path = "src/lib.rs"
 
 # PERMIT-S1: `pgrust_sim` selects the spawn-door scheduler registration; the
 # cfg comes from harness/CI RUSTFLAGS only (law §0.1 of sim-net-e2e).
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(pgrust_sim)'] }
-
+[lints]
+workspace = true
 [features]
+default = ["native-code"]
+# Native code (gravity_backend's TPDE compiler): on by default; off, programs run in tier 0's interpreter.
+native-code = ["gravity_prewarm/native-code"]
 # B1 lifecycle crash primitive (src/crash_primitive.rs). Opt-in ONLY: never
 # enabled by a release build, so the crash entry points are compiled out of a
 # shipped server. Enabled by the lifecycle differential/invariant tests.
@@ -41,7 +43,7 @@ pgrc_am = { path = "../../access/pgrcolumnar/pgrc_am" }
 gravity_pool = { path = "../../../gravity/pool" }
 gravity_parallel = { path = "../../../gravity/parallel" }
 gravity_hosts = { path = "../../../gravity/hosts" }
-gravity_prewarm = { path = "../../../gravity/prewarm" }
+gravity_prewarm = { path = "../../../gravity/prewarm", default-features = false }
 bgjobs = { path = "../bgjobs" }
 stack_depth = { path = "../../utils/misc/stack_depth" }
 backend_startup = { path = "../../tcop/backend_startup" }
@@ -97,7 +99,7 @@ adt_acl = { path = "../../utils/adt/acl" }
 mcxt_stats = { path = "../../utils/mmgr/mcxt_stats" }
 waiteventset = { path = "../../storage/ipc/waiteventset" }
 waiteventset_seams = { path = "../../storage/ipc/waiteventset_seams" }
-libc = "0.2"
+libc = { workspace = true }
 
 syslogger_seams = { path = "../syslogger_seams" }
 
@@ -113,4 +115,4 @@ ip = { path = "../../../common/ip" }
 libpq_pqsignal = { path = "../../libpq/libpq_pqsignal" }
 pqcomm_seams = { path = "../../libpq/pqcomm_seams" }
 types_storage = { path = "../../../_support/types/types_storage" }
-libc = "0.2"
+libc = { workspace = true }

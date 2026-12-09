@@ -18,7 +18,7 @@ use types_error::{
 use types_fmgr::{FmgrInfo, FunctionCallInfoBaseData as Fcinfo, PGFunction};
 use types_nodes::parsenodes::ObjectType;
 use types_rel::pg_class::{
-    RELKIND_HAS_TABLE_AM, RELKIND_FOREIGN_TABLE, RELKIND_INDEX, RELKIND_MATVIEW,
+    RELKIND_FOREIGN_TABLE, RELKIND_HAS_TABLE_AM, RELKIND_INDEX, RELKIND_MATVIEW,
     RELKIND_PARTITIONED_INDEX, RELKIND_PARTITIONED_TABLE, RELKIND_RELATION, RELKIND_SEQUENCE,
     RELKIND_VIEW,
 };
@@ -259,9 +259,7 @@ fn heap_force_common(fcinfo: &mut Fcinfo, opt: ForceOption) -> PgResult<Datum> {
             // out-of-bounds header write past the page end into neighboring
             // shared buffers. Only freeze forms a header (kill just edits the
             // line pointer), so only freeze needs the guard.
-            if opt == ForceOption::Freeze
-                && (itemid.lp_len() as usize) < SizeofHeapTupleHeader
-            {
+            if opt == ForceOption::Freeze && (itemid.lp_len() as usize) < SizeofHeapTupleHeader {
                 elog_seams::ereport::call(notice(format!(
                     "skipping tid ({blkno}, {offno}) for relation \"{}\" because it is too short to be a normal tuple",
                     rel.name()
@@ -428,10 +426,4 @@ fn lookup(function: &str) -> Option<PGFunction> {
     })
 }
 
-pub fn init_seams() {
-    dfmgr::register_builtin_library(dfmgr::BuiltinLibraryEntry {
-        name: LIBRARY,
-        lookup,
-        pg_init: None,
-    });
-}
+dfmgr::builtin_library_seams!();

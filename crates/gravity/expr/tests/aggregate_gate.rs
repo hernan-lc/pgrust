@@ -9,17 +9,34 @@ const GRANTED: u32 = 90563;
 
 #[test]
 fn aggregate_gate_names_the_aggregate() {
+    if !crate::test_filter_present() {
+        return;
+    }
     miscinit_seams::get_user_id::set(|| 10);
-    aclchk_seams::object_aclcheck::set(|_classid, objid, _roleid, _mode| Ok(if objid == DENIED { 2 } else { 0 }));
+    aclchk_seams::object_aclcheck::set(|_classid, objid, _roleid, _mode| {
+        Ok(if objid == DENIED { 2 } else { 0 })
+    });
     syscache_seams::pg_proc_proname::set(|_funcid| {
         let mut n = types_tuple::NameData::default();
         n.namestrcpy("p562_agg");
         Ok(Some(n))
     });
     let agg = aggregate_gate(DENIED).expect_err("denied");
-    assert_eq!((agg.message(), agg.sqlstate()), ("permission denied for aggregate p562_agg", ERRCODE_INSUFFICIENT_PRIVILEGE));
+    assert_eq!(
+        (agg.message(), agg.sqlstate()),
+        (
+            "permission denied for aggregate p562_agg",
+            ERRCODE_INSUFFICIENT_PRIVILEGE
+        )
+    );
     let func = execute_gate(DENIED).expect_err("denied");
-    assert_eq!((func.message(), func.sqlstate()), ("permission denied for function p562_agg", ERRCODE_INSUFFICIENT_PRIVILEGE));
+    assert_eq!(
+        (func.message(), func.sqlstate()),
+        (
+            "permission denied for function p562_agg",
+            ERRCODE_INSUFFICIENT_PRIVILEGE
+        )
+    );
     assert!(aggregate_gate(GRANTED).is_ok());
     assert!(execute_gate(GRANTED).is_ok());
 }

@@ -1,6 +1,6 @@
 [package]
 name = "regex_core"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -27,6 +27,7 @@ unicode_category = { path = "../../../common/unicode_category" }
 unicode_case = { path = "../../../common/unicode_case" }
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 regex = { path = "../../../_support/types/regex" }
 types_core = { path = "../../../_support/types/types_core" }
 

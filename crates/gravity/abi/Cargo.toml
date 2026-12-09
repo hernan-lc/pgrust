@@ -1,6 +1,6 @@
 [package]
 name = "gravity_abi"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -18,6 +18,9 @@ types_error = { path = "../../_support/types/types_error" }
 [[bench]]
 name = "hostcall"
 harness = true
+
+[dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 
 # The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,
 # gravity_abi_suite (tests/gravity_abi_suite.rs: `#[path = "<stem>.rs"]` and `mod t_<stem>;` per file); ct runs it once

@@ -1,6 +1,6 @@
 [package]
 name = "signalfuncs"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -25,7 +25,7 @@ guc_tables = { path = "../../../utils/misc/guc_tables" }
 pmsignal = { path = "../pmsignal" }
 acl_seams = { path = "../../../utils/adt/acl_seams" }
 postgres_seams = { path = "../../../tcop/postgres_seams" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 latch_seams = { path = "../latch_seams" }

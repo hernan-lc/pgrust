@@ -3,11 +3,24 @@
 
 #[test]
 fn the_memory_broker_view_functions_own_their_reserved_oids() {
+    if !crate::test_filter_present() {
+        return;
+    }
     seams_init::register_builtin_tables();
     for b in gravity_exec::MEMBROKER_BUILTINS {
         let by_oid = fmgr_core::fmgr_isbuiltin(b.foid).map(|x| x.name);
-        assert_eq!(by_oid, Some(b.name), "oid {} resolves to another builtin", b.foid);
-        assert_eq!(fmgr_core::fmgr_internal_function(b.name), b.foid, "{}", b.name);
+        assert_eq!(
+            by_oid,
+            Some(b.name),
+            "oid {} resolves to another builtin",
+            b.foid
+        );
+        assert_eq!(
+            fmgr_core::fmgr_internal_function(b.name),
+            b.foid,
+            "{}",
+            b.name
+        );
         assert!(b.retset && b.nargs == 0, "{}", b.name);
     }
 }

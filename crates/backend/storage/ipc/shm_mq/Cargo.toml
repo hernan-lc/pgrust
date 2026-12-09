@@ -1,6 +1,6 @@
 [package]
 name = "shm_mq"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -14,7 +14,6 @@ bgworker_seams = { path = "../../../postmaster/bgworker_seams" }
 elog = { path = "../../../utils/error/elog" }
 init_small = { path = "../../../utils/init/init_small" }
 latch = { path = "../latch" }
-libc = "0.2"
 mcx = { path = "../../../../_support/mcx" }
 waiter = { path = "../waiter" }
 lmgr_proc_seams = { path = "../../lmgr/lmgr_proc_seams" }

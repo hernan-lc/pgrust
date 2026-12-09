@@ -1,8 +1,9 @@
 [package]
 name = "gravity_interp"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "gravity_interp"
@@ -13,4 +14,11 @@ gravity_abi = { path = "../../abi" }
 gravity_ir = { path = "../../ir" }
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 gravity_ir = { path = "../../ir", features = ["text-loader"] }
+
+# The integration tests that can share one process are modules of ONE test binary, gravity_interp_suite; ct keys each
+# module as the former target <stem>. tests/registered.rs enforces the process-sharing rule.
+[[test]]
+name = "gravity_interp_suite"
+path = "tests/gravity_interp_suite.rs"

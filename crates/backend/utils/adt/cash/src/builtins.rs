@@ -3,17 +3,14 @@
 //! (935) the text-result convention (the varlena textin precedent); their
 //! value cores live in the crate root.
 
-
 use ::datum::Datum;
-use ::types_core::Oid;
 use ::types_error::PgResult;
 use ::types_fmgr::{
     byref_result, varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
-    PGFunction,
 };
 
 // Raw server-encoding bytes: C quotes the cstring as-is in its messages.
-fn in_arg(fcinfo: & Fcinfo) -> & [u8] {
+fn in_arg(fcinfo: &Fcinfo) -> &[u8] {
     // SAFETY: catalog arg 0 of cash_in is cstring (typlen -2).
     unsafe { fcinfo.arg_cstring(0) }.to_bytes()
 }
@@ -30,7 +27,11 @@ pub fn fc_cash_out(flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResu
     let value = a.value.as_i64();
     let mut buf = [0u8; crate::CASH_OUT_BUFLEN];
     let len = crate::cash_out_into(value, &mut buf)?;
-    Ok(::types_fmgr::cstring_scratch(flinfo, "cash_out", &buf[..len]))
+    Ok(::types_fmgr::cstring_scratch(
+        flinfo,
+        "cash_out",
+        &buf[..len],
+    ))
 }
 
 macro_rules! fc_cash2 {
@@ -222,16 +223,7 @@ pub fn fc_cash_send(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRe
     Ok(varlena_result(crate::cash_send(mcx, a.value.as_i64())?))
 }
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict: true,
-        retset: false,
-        func,
-    }
-}
+use ::types_fmgr::builtin_strict as b;
 
 // pg_proc.dat rows (all proisstrict, none retset), OID-ascending.
 pub const CASH_BUILTINS: &[FmgrBuiltin] = &[

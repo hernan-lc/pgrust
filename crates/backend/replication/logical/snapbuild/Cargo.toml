@@ -1,6 +1,6 @@
 [package]
 name = "snapbuild"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -9,6 +9,7 @@ name = "snapbuild"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../../port/pg_errno" }
 types_core = { path = "../../../../_support/types/types_core" }
 types_error = { path = "../../../../_support/types/types_error" }
 types_snapshot = { path = "../../../../_support/types/snapshot" }
@@ -32,7 +33,7 @@ slot = { path = "../../slot" }
 reorderbuffer = { path = "../reorderbuffer" }
 snapbuild_seams = { path = "../../snapbuild_seams" }
 waitevent_seams = { path = "../../../utils/activity/waitevent_seams" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 xact_seams = { path = "../../../access/transam/xact_seams" }

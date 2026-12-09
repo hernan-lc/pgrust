@@ -43,7 +43,7 @@ fn ret_null(fcinfo: &mut Fcinfo) -> Datum {
 
 fn fc_seg_in(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     // SAFETY: catalog arg 0 is cstring.
-    let s = ::mcx::std_vec_from_slice("seg",unsafe { fcinfo.arg_cstring(0) }.to_bytes())?;
+    let s = ::mcx::std_vec_from_slice("seg", unsafe { fcinfo.arg_cstring(0) }.to_bytes())?;
     match parse::parse_seg(&s) {
         Ok(seg) => ret_seg(fcinfo, &seg),
         Err(e) => {
@@ -205,10 +205,4 @@ fn lookup(name: &str) -> Option<PGFunction> {
     })
 }
 
-pub fn init_seams() {
-    dfmgr::register_builtin_library(dfmgr::BuiltinLibraryEntry {
-        name: LIBRARY,
-        lookup,
-        pg_init: None,
-    });
-}
+dfmgr::builtin_library_seams!();

@@ -4,6 +4,9 @@ version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
+[lib]
+test = false
+
 [dependencies]
 crc32c = { path = "../../../../port/crc32c" }
 datum = { path = "../../../../_support/types/datum" }

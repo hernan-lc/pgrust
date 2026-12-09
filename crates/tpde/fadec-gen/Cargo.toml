@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 license = "BSD-3-Clause"
+autotests = false
 
 [features]
 upstream-oracle = []
@@ -12,6 +13,13 @@ upstream-oracle = []
 name = "fadec-gen"
 path = "src/main.rs"
 
+[dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
+[[test]]
+name = "tpde_fadec_gen_suite"
+path = "tests/tpde_fadec_gen_suite.rs"
+
 [[test]]
 name = "upstream"
+path = "tests/upstream.rs"
 required-features = ["upstream-oracle"]

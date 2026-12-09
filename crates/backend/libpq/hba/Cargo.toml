@@ -1,6 +1,6 @@
 [package]
 name = "hba"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -18,7 +18,7 @@ hba_seams = { path = "../hba_seams" }
 ifaddr = { path = "../ifaddr" }
 init_small = { path = "../../utils/init/init_small" }
 ip = { path = "../../../common/ip" }
-libc = "0.2"
+libc = { workspace = true }
 pg_path = { path = "../../../port/pg_path" }
 pg_string = { path = "../../../common/string" }
 pgstrcasecmp = { path = "../../../port/pgstrcasecmp" }

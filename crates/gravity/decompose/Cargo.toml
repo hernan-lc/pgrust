@@ -1,6 +1,6 @@
 [package]
 name = "gravity_decompose"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -16,7 +16,7 @@ gravity_abi = { path = "../abi" }
 gravity_program = { path = "../program" }
 # D2458: shapecheck fire signal (user ruling 2026-10-02 06:10Z: a fire call at each optimization's admit point)
 fires = { path = "../../_support/fires" }
-allocator-api2 = { version = "0.2", default-features = false, features = ["alloc"] }
+allocator-api2 = { workspace = true }
 mcx = { path = "../../_support/mcx" }
 order_key = { path = "../../_support/order_key" }
 # B2-31: normalize retype's session-zone casts, lent once by exec (the sanctioned OnceLock)
@@ -32,6 +32,7 @@ copyfuncs = { path = "../../backend/nodes/copyfuncs" }
 stack_depth_core = { path = "../../backend/utils/misc/stack_depth_core" }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 gravity_lint = { path = "../lint" }
 
 # The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,

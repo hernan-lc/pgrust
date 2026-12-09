@@ -1,12 +1,17 @@
 [package]
 name = "postmaster"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
 [lib]
 name = "postmaster"
 path = "src/lib.rs"
+
+[features]
+default = ["native-code"]
+# Native code (gravity_backend's TPDE compiler): on by default; off, programs run in tier 0's interpreter.
+native-code = ["launch_backend/native-code", "syslogger/native-code"]
 
 [dependencies]
 pagegive = { path = "../../../_support/pagegive" }
@@ -45,7 +50,7 @@ ipci = { path = "../../storage/ipc/ipci" }
 bufmgr = { path = "../../storage/buffer/bufmgr" }
 varsup = { path = "../../access/transam/varsup" }
 transam_xlog = { path = "../../access/transam/transam_xlog" }
-launch_backend = { path = "../launch_backend" }
+launch_backend = { path = "../launch_backend", default-features = false }
 pgrc_maint = { path = "../../access/pgrcolumnar/pgrc_maint" }
 memruntime = { path = "../memruntime" }
 slotsync = { path = "../../replication/slotsync" }
@@ -68,7 +73,7 @@ pgsync = { path = "../../../_support/pgsync" }
 miscinit_seams = { path = "../../utils/init/miscinit_seams" }
 auth_seams = { path = "../../libpq/auth_seams" }
 autovacuum_seams = { path = "../autovacuum_seams" }
-syslogger = { path = "../syslogger" }
+syslogger = { path = "../syslogger", default-features = false }
 syslogger_seams = { path = "../syslogger_seams" }
 janitor_seams = { path = "../janitor_seams" }
 instaux = { path = "../instaux" }
@@ -77,7 +82,7 @@ transam_xlog_seams = { path = "../../access/transam/transam_xlog_seams" }
 xlogrecovery_seams = { path = "../../access/transam/xlogrecovery_seams" }
 postgres_seams = { path = "../../tcop/postgres_seams" }
 types_dest = { path = "../../../_support/types/types_dest" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 pmchild = { path = "../pmchild" }
@@ -95,5 +100,5 @@ mbutils_seams = { path = "../../utils/mb/mbutils_seams" }
 file_seams = { path = "../../storage/file/file_seams" }
 pg_prng = { path = "../../../common/pg_prng" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(pgrust_sim)"] }
+[lints]
+workspace = true

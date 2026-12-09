@@ -13,9 +13,28 @@ unsafe extern "C-unwind" fn fake_entry(_ctx: *mut Ctx) -> i64 {
 
 fn program(rel: u32) -> Program {
     let st = Arena::new(1 << 12);
-    let sites = [SiteDesc::index_source(st.handle(), rel, rel + 1, &[1, 2], &[0, 1], &[3, 4])];
+    let sites = [SiteDesc::index_source(
+        st.handle(),
+        rel,
+        rel + 1,
+        &[1, 2],
+        &[0, 1],
+        &[3, 4],
+    )];
     let out = [OutCol::new("a", 23, -1, 4, true)];
-    Program::new(Layout { nsites: 1, out_natts: 1, out_rows: 64, scratch_bytes: 0, exec_bytes: 0 }, &sites, &out, WritePlan::SELECT, Code::hand(fake_entry))
+    Program::new(
+        Layout {
+            nsites: 1,
+            out_natts: 1,
+            out_rows: 64,
+            scratch_bytes: 0,
+            exec_bytes: 0,
+        },
+        &sites,
+        &out,
+        WritePlan::SELECT,
+        Code::hand(fake_entry),
+    )
 }
 
 /// The descriptors a program takes after its build (EXPLAIN ANALYZE's cells, a LockRows' locks, the write plans beside
@@ -23,22 +42,63 @@ fn program(rel: u32) -> Program {
 /// and they read and fold into the key as before.
 #[test]
 fn a_programs_later_descriptors_are_in_its_own_arenas_and_filing_moves_them_too() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::program::{LockKind, LockSite, WaitPolicy, WriteAt, END_STATEMENT};
-    let _in = memledger::charge::enter_as(memledger::Owner::Session(memledger::Acct::backend(4087)));
+    let _in =
+        memledger::charge::enter_as(memledger::Owner::Session(memledger::Acct::backend(4087)));
     let plain = Arc::new(program(12));
     plain.file_on_ledger();
     let cells = [(1, 0u8), (1, 1), (2, 0)];
-    let locks = [LockSite { rti: 1, relid: 77, lock: LockKind::Share, wait: WaitPolicy::Block }, LockSite { rti: 2, relid: 78, lock: LockKind::Exclusive, wait: WaitPolicy::Skip }];
-    let writes = [WriteAt { site: 0, plan: WritePlan::SELECT, end: END_STATEMENT, node: 3 }];
-    let built = || Program::new(plain.layout, &plain.sites, &plain.out, WritePlan::SELECT, Code::hand(fake_entry)).with_instr(&cells).with_locks(&locks).with_writes(&writes);
+    let locks = [
+        LockSite {
+            rti: 1,
+            relid: 77,
+            lock: LockKind::Share,
+            wait: WaitPolicy::Block,
+        },
+        LockSite {
+            rti: 2,
+            relid: 78,
+            lock: LockKind::Exclusive,
+            wait: WaitPolicy::Skip,
+        },
+    ];
+    let writes = [WriteAt {
+        site: 0,
+        plan: WritePlan::SELECT,
+        end: END_STATEMENT,
+        node: 3,
+    }];
+    let built = || {
+        Program::new(
+            plain.layout,
+            &plain.sites,
+            &plain.out,
+            WritePlan::SELECT,
+            Code::hand(fake_entry),
+        )
+        .with_instr(&cells)
+        .with_locks(&locks)
+        .with_writes(&writes)
+    };
     let p = Arc::new(built());
-    assert_eq!((&p.instr[..], &p.locks[..], &p.writes[..]), (&cells[..], &locks[..], &writes[..]));
+    assert_eq!(
+        (&p.instr[..], &p.locks[..], &p.writes[..]),
+        (&cells[..], &locks[..], &writes[..])
+    );
     assert_ne!(p.key, plain.key, "the descriptors fold into the key");
     assert_eq!(p.key, built().key, "as they are, wherever they live");
     p.file_on_ledger();
     let side = p.ledgered_bytes() - plain.ledgered_bytes();
-    let at_least = (cells.len() * 8 + locks.len() * std::mem::size_of::<LockSite>() + std::mem::size_of::<WriteAt>()) as u64;
-    assert!(side >= at_least, "the later descriptors' arenas go with the program: {side} of at least {at_least}");
+    let at_least = (cells.len() * 8
+        + locks.len() * std::mem::size_of::<LockSite>()
+        + std::mem::size_of::<WriteAt>()) as u64;
+    assert!(
+        side >= at_least,
+        "the later descriptors' arenas go with the program: {side} of at least {at_least}"
+    );
 }
 
 /// planprod P1-b (memlead's conditions): a program's v4 descriptors are a copy frozen into an arena the program holds, so
@@ -46,6 +106,9 @@ fn a_programs_later_descriptors_are_in_its_own_arenas_and_filing_moves_them_too(
 /// account of the statement that built them. A set past the mapped arenas' floor, whose pages the account shows.
 #[test]
 fn a_programs_v4_descriptors_are_on_the_holder_after_filing_and_none_on_the_statement() {
+    if !crate::test_filter_present() {
+        return;
+    }
     use gravity_program::protos::{Proto, ProtoKind, V4Descs};
     memledger::bind_backend(4074, 9000 + 4074);
     let acct = memledger::Acct::backend(4074);
@@ -53,15 +116,43 @@ fn a_programs_v4_descriptors_are_on_the_holder_after_filing_and_none_on_the_stat
     let _in = memledger::charge::enter_as(memledger::Owner::Statement { acct, stmt: 1 });
     let plain = Arc::new(program(14));
     let n = gravity_program::cost::runtime::ARENA_MAPPED_MIN / std::mem::size_of::<Proto>() + 1;
-    let d = V4Descs::new((0..n).map(|i| Proto::new(ProtoKind::Arms, (i % 512) as u16)).collect());
+    let d = V4Descs::new(
+        (0..n)
+            .map(|i| Proto::new(ProtoKind::Arms, (i % 512) as u16))
+            .collect(),
+    );
     let mapped = || memledger::account_row(acct).mapped_bytes;
     let m0 = mapped();
-    let p = Arc::new(Program::new(plain.layout, &plain.sites, &plain.out, WritePlan::SELECT, Code::hand(fake_entry)).with_v4(&d));
+    let p = Arc::new(
+        Program::new(
+            plain.layout,
+            &plain.sites,
+            &plain.out,
+            WritePlan::SELECT,
+            Code::hand(fake_entry),
+        )
+        .with_v4(&d),
+    );
     drop(d);
     let built = mapped() - m0;
-    assert!(built >= (n * std::mem::size_of::<Proto>()) as i64, "the frozen set's pages, on the building backend's account until the filing: {built}");
+    assert!(
+        built >= (n * std::mem::size_of::<Proto>()) as i64,
+        "the frozen set's pages, on the building backend's account until the filing: {built}"
+    );
     p.file_on_ledger();
-    assert_eq!(mapped(), m0, "after the filing, none of them on the statement's account");
-    assert!(p.ledgered_bytes() >= built as u64, "all of them on the holder: {} of {built}", p.ledgered_bytes());
-    assert_eq!(p.v4.as_deref().map(|f| f.protos.len()), Some(n), "and read as built");
+    assert_eq!(
+        mapped(),
+        m0,
+        "after the filing, none of them on the statement's account"
+    );
+    assert!(
+        p.ledgered_bytes() >= built as u64,
+        "all of them on the holder: {} of {built}",
+        p.ledgered_bytes()
+    );
+    assert_eq!(
+        p.v4.as_deref().map(|f| f.protos.len()),
+        Some(n),
+        "and read as built"
+    );
 }

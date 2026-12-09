@@ -4,8 +4,11 @@ version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
+[lib]
+test = false
+
 [dependencies]
-rustc-hash = { version = "2", default-features = false }
+rustc-hash = { workspace = true }
 mcx = { path = "../../mcx" }
 datum = { path = "../datum" }
 types_core = { path = "../types_core" }

@@ -1,6 +1,6 @@
 [package]
 name = "reorderbuffer"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -36,7 +36,7 @@ reorderbuffer_seams = { path = "../reorderbuffer_seams" }
 relfilenumbermap_seams = { path = "../../../utils/cache/relfilenumbermap_seams" }
 fd = { path = "../../../storage/file/fd" }
 waitevent_seams = { path = "../../../utils/activity/waitevent_seams" }
-libc = "0.2"
+libc = { workspace = true }
 relpath_seams = { path = "../../../../common/relpath_seams" }
 pairingheap = { path = "../../../lib/pairingheap" }
 

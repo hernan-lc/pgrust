@@ -33,7 +33,6 @@ members = [
     "crates/_support/mempolicy",
     "crates/_support/fp_contract",
     "crates/_support/pg_qsort",
-    "crates/_support/jit_deform",
     "crates/_support/types/datum",
     "crates/_support/seam_core",
     "crates/_support/pgsync",
@@ -41,6 +40,7 @@ members = [
     "crates/_support/cancelpoll",
     "crates/_support/leader_tls",
     "crates/_support/test_boot",
+    "crates/_support/test_registry",
     "crates/_support/types/types_tuple",
     "crates/_support/types/types_trigger",
     "crates/_support/types/types_trigger_call",
@@ -86,6 +86,7 @@ members = [
     "crates/_support/types/types_resowner",
     "crates/_support/types/types_slot",
     "crates/port/crc32c",
+    "crates/port/pg_errno",
     "crates/port/pg_path",
     "crates/backend/libpq/libpq_pqsignal",
     "crates/backend/storage/ipc/latch_seams",
@@ -292,6 +293,7 @@ members = [
     "crates/bin/pg_combinebackup",
     "crates/bin/pg_walsummary",
     "crates/bin/psql",
+    "crates/bin/xtask",
     "crates/backend/access/transam/xlogutils",
     "crates/backend/access/table/tableam_vocab",
     "crates/backend/access/table/tableam",
@@ -495,7 +497,6 @@ members = [
     "crates/backend/nodes/outfuncs",
     "crates/backend/nodes/readfuncs",
     "crates/backend/nodes/queryjumble",
-    "crates/backend/catalog/objectaccess",
     "crates/backend/catalog/pg_attrdef",
     "crates/backend/catalog/pg_constraint",
     "crates/backend/catalog/pg_inherits",
@@ -917,12 +918,17 @@ members = [
     "crates/gravity/backend",
     "crates/gravity/backend/interp",
     "crates/gravity/backend/tpde",
+    "crates/gravity/backend/tpde_off",
     "crates/gravity/backend/wasm",
     "crates/gravity/expr",
     "crates/gravity/decompose",
     "crates/gravity/lower",
     "crates/gravity/lowerv4",
     "crates/gravity/lowerv4_it",
+    "crates/gravity/lowerv4_memo",
+    "crates/gravity/lowerv4_kinds",
+    "crates/gravity/lowerv4_vocab",
+    "crates/_support/types/types_error_ext",
     "crates/tpde/string-table",
     "crates/tpde/assembler",
     "crates/tpde/util",
@@ -942,14 +948,75 @@ members = [
     "crates/tpde/compiler-x64",
 ]
 
+
+[workspace.dependencies]
+# External dependency versions and baseline features are owned here so a
+# repeated crate cannot drift the way hashbrown 0.14 did. Member manifests
+# inherit with `workspace = true`; they may add `optional` or extra features,
+# but not another version. Internal path dependencies deliberately stay local:
+# they do not duplicate registry packages and centralizing them would only add
+# indirection. `cargo xtask check workspace-deps --enforce` is the tripwire.
+libc = "0.2.189"
+rustc-hash = { version = "2", default-features = false }
+allocator-api2 = { version = "0.2", default-features = false, features = ["alloc"] }
+lz4_flex = "0.11"
+memchr = { version = "2", default-features = false }
+hashbrown = { version = "0.17", default-features = false, features = ["allocator-api2", "inline-more"] }
+antithesis_sdk = "0.2.9"
+antithesis-instrumentation = "0.1.0"
+loom = "0.7"
+mimalloc = "0.1"
+libmimalloc-sys = { version = "0.1", features = ["extended", "no_thp"] }
+# No `vendored` here: it is enabled only through be_secure_openssl's
+# `vendored-openssl` feature, activated by main_main/full for dist builds.
+# Default dev builds link the system OpenSSL instead of compiling openssl-src.
+openssl = { version = "0.10" }
+openssl-sys = "0.9"
+openssl-src = { version = "300.6", features = ["no-dso"] }
+foreign-types = "0.3"
+miniz_oxide = "0.8"
+simdutf8 = "0.1"
+wasm-encoder = "0.254"
+wasmtime = { version = "48", default-features = false, features = ["cranelift", "runtime", "std"] }
+zstd = { version = "0.13", default-features = false }
+aes = "0.8"
+blowfish = { version = "0.9", features = ["bcrypt"] }
+brotli-decompressor = "4"
+cast5 = "0.11"
+cbc = { version = "0.1", features = ["alloc", "block-padding"] }
+cc = "1"
+cfb-mode = "0.8"
+cipher = { version = "0.4", features = ["alloc", "block-padding"] }
+des = "0.8"
+ecb = { version = "0.1", features = ["alloc", "block-padding"] }
+num-bigint = "0.4"
+num-traits = "0.2"
+pkg-config = "0.3"
+serde_json = "1"
+shuttle = "0.9"
+snap = "1"
+toml = "1.2.2"
+
 [workspace.package]
 edition = "2021"
 publish = false
 
+# Centralized unexpected_cfgs: previously repeated per-crate in 61 manifests
+# as [lints.rust] subsets. The union below is the exact set those blocks
+# declared; per-crate scoping is given up (any crate may now use these cfgs
+# without a warning), which is the trade-off.
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)', 'cfg(pagepool_tsan)', 'cfg(pgrust_sim)', 'cfg(shuttle)', 'cfg(tpde_address_sanitizer)'] }
+
 [profile.dev]
 debug = "line-tables-only"
 split-debuginfo = "unpacked"
-incremental = false
+# Measured 2026 on Termux (cargo test -p mcx --lib --no-run, one touched file):
+# incremental 2.8s vs non-incremental 15.3s (5.5x) for a crate-local rebuild.
+# `cargo check` does not benefit (no codegen), so this only speeds the
+# build/test iteration loop; fresh-worktree CI pays a small cache-write cost
+# on its single build. Set CARGO_INCREMENTAL=0 to opt out.
+incremental = true
 
 # check.sh crate tests (land tier): dev + opt-level 1. Keeps debug_assertions/overflow checks (the
 # #[cfg(debug_assertions)] test seams) but the differential tests stop crawling at opt-level 0.
@@ -1039,7 +1106,10 @@ strip = false
 # Eighth (macfix 2026-10-21, macOS only): c_src/mimalloc/v3/src/prim/osx/alloc-override-zone.c gives the malloc zone's
 # introspection table the `reinit_lock` hook a version >= 9 zone must have (libmalloc's fork child handler calls it
 # unchecked; NULL crashed every fork() on macOS 26). The file is compiled only for Apple targets.
-# A mimalloc bump ports all eight.
+# Ninth (Android/Termux exit, Android only): c_src/mimalloc/v3/src/init.c skips `_mi_auto_process_done` when mimalloc
+# overrides malloc. LLVM's emulated TLS can still malloc during TLS teardown after the destructor; if the allocator is
+# already shut down, `__emutls_get_address` aborts what should be a clean exit. Process death performs the final reclaim.
+# A mimalloc bump ports all nine.
 # allocator-api2 0.2.21 as published, vendored so its Vec grow path can carry std's inline attributes (one out-of-line grow
 # per element type and one cold finish_grow per allocator, instead of the whole path inlined at every push / reserve site).
 [patch.crates-io]

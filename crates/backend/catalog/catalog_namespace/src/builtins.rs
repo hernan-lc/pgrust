@@ -1,7 +1,6 @@
 use datum::Datum;
-use types_core::Oid;
 use types_error::PgResult;
-use types_fmgr::{FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo, PGFunction};
+use types_fmgr::{FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo};
 
 use crate::visibility::{
     CollationIsVisibleExt, ConversionIsVisibleExt, FunctionIsVisibleExt, OpclassIsVisibleExt,
@@ -38,16 +37,7 @@ fc_is_visible! {
     fc_pg_ts_config_is_visible: TSConfigIsVisibleExt;
 }
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict: true,
-        retset: false,
-        func,
-    }
-}
+use ::types_fmgr::builtin_strict as b;
 
 // pg_proc.dat rows (all proisstrict, none retset), OID-ascending.
 pub const NAMESPACE_BUILTINS: &[FmgrBuiltin] = &[
@@ -56,12 +46,42 @@ pub const NAMESPACE_BUILTINS: &[FmgrBuiltin] = &[
     b(2081, "pg_function_is_visible", 1, fc_pg_function_is_visible),
     b(2082, "pg_operator_is_visible", 1, fc_pg_operator_is_visible),
     b(2083, "pg_opclass_is_visible", 1, fc_pg_opclass_is_visible),
-    b(2093, "pg_conversion_is_visible", 1, fc_pg_conversion_is_visible,),
-    b(3403, "pg_statistics_obj_is_visible", 1, fc_pg_statistics_obj_is_visible,),
-    b(3756, "pg_ts_parser_is_visible", 1, fc_pg_ts_parser_is_visible,),
+    b(
+        2093,
+        "pg_conversion_is_visible",
+        1,
+        fc_pg_conversion_is_visible,
+    ),
+    b(
+        3403,
+        "pg_statistics_obj_is_visible",
+        1,
+        fc_pg_statistics_obj_is_visible,
+    ),
+    b(
+        3756,
+        "pg_ts_parser_is_visible",
+        1,
+        fc_pg_ts_parser_is_visible,
+    ),
     b(3757, "pg_ts_dict_is_visible", 1, fc_pg_ts_dict_is_visible),
-    b(3758, "pg_ts_config_is_visible", 1, fc_pg_ts_config_is_visible,),
-    b(3768, "pg_ts_template_is_visible", 1, fc_pg_ts_template_is_visible,),
-    b(3815, "pg_collation_is_visible", 1, fc_pg_collation_is_visible,),
+    b(
+        3758,
+        "pg_ts_config_is_visible",
+        1,
+        fc_pg_ts_config_is_visible,
+    ),
+    b(
+        3768,
+        "pg_ts_template_is_visible",
+        1,
+        fc_pg_ts_template_is_visible,
+    ),
+    b(
+        3815,
+        "pg_collation_is_visible",
+        1,
+        fc_pg_collation_is_visible,
+    ),
     b(3829, "pg_opfamily_is_visible", 1, fc_pg_opfamily_is_visible),
 ];

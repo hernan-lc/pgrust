@@ -12,7 +12,6 @@ use ::types_core::Oid;
 use ::types_error::{PgError, PgResult, ERRCODE_INVALID_PARAMETER_VALUE};
 use ::types_fmgr::{
     byref_result, varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
-    PGFunction,
 };
 use ::types_tuple::varatt;
 
@@ -40,7 +39,10 @@ pub(crate) fn detoasted_image<'m>(mcx: Mcx<'m>, d: Datum) -> PgResult<&'m [u8]> 
             );
             let total = 4 + src.len();
             let mut buf = ::mcx::vec_with_capacity_in(mcx, total)?;
-            ::mcx::vec_append_bytes(&mut buf, &varatt::set_varsize_4b_word(total as u32).to_ne_bytes())?;
+            ::mcx::vec_append_bytes(
+                &mut buf,
+                &varatt::set_varsize_4b_word(total as u32).to_ne_bytes(),
+            )?;
             ::mcx::vec_append_bytes(&mut buf, src)?;
             let out = core::slice::from_raw_parts(buf.as_ptr(), buf.len());
             core::mem::forget(buf);
@@ -198,7 +200,11 @@ fn stat_collect(fcinfo: &Fcinfo, ws_arg: bool) -> PgResult<StatRows> {
     ::spi::SPI_connect()?;
     let result = (|| {
         let txt = text_data(fcinfo, 0)?;
-        let ws = if ws_arg { Some(text_data(fcinfo, 1)?) } else { None };
+        let ws = if ws_arg {
+            Some(text_data(fcinfo, 1)?)
+        } else {
+            None
+        };
         ts_stat_sql(mcx, txt, ws)
     })();
     ::spi::SPI_finish()?;
@@ -227,7 +233,7 @@ fn stat_rows(fcinfo: &Fcinfo, stats: StatRows) -> PgResult<Vec<Vec<u8>>> {
             &[w, Datum::from_i32(ndoc), Datum::from_i32(nentry)],
             &[false, false, false],
         )?;
-        rows.push(::mcx::std_vec_from_slice("adt",tuple.image())?);
+        rows.push(::mcx::std_vec_from_slice("adt", tuple.image())?);
     }
     Ok(rows)
 }
@@ -280,9 +286,7 @@ pub fn fc_ts_stat2(flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResu
     srf_drive(flinfo, fcinfo, "ts_stat2", true)
 }
 
-const fn srf(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin { foid, name, nargs, strict: true, retset: true, func }
-}
+use ::types_fmgr::builtin_strict_retset as srf;
 
 pub const TS_STAT_BUILTINS: &[FmgrBuiltin] = &[
     srf(3689, "ts_stat1", 1, fc_ts_stat1),

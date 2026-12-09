@@ -1,12 +1,17 @@
 [package]
 name = "rmgrdesc"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "rmgrdesc"
 path = "src/lib.rs"
+
+[[test]]
+name = "rmgrdesc_suite"
+path = "tests/rmgrdesc_suite.rs"
 
 [dependencies]
 mcx = { path = "../../../_support/mcx" }
@@ -39,5 +44,6 @@ adt_timestamp = { path = "../../utils/adt/adt_timestamp" }
 adt_datetime = { path = "../../utils/adt/adt_datetime" }
 
 [dev-dependencies]
+test_registry = { path = "../../../_support/test_registry" }
 mcx = { path = "../../../_support/mcx" }
 rmgr = { path = "../transam/rmgr" }

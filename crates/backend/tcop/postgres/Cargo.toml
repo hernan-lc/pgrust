@@ -8,11 +8,12 @@ publish.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../../port/pg_errno" }
 memledger = { path = "../../../_support/memledger" }
 fires = { path = "../../../_support/fires" }
 mempolicy = { path = "../../../_support/mempolicy" }
 pg_string = { path = "../../../common/string" }
-libc = "0.2"
+libc = { workspace = true }
 pg_strong_random = { path = "../../../port/pg_strong_random" }
 mcx = { path = "../../../_support/mcx" }
 # pagepool P2: a statement end hands the shelf home when the purger asks (passivate.rs)
@@ -210,5 +211,5 @@ gravity_exec = { path = "../../../gravity/exec" }
 
 # `pgrust_sim` (non-default cfg): P4 sim arms live behind it; empty/absent
 # in product builds (law 0.1).
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(pgrust_sim)'] }
+[lints]
+workspace = true

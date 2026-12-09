@@ -1,11 +1,19 @@
 [package]
 name = "pg_qsort"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "pg_qsort"
 path = "src/lib.rs"
 
 [dependencies]
+
+[dev-dependencies]
+test_registry = { path = "../test_registry" }
+
+[[test]]
+name = "pg_qsort_suite"
+path = "tests/pg_qsort_suite.rs"

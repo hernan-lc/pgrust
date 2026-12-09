@@ -1,4 +1,5 @@
 use ::datum::Datum;
+use ::fmgr::builtin;
 use ::fmgr::{cstring_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo};
 use ::types_error::{PgError, PgResult, ERRCODE_FEATURE_NOT_SUPPORTED};
 
@@ -59,19 +60,64 @@ fn fc_options(_f: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum>
     Ok(Datum::from_usize(0))
 }
 
-const fn b(foid: ::types_core::Oid, name: &'static str, nargs: i16, strict: bool, func: ::fmgr::PGFunction,) -> FmgrBuiltin {
-    FmgrBuiltin { foid, name, nargs, strict, retset: false, func, }
-}
-
 pub const BLOOM_BUILTINS: &[FmgrBuiltin] = &[
     // brin_bloom.c opclass support: native BRIN dispatch; fmgr-lookup parity.
-    b(4591, "brin_bloom_opcinfo", 1, true, ::fmgr::fc_internal_dispatch_only,),
-    b(4592, "brin_bloom_add_value", 4, true, ::fmgr::fc_internal_dispatch_only,),
-    b(4593, "brin_bloom_consistent", 4, true, ::fmgr::fc_internal_dispatch_only,),
-    b(4594, "brin_bloom_union", 3, true, ::fmgr::fc_internal_dispatch_only,),
-    b(4595, "brin_bloom_options", 1, false, fc_options),
-    b(4596, "brin_bloom_summary_in", 1, true, fc_summary_in),
-    b(4597, "brin_bloom_summary_out", 1, true, fc_summary_out),
-    b(4598, "brin_bloom_summary_recv", 1, true, fc_summary_recv),
-    b(4599, "brin_bloom_summary_send", 1, true, fc_summary_send),
+    builtin(
+        4591,
+        "brin_bloom_opcinfo",
+        1,
+        true,
+        false,
+        ::fmgr::fc_internal_dispatch_only,
+    ),
+    builtin(
+        4592,
+        "brin_bloom_add_value",
+        4,
+        true,
+        false,
+        ::fmgr::fc_internal_dispatch_only,
+    ),
+    builtin(
+        4593,
+        "brin_bloom_consistent",
+        4,
+        true,
+        false,
+        ::fmgr::fc_internal_dispatch_only,
+    ),
+    builtin(
+        4594,
+        "brin_bloom_union",
+        3,
+        true,
+        false,
+        ::fmgr::fc_internal_dispatch_only,
+    ),
+    builtin(4595, "brin_bloom_options", 1, false, false, fc_options),
+    builtin(4596, "brin_bloom_summary_in", 1, true, false, fc_summary_in),
+    builtin(
+        4597,
+        "brin_bloom_summary_out",
+        1,
+        true,
+        false,
+        fc_summary_out,
+    ),
+    builtin(
+        4598,
+        "brin_bloom_summary_recv",
+        1,
+        true,
+        false,
+        fc_summary_recv,
+    ),
+    builtin(
+        4599,
+        "brin_bloom_summary_send",
+        1,
+        true,
+        false,
+        fc_summary_send,
+    ),
 ];

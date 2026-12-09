@@ -3,11 +3,9 @@
 
 use datum::Datum;
 use types_core::catalog::NAMEOID;
-use types_core::Oid;
 use types_error::PgResult;
 use types_fmgr::{
     byref_result, varlena_result, FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo,
-    PGFunction,
 };
 use types_tuple::NameData;
 
@@ -104,7 +102,11 @@ pub fn fc_namein(flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult
 
 pub fn fc_nameout(flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let s = arg_name(fcinfo, 0);
-    Ok(::types_fmgr::cstring_scratch(flinfo, "nameout", s.name_str()))
+    Ok(::types_fmgr::cstring_scratch(
+        flinfo,
+        "nameout",
+        s.name_str(),
+    ))
 }
 
 // C text_name (name.c): namein over the text body (mbcliplen truncation).
@@ -188,7 +190,10 @@ pub fn fc_hashname(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRes
 pub fn fc_hashnameextended(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let a = arg_name(fcinfo, 0);
     let seed = fcinfo.arg_i64(1) as u64;
-    Ok(Datum::from_u64(::hashfn::hash_bytes_extended(a.name_str(), seed)))
+    Ok(Datum::from_u64(::hashfn::hash_bytes_extended(
+        a.name_str(),
+        seed,
+    )))
 }
 
 pub fn fc_namerecv(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
@@ -205,16 +210,7 @@ pub fn fc_namesend(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgRes
     Ok(varlena_result(crate::namesend(mcx, &s)?))
 }
 
-const fn b(foid: Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin {
-        foid,
-        name,
-        nargs,
-        strict: true,
-        retset: false,
-        func,
-    }
-}
+use ::types_fmgr::builtin_strict as b;
 
 // pg_proc.dat rows (all proisstrict, none retset), OID-ascending.
 pub const NAME_BUILTINS: &[FmgrBuiltin] = &[
@@ -260,6 +256,11 @@ pub const NAME_BUILTINS: &[FmgrBuiltin] = &[
     b(2422, "namerecv", 1, fc_namerecv),
     b(2423, "namesend", 1, fc_namesend),
     // sortsupport: native comparator resolution; fmgr-lookup parity row.
-    b(3135, "btnamesortsupport", 1, ::types_fmgr::fc_internal_dispatch_only),
+    b(
+        3135,
+        "btnamesortsupport",
+        1,
+        ::types_fmgr::fc_internal_dispatch_only,
+    ),
     b(6311, "system_user", 0, fc_system_user),
 ];

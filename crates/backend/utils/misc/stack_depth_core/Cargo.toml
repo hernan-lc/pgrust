@@ -1,6 +1,6 @@
 [package]
 name = "stack_depth_core"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -10,5 +10,5 @@ path = "src/lib.rs"
 [dependencies]
 pagegive = { path = "../../../../_support/pagegive" }
 elog = { path = "../../error/elog" }
-libc = "0.2"
+libc = { workspace = true }
 types_error = { path = "../../../../_support/types/types_error" }

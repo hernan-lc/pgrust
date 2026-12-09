@@ -1,6 +1,6 @@
 [package]
 name = "slotsync"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -14,7 +14,7 @@ adt_pg_lsn = { path = "../../utils/adt/pg_lsn" }
 numutils = { path = "../../utils/adt/numutils" }
 timeout = { path = "../../utils/misc/timeout" }
 pgsync = { path = "../../../_support/pgsync" }
-libc = "0.2"
+libc = { workspace = true }
 mcx = { path = "../../../_support/mcx" }
 seam_core = { path = "../../../_support/seam_core" }
 types_core = { path = "../../../_support/types/types_core" }
@@ -54,9 +54,8 @@ guc_file = { path = "../../utils/misc/guc_file" }
 datum = { path = "../../../_support/types/datum" }
 shmem_seams = { path = "../../storage/ipc/shmem_seams" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
-
+[lints]
+workspace = true
 [dev-dependencies]
 # Slot-array bring-up for the tests that drive update_local_synced_slot /
 # drop_local_obsolete_slots (the slot crate's shmem_setup, minus its state).

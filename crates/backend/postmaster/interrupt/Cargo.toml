@@ -1,6 +1,6 @@
 [package]
 name = "interrupt"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -9,7 +9,6 @@ name = "interrupt"
 path = "src/lib.rs"
 
 [dependencies]
-libc = "0.2"
 types_error = { path = "../../../_support/types/types_error" }
 types_guc = { path = "../../../_support/types/types_guc" }
 ipc = { path = "../../storage/ipc/ipc" }

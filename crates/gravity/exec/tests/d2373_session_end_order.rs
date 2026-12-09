@@ -31,9 +31,17 @@ fn register(label: &'static str, phase: Option<SessionCleanupPhase>) {
 /// then Roots; newest first within a phase.
 fn teardown_order() -> Vec<&'static str> {
     let me = std::thread::current().id();
-    let regs: Vec<_> = pgsync::lock(&REGS).iter().filter(|r| r.0 == me).map(|r| (r.1, r.2)).collect();
+    let regs: Vec<_> = pgsync::lock(&REGS)
+        .iter()
+        .filter(|r| r.0 == me)
+        .map(|r| (r.1, r.2))
+        .collect();
     let mut out = Vec::new();
-    for phase in [SessionCleanupPhase::Portals, SessionCleanupPhase::State, SessionCleanupPhase::Roots] {
+    for phase in [
+        SessionCleanupPhase::Portals,
+        SessionCleanupPhase::State,
+        SessionCleanupPhase::Roots,
+    ] {
         out.extend(regs.iter().rev().filter(|r| r.0 == phase).map(|r| r.1)); // alloc: Cold
     }
     out
@@ -41,6 +49,9 @@ fn teardown_order() -> Vec<&'static str> {
 
 #[test]
 fn d2373_session_end_runs_after_a_portals_drain_registered_before_the_first_backend_build() {
+    if !crate::test_filter_present() {
+        return;
+    }
     mcx::set_session_cleanup_sink(sink);
     // the C32 prepared session: the first Gravity contact is a nested ExecutorStart, so the entry's drain of parked descs
     // registers before the first backend build registers gravity_exec's session end

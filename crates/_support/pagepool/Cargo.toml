@@ -1,8 +1,9 @@
 [package]
 name = "pagepool"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 # pgrust's warm page pool: one reservation of address space cut into 2 MiB superpages, 64 KiB runs and blocks, kept
 # warm across frees and given back to the OS only on pressure (a whole-superpage remap, never a MADV_DONTNEED over a
@@ -13,6 +14,7 @@ name = "pagepool"
 path = "src/lib.rs"
 
 [dependencies]
+pg_errno = { path = "../../port/pg_errno" }
 pg_clock = { path = "../../port/pg_clock" }
 
 # Out of the loom build (their pgsync statics are not const under loom); the loom test models the central stack only.
@@ -21,7 +23,7 @@ memledger = { path = "../memledger" }
 mempolicy = { path = "../mempolicy" }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-libc = "0.2"
+libc = { workspace = true }
 pagegive = { path = "../pagegive" }
 
 # pphatch (`global`): PGRUST_ALLOCATOR=mimalloc forwards every PoolAlloc call to mimalloc, the server's other allocator
@@ -30,28 +32,198 @@ pagegive = { path = "../pagegive" }
 # Not under cfg(pagepool_tsan) (scripts/pagepool-tsan.sh): there the hatch forwards to System, so no test binary links
 # mimalloc, whose malloc override (the dev-dependency's `override` feature, unified onto it) would take malloc from TSan.
 [target.'cfg(all(not(target_family = "wasm"), not(pagepool_tsan)))'.dependencies]
-mimalloc = { version = "0.1", optional = true }
+mimalloc = { workspace = true, optional = true }
 
 [target.'cfg(loom)'.dev-dependencies]
-loom = "0.7"
+loom = { workspace = true }
 
 # The shuttle models (tests/shuttle_*.rs, RUSTFLAGS="--cfg shuttle"): src/sync.rs's scheduling points need it in the lib.
 [target.'cfg(shuttle)'.dependencies]
-shuttle = "0.9"
+shuttle = { workspace = true }
 
 # tests/microbench.rs, tests/small_bench.rs: against mimalloc as the server builds it (main_main's libmimalloc-sys features).
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
-mimalloc = "0.1"
-libmimalloc-sys = { version = "0.1", features = ["extended", "no_thp", "override"] }
+mimalloc = { workspace = true }
+libmimalloc-sys = { workspace = true, features = ["override"] }
 
 # D4855: binaries whose checks read a process-wide pool count run their tests on the main thread (tests/one_thread)
+
+[dev-dependencies]
+test_registry = { path = "../test_registry" }
+
 [[test]]
-name = "global_live"
-harness = false
+name = "pagepool_suite_a"
+path = "tests/pagepool_suite_a.rs"
+
+[[test]]
+name = "pagepool_suite_b"
+path = "tests/pagepool_suite_b.rs"
+
+[[test]]
+name = "pagepool_suite_c"
+path = "tests/pagepool_suite_c.rs"
+
+[[test]]
+name = "pagepool_suite_d"
+path = "tests/pagepool_suite_d.rs"
+
+[[test]]
+name = "pagepool_suite_e"
+path = "tests/pagepool_suite_e.rs"
+
+[[test]]
+name = "age_claimer"
+path = "tests/age_claimer.rs"
+
+[[test]]
+name = "base_pages"
+path = "tests/base_pages.rs"
+
+[[test]]
+name = "by_arch_order"
+path = "tests/by_arch_order.rs"
+
+[[test]]
+name = "dead_runs_sweep"
+path = "tests/dead_runs_sweep.rs"
+
+[[test]]
+name = "faults"
+path = "tests/faults.rs"
+
+[[test]]
+name = "frames"
+path = "tests/frames.rs"
+
+[[test]]
+name = "global_alloc"
+path = "tests/global_alloc.rs"
+
+[[test]]
+name = "global_cap"
+path = "tests/global_cap.rs"
+
+[[test]]
+name = "global_fit_fence"
+path = "tests/global_fit_fence.rs"
 
 [[test]]
 name = "global_fit_tail"
+path = "tests/global_fit_tail.rs"
 harness = false
+
+[[test]]
+name = "global_live"
+path = "tests/global_live.rs"
+harness = false
+
+[[test]]
+name = "global_policy"
+path = "tests/global_policy.rs"
+
+[[test]]
+name = "global_realloc_moves"
+path = "tests/global_realloc_moves.rs"
+
+[[test]]
+name = "global_va_full"
+path = "tests/global_va_full.rs"
+
+[[test]]
+name = "hatch"
+path = "tests/hatch.rs"
+
+[[test]]
+name = "host_press_age"
+path = "tests/host_press_age.rs"
+
+[[test]]
+name = "host_pressure"
+path = "tests/host_pressure.rs"
+
+[[test]]
+name = "idle_home"
+path = "tests/idle_home.rs"
+
+[[test]]
+name = "idle_tails"
+path = "tests/idle_tails.rs"
+
+[[test]]
+name = "idle_tails_held"
+path = "tests/idle_tails_held.rs"
+
+[[test]]
+name = "idle_tails_held_budgeted"
+path = "tests/idle_tails_held_budgeted.rs"
+
+[[test]]
+name = "loom_abandoned"
+path = "tests/loom_abandoned.rs"
+
+[[test]]
+name = "loom_central"
+path = "tests/loom_central.rs"
+
+[[test]]
+name = "loom_runs"
+path = "tests/loom_runs.rs"
+
+[[test]]
+name = "loom_small"
+path = "tests/loom_small.rs"
+
+[[test]]
+name = "no_alloc"
+path = "tests/no_alloc.rs"
+
+[[test]]
+name = "peak_warmzero"
+path = "tests/peak_warmzero.rs"
+
+[[test]]
+name = "present"
+path = "tests/present.rs"
+
+[[test]]
+name = "reclaim"
+path = "tests/reclaim.rs"
+
+[[test]]
+name = "scatter"
+path = "tests/scatter.rs"
+
+[[test]]
+name = "shuttle_claim"
+path = "tests/shuttle_claim.rs"
+
+[[test]]
+name = "shuttle_dead"
+path = "tests/shuttle_dead.rs"
+
+[[test]]
+name = "shuttle_r1"
+path = "tests/shuttle_r1.rs"
+
+[[test]]
+name = "shuttle_retag"
+path = "tests/shuttle_retag.rs"
+
+[[test]]
+name = "shuttle_shed"
+path = "tests/shuttle_shed.rs"
+
+[[test]]
+name = "shuttle_shelf"
+path = "tests/shuttle_shelf.rs"
+
+[[test]]
+name = "spans"
+path = "tests/spans.rs"
+
+[[test]]
+name = "tenants_default"
+path = "tests/tenants_default.rs"
 
 [features]
 # P6: the small tier and the global allocator face.
@@ -59,5 +231,5 @@ global = ["dep:mimalloc"]
 # P6: the C malloc / free override (implies `global`).
 c-override = ["global"]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)", "cfg(shuttle)", "cfg(pagepool_tsan)"] }
+[lints]
+workspace = true

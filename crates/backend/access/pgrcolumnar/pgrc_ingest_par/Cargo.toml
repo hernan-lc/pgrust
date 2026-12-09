@@ -1,6 +1,6 @@
 [package]
 name = "pgrc_ingest_par"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -23,7 +23,7 @@ pgrc_format = { path = "../pgrc_format" }
 runtime = { path = "../../../executor/runtime" }
 
 [dev-dependencies]
-libc = "0.2"
+libc = { workspace = true }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

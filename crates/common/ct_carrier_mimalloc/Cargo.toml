@@ -1,6 +1,6 @@
 [package]
 name = "ct_carrier_mimalloc"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish = false
 
@@ -13,4 +13,4 @@ path = "src/lib.rs"
 init_small = { path = "../../backend/utils/init/init_small", features = ["pool-global"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-libmimalloc-sys = { version = "0.1", features = ["extended", "no_thp", "override"] }
+libmimalloc-sys = { workspace = true, features = ["override"] }

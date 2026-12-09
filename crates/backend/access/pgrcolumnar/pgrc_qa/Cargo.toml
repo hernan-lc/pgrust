@@ -8,7 +8,7 @@
 
 [package]
 name = "pgrc_qa"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -22,12 +22,15 @@ name = "qa_crash_harness"
 path = "src/bin/qa_crash_harness.rs"
 
 [dependencies]
-libc = "0.2"
+libc = { workspace = true }
 pgrc_codec = { path = "../pgrc_codec" }
 pgrc_format = { path = "../pgrc_format" }
 pgrc_read = { path = "../pgrc_read" }
 pgrc_write = { path = "../pgrc_write" }
 pgsync = { path = "../../../../_support/pgsync" }
+
+[dev-dependencies]
+test_registry = { path = "../../../../_support/test_registry" }
 
 # The integration tests (tests/*.rs). The files that can share one process are modules of ONE test binary,
 # pgrc_qa_suite (tests/pgrc_qa_suite.rs: `#[path = "<stem>.rs"]` and `mod t_<stem>;` per file); ct runs it once per

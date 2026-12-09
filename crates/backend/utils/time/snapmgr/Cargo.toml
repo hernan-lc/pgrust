@@ -1,13 +1,13 @@
 [package]
 name = "snapmgr"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
 [dependencies]
 l2cache = { path = "../../cache/l2cache" }
 fd = { path = "../../../storage/file/fd" }
-libc = "0.2"
+libc = { workspace = true }
 predicate_seams = { path = "../../../storage/lmgr/predicate_seams" }
 mcx = { path = "../../../../_support/mcx" }
 types_core = { path = "../../../../_support/types/types_core" }

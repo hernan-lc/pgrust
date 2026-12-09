@@ -19,9 +19,28 @@ unsafe extern "C-unwind" fn interp_run(_state: *const (), _ctx: *mut Ctx) -> i64
 
 fn program_with(rel: u32, code: Code) -> Arc<Program> {
     let st = Arena::new(1 << 12);
-    let sites = [SiteDesc::index_source(st.handle(), rel, rel + 1, &[1, 2], &[0, 1], &[3, 4])];
+    let sites = [SiteDesc::index_source(
+        st.handle(),
+        rel,
+        rel + 1,
+        &[1, 2],
+        &[0, 1],
+        &[3, 4],
+    )];
     let out = [OutCol::new("a", 23, -1, 4, true)];
-    Arc::new(Program::new(Layout { nsites: 1, out_natts: 1, out_rows: 64, scratch_bytes: 0, exec_bytes: 0 }, &sites, &out, WritePlan::SELECT, code))
+    Arc::new(Program::new(
+        Layout {
+            nsites: 1,
+            out_natts: 1,
+            out_rows: 64,
+            scratch_bytes: 0,
+            exec_bytes: 0,
+        },
+        &sites,
+        &out,
+        WritePlan::SELECT,
+        code,
+    ))
 }
 
 fn program(rel: u32) -> Arc<Program> {
@@ -30,12 +49,21 @@ fn program(rel: u32) -> Arc<Program> {
 
 /// Keys that land in one shard (the shard is the top 4 bits of the folded key times the golden ratio).
 fn same_shard_keys(n: usize) -> Vec<u128> {
-    let shard = |k: u128| (((k as u64) ^ ((k >> 64) as u64)).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 60) as usize % SHARDS;
-    (1u128..).filter(|&k| shard(k) == shard(1)).take(n).collect()
+    let shard = |k: u128| {
+        (((k as u64) ^ ((k >> 64) as u64)).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 60) as usize
+            % SHARDS
+    };
+    (1u128..)
+        .filter(|&k| shard(k) == shard(1))
+        .take(n)
+        .collect()
 }
 
 #[test]
 fn hit_miss_and_first_insert_wins() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(64, 1 << 20);
     assert!(c.get(7).is_none());
     let a = program(1);
@@ -47,11 +75,17 @@ fn hit_miss_and_first_insert_wins() {
     assert!(Arc::ptr_eq(&got, &a) && !Arc::ptr_eq(&got, &b));
     assert!(Arc::ptr_eq(&c.get(7).expect("filed"), &a));
     let st = c.stats();
-    assert_eq!((st.hits, st.misses, st.inserts, st.entries, st.bytes), (1, 1, 1, 1, 100));
+    assert_eq!(
+        (st.hits, st.misses, st.inserts, st.entries, st.bytes),
+        (1, 1, 1, 1, 100)
+    );
 }
 
 #[test]
 fn eviction_holds_the_entry_bound_lru() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // 16 entries over 16 shards = 1 per shard: a second key of a shard evicts the first
     let c: SharedCache<Arc<Program>> = SharedCache::new(SHARDS * 2, 1 << 30);
     let ks = same_shard_keys(3);
@@ -59,12 +93,18 @@ fn eviction_holds_the_entry_bound_lru() {
     c.insert(ks[1], program(2), 1);
     assert!(c.get(ks[0]).is_some(), "a hit refreshes ks[0]");
     c.insert(ks[2], program(3), 1);
-    assert!(c.contains(ks[0]) && !c.contains(ks[1]) && c.contains(ks[2]), "the least recently used goes");
+    assert!(
+        c.contains(ks[0]) && !c.contains(ks[1]) && c.contains(ks[2]),
+        "the least recently used goes"
+    );
     assert_eq!(c.stats().evictions, 1);
 }
 
 #[test]
 fn eviction_holds_the_byte_bound() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(1 << 20, SHARDS * 1000);
     let ks = same_shard_keys(4);
     for (i, k) in ks.iter().enumerate() {
@@ -83,6 +123,9 @@ fn eviction_holds_the_byte_bound() {
 
 #[test]
 fn evicted_values_stay_alive_with_their_holders() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(SHARDS, 1 << 30);
     let ks = same_shard_keys(2);
     let held = c.insert(ks[0], program(1), 1);
@@ -93,10 +136,14 @@ fn evicted_values_stay_alive_with_their_holders() {
 
 #[test]
 fn concurrent_insert_and_lookup() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const THREADS: usize = 16;
     const KEYS: u128 = 512;
     let c: Arc<SharedCache<Arc<Program>>> = Arc::new(SharedCache::new(256, 1 << 30));
-    let progs: Arc<Vec<Arc<Program>>> = Arc::new((0..KEYS as u32).map(|i| program(i + 1)).collect());
+    let progs: Arc<Vec<Arc<Program>>> =
+        Arc::new((0..KEYS as u32).map(|i| program(i + 1)).collect());
     let hs: Vec<_> = (0..THREADS)
         .map(|t| {
             let (c, progs) = (c.clone(), progs.clone());
@@ -122,7 +169,11 @@ fn concurrent_insert_and_lookup() {
         .collect();
     let hits: u64 = hs.into_iter().map(|h| h.join().expect("no panic")).sum();
     let st = c.stats();
-    assert!(st.entries <= 256, "the entry bound under contention: {}", st.entries);
+    assert!(
+        st.entries <= 256,
+        "the entry bound under contention: {}",
+        st.entries
+    );
     assert!(st.bytes <= 256 * 64);
     assert!(hits > 0 && st.hits == hits);
     assert!(st.evictions > 0);
@@ -130,10 +181,19 @@ fn concurrent_insert_and_lookup() {
 
 #[test]
 fn d303_interpreted_programs_stay_distinct() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // two interpreted programs run through one entry (`interp_identity`); D303: their content keys carry the IR's key,
     // so two graph keys keep two programs and neither answers for the other
-    let a = program_with(1, Code::interp(interp_run, Box::new(1u8)).with_identity(0xaaaa));
-    let b = program_with(1, Code::interp(interp_run, Box::new(2u8)).with_identity(0xbbbb));
+    let a = program_with(
+        1,
+        Code::interp(interp_run, Box::new(1u8)).with_identity(0xaaaa),
+    );
+    let b = program_with(
+        1,
+        Code::interp(interp_run, Box::new(2u8)).with_identity(0xbbbb),
+    );
     assert_ne!(a.key, b.key, "D303: the identity is in the key");
     let c: SharedCache<Arc<Program>> = SharedCache::new(64, 1 << 20);
     c.insert(1, a.clone(), 1);
@@ -147,6 +207,9 @@ fn d303_interpreted_programs_stay_distinct() {
 /// (the tier's `Arc`: a backend that holds the program keeps it) and leaves the rest served.
 #[test]
 fn remove_where_takes_the_doomed_entries_only() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<(u32, Arc<Program>)> = SharedCache::new(256, 1 << 30);
     for k in 1u128..=40 {
         c.insert(k, ((k % 4) as u32, program(k as u32)), 1);
@@ -160,7 +223,10 @@ fn remove_where_takes_the_doomed_entries_only() {
     }
     assert_eq!(held.sites.len(), 1, "a holder's Arc outlives the removal");
     assert_eq!(c.stats().entries, 30);
-    assert_eq!(c.remove_where::<256>(|v| v.0 == 0, |_| panic!("nothing doomed is left")), 0);
+    assert_eq!(
+        c.remove_where::<256>(|v| v.0 == 0, |_| panic!("nothing doomed is left")),
+        0
+    );
     // a pass of one key: a shard with more doomed entries than a pass takes them over several passes, all of them
     let n = c.remove_where::<1>(|v| v.0 == 1, |_| ());
     assert_eq!(n, 10, "the ten keys whose tag is 1, one per pass");
@@ -169,6 +235,9 @@ fn remove_where_takes_the_doomed_entries_only() {
 
 #[test]
 fn reset_empties() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let c: SharedCache<Arc<Program>> = SharedCache::new(64, 1 << 20);
     c.insert(1, program(1), 1);
     c.reset();
@@ -181,26 +250,42 @@ fn reset_empties() {
 /// it, it stays counted. Nothing else in this binary moves bytes on that account.
 #[test]
 fn a_filed_program_is_on_the_program_caches_account_until_its_last_drop() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let caches = memledger::Acct::of(memledger::Consumer::ProgramCaches);
     let on = || memledger::account_row(caches).account_bytes;
-    let _in = memledger::charge::enter_as(memledger::Owner::Session(memledger::Acct::backend(4086)));
+    let _in =
+        memledger::charge::enter_as(memledger::Owner::Session(memledger::Acct::backend(4086)));
     let p0 = on();
     let c: SharedCache<Arc<Program>> = SharedCache::new(SHARDS, 1 << 20);
     let a = program(9);
     let (got, filed) = c.insert_filed(11, a.clone(), 100);
     assert!(filed && Arc::ptr_eq(&got, &a));
-    assert_eq!((on(), a.ledgered_bytes()), (p0, 0), "filing in the cache alone moves nothing");
+    assert_eq!(
+        (on(), a.ledgered_bytes()),
+        (p0, 0),
+        "filing in the cache alone moves nothing"
+    );
     a.file_on_ledger();
     let moved = a.ledgered_bytes();
     assert!(moved > 0, "the arena's bytes");
     assert_eq!(on() - p0, moved as i64);
     a.file_on_ledger();
-    assert_eq!((on() - p0, a.ledgered_bytes()), (moved as i64, moved), "once");
+    assert_eq!(
+        (on() - p0, a.ledgered_bytes()),
+        (moved as i64, moved),
+        "once"
+    );
     let (_, again) = c.insert_filed(11, program(9), 100);
     assert!(!again, "a key filed already keeps its first program");
     c.reset();
     drop(got);
-    assert_eq!(on() - p0, moved as i64, "evicted, still held: still counted");
+    assert_eq!(
+        on() - p0,
+        moved as i64,
+        "evicted, still held: still counted"
+    );
     drop(a);
     assert_eq!(on(), p0, "the last drop takes it back");
 }

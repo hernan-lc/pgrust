@@ -31,15 +31,13 @@ fn loc(funcname: &'static str) -> ErrorLocation {
     ErrorLocation::new(site.file(), site.line() as i32, funcname)
 }
 
-#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[inline]
 fn errno() -> i32 {
-    unsafe { *libc::__error() }
+    pg_errno::errno()
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
-fn errno() -> i32 {
-    unsafe { *libc::__errno_location() }
-}
+
+
 
 fn would_block(e: i32) -> bool {
     e == libc::EWOULDBLOCK || e == libc::EAGAIN
@@ -118,9 +116,10 @@ pub fn secure_open_server() -> PgResult<i32> {
         .errmsg_internal(format!(
             "SSL connection from DN:\"{}\" CN:\"{}\"",
             open.peer_dn.as_deref().unwrap_or("(anonymous)"),
-            open.peer_cn
-                .as_deref()
-                .map_or(std::borrow::Cow::Borrowed("(anonymous)"), String::from_utf8_lossy),
+            open.peer_cn.as_deref().map_or(
+                std::borrow::Cow::Borrowed("(anonymous)"),
+                String::from_utf8_lossy
+            ),
         ))
         .finish(loc("secure_open_server"))?;
     Ok(open.r)

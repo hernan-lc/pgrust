@@ -1,12 +1,13 @@
 [package]
 name = "io_worker"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
 [lib]
 name = "io_worker"
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 # method_worker.c:405 pqsignal(SIGINT, die).

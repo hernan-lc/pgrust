@@ -1,6 +1,6 @@
 [package]
 name = "fd"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -41,7 +41,7 @@ hashfn = { path = "../../../../common/hashfn" }
 pg_clock = { path = "../../../../port/pg_clock" }
 pgsync = { path = "../../../../_support/pgsync" }
 timeout = { path = "../../../utils/misc/timeout" }
-libc = "0.2"
+libc = { workspace = true }
 
 [dev-dependencies]
 resowner = { path = "../../../utils/resowner/resowner" }
@@ -49,5 +49,5 @@ types_guc = { path = "../../../../_support/types/types_guc" }
 
 # `pgrust_sim` mirrors vfs's declaration (contract §1.2): non-default cfg set
 # only by the sim harness's RUSTFLAGS; fd's sim-only regression tests use it.
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(pgrust_sim)'] }
+[lints]
+workspace = true

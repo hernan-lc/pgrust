@@ -6,7 +6,7 @@
 //
 // An integration build compiles the lib WITHOUT cfg(test), so the keeper lists are live here (the in-crate unit tests
 // bypass them). One #[test] in this binary, run on its own thread: with `std` the lists are per thread, without it they
-// are per process, and either way nothing else touches them.
+// are per process (a process-global keeper list), and either way nothing else touches them.
 //
 // Run: cargo test -p mcx --test small_keeper_freelist [--features std]
 
@@ -24,6 +24,9 @@ fn used_small(root: &MemoryContext) -> MemoryContext {
 
 #[test]
 fn small_contexts_reuse_their_first_block_like_aset_c() {
+    if !crate::test_filter_present() {
+        return;
+    }
     std::thread::spawn(|| {
         let root = MemoryContext::new("small-keeper-root");
 
@@ -57,7 +60,10 @@ fn small_contexts_reuse_their_first_block_like_aset_c() {
         let live: Vec<MemoryContext> = (0..150).map(|_| used_small(&root)).collect();
         drop(live);
         let again: Vec<MemoryContext> = (0..150).map(|_| root.new_child_small("again")).collect();
-        let reused = again.iter().filter(|c| c.mem_allocated() == ALLOCSET_SMALL_INITSIZE).count();
+        let reused = again
+            .iter()
+            .filter(|c| c.mem_allocated() == ALLOCSET_SMALL_INITSIZE)
+            .count();
         assert_eq!(reused, 150 - MAX_FREE_CONTEXTS);
         assert!(again.iter().all(|c| c.stats().used == 0));
         drop(again);

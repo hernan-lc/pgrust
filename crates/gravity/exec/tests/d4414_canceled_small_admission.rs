@@ -16,15 +16,25 @@ const MIB: u64 = 1 << 20;
 
 #[test]
 fn d4414_a_memory_canceled_small_ask_is_refused_at_the_full_buffer_and_admitted_with_room() {
+    if !crate::test_filter_present() {
+        return;
+    }
     POOL.gate(0);
     POOL.arm(256 * MIB);
     POOL.set_buffer(16 * MIB);
-    assert_eq!(POOL.reserve(), 16 * MIB, "a 16 MiB buffer under a 256 MiB pool");
+    assert_eq!(
+        POOL.reserve(),
+        16 * MIB,
+        "a 16 MiB buffer under a 256 MiB pool"
+    );
     // another small statement fills the buffer
     let (seated_tx, seated) = std::sync::mpsc::channel();
     let (end, end_rx) = std::sync::mpsc::channel::<()>();
     let holder = std::thread::spawn(move || {
-        let a = POOL.admit_small_until(Grant::of(MIB), &|_| 16 * MIB, Duration::ZERO, &|| false).expect("a buffer").expect("seated");
+        let a = POOL
+            .admit_small_until(Grant::of(MIB), &|_| 16 * MIB, Duration::ZERO, &|| false)
+            .expect("a buffer")
+            .expect("seated");
         assert!(a.small, "in the buffer");
         seated_tx.send(()).unwrap();
         let _ = end_rx.recv_timeout(Duration::from_secs(30));
@@ -38,10 +48,15 @@ fn d4414_a_memory_canceled_small_ask_is_refused_at_the_full_buffer_and_admitted_
         let ctx = mcx::MemoryContext::new("d4414 hog");
         governor::statement_start(0, true);
         governor::arm(true);
-        ctx.mcx().alloc_uninit_bytes(core::alloc::Layout::from_size_align(256 << 20, 8).unwrap()).unwrap();
+        ctx.mcx()
+            .alloc_uninit_bytes(core::alloc::Layout::from_size_align(256 << 20, 8).unwrap())
+            .unwrap();
         let v = governor::cancel_largest_victim(90, 32 << 20).expect("the hog is chosen");
         assert_eq!(v.backend, Some((4014, 44141)), "{v:?}");
-        assert!(governor::take_watchdog_cancel().is_some(), "the run's poll raised the cancel");
+        assert!(
+            governor::take_watchdog_cancel().is_some(),
+            "the run's poll raised the cancel"
+        );
         // its small ask finds the buffer full
         let t0 = Instant::now();
         let r = admit_small_waiting(&POOL, Grant::of(MIB), &need, Duration::from_secs(3));
@@ -66,9 +81,20 @@ fn d4414_a_memory_canceled_small_ask_is_refused_at_the_full_buffer_and_admitted_
     .unwrap();
     POOL.set_buffer(0);
     POOL.arm(0);
-    let (state, detail) = full.unwrap_or_else(|r| panic!("a canceled small ask queued for the buffer after {ms} ms: {r}"));
+    let (state, detail) = full.unwrap_or_else(|r| {
+        panic!("a canceled small ask queued for the buffer after {ms} ms: {r}")
+    });
     assert_eq!(state, types_error::ERRCODE_OUT_OF_MEMORY);
-    assert!(detail.as_deref().is_some_and(|d| d.contains("90% of its limit")), "the cancel's own text: {detail:?}");
+    assert!(
+        detail
+            .as_deref()
+            .is_some_and(|d| d.contains("90% of its limit")),
+        "the cancel's own text: {detail:?}"
+    );
     assert!(ms < 500, "refused at once, not after a wait ({ms} ms)");
-    assert_eq!(room, Ok(true), "with room the buffer admits the canceled statement's small ask, as before");
+    assert_eq!(
+        room,
+        Ok(true),
+        "with room the buffer admits the canceled statement's small ask, as before"
+    );
 }

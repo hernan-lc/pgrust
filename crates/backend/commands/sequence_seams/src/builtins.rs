@@ -2,16 +2,21 @@
 //! fmgr_core cannot depend on the DDL stack (one extra seam-slot load).
 use datum::Datum;
 use types_error::PgResult;
-use types_fmgr::{FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo, PGFunction};
+use types_fmgr::{FmgrBuiltin, FmgrInfo, FunctionCallInfoBaseData as Fcinfo};
 
 fn fc_nextval_oid(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let [a] = fcinfo.args_n::<1>();
-    Ok(Datum::from_i64(crate::nextval_internal::call(a.value.as_oid(), true,)?))
+    Ok(Datum::from_i64(crate::nextval_internal::call(
+        a.value.as_oid(),
+        true,
+    )?))
 }
 
 fn fc_currval_oid(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResult<Datum> {
     let [a] = fcinfo.args_n::<1>();
-    Ok(Datum::from_i64(crate::currval_internal::call(a.value.as_oid(),)?))
+    Ok(Datum::from_i64(crate::currval_internal::call(
+        a.value.as_oid(),
+    )?))
 }
 
 fn fc_lastval(_flinfo: Option<&mut FmgrInfo>, _fcinfo: &mut Fcinfo) -> PgResult<Datum> {
@@ -30,9 +35,7 @@ fn fc_setval3_oid(_flinfo: Option<&mut FmgrInfo>, fcinfo: &mut Fcinfo) -> PgResu
     Ok(b.value)
 }
 
-const fn b(foid: types_core::Oid, name: &'static str, nargs: i16, func: PGFunction) -> FmgrBuiltin {
-    FmgrBuiltin { foid, name, nargs, strict: true, retset: false, func, }
-}
+use ::types_fmgr::builtin_strict as b;
 
 pub const SEQUENCE_BUILTINS: &[FmgrBuiltin] = &[
     b(1574, "nextval_oid", 1, fc_nextval_oid),

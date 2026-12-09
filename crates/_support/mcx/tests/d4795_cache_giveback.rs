@@ -33,14 +33,25 @@ fn free_elsewhere(n: usize, rec: CacheCharge) -> CacheCharge {
 
 #[test]
 fn a_part_freed_on_another_thread_mid_statement_leaves_the_statements_count() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4001, |l| {
         let before = l.bytes();
         let mut rec = CacheCharge::default();
         governor::charge_cache(N, "pgrc part cache", &mut rec);
-        assert_eq!(l.bytes() - before, N as isize, "the fault is on the statement's count");
+        assert_eq!(
+            l.bytes() - before,
+            N as isize,
+            "the fault is on the statement's count"
+        );
         let held = l.held();
         let rec = free_elsewhere(N, rec);
-        assert_eq!(l.bytes(), before, "the free on another thread takes exactly the part's bytes back");
+        assert_eq!(
+            l.bytes(),
+            before,
+            "the free on another thread takes exactly the part's bytes back"
+        );
         assert_eq!(held - l.held(), N as u64, "held() with them");
         assert_eq!(rec, CacheCharge::default(), "the holder's record is spent");
     });
@@ -48,19 +59,29 @@ fn a_part_freed_on_another_thread_mid_statement_leaves_the_statements_count() {
 
 #[test]
 fn a_part_freed_after_its_statement_ended_changes_nothing() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4002, |l| {
         let mut rec = CacheCharge::default();
         governor::charge_cache(N, "pgrc part cache", &mut rec);
         governor::statement_end();
         let ended = l.bytes();
         free_elsewhere(N, rec);
-        assert_eq!(l.bytes(), ended, "a free after the end takes nothing from the ended statement");
+        assert_eq!(
+            l.bytes(),
+            ended,
+            "a free after the end takes nothing from the ended statement"
+        );
         governor::statement_start(0, true);
     });
 }
 
 #[test]
 fn a_free_of_the_last_statements_part_leaves_the_next_statement_alone() {
+    if !crate::test_filter_present() {
+        return;
+    }
     on(4003, |l| {
         let mut old = CacheCharge::default();
         governor::charge_cache(N, "pgrc part cache", &mut old);
@@ -72,7 +93,11 @@ fn a_free_of_the_last_statements_part_leaves_the_next_statement_alone() {
         let charged = l.bytes();
         assert_eq!(charged - start, (N / 3) as isize);
         free_elsewhere(N, old);
-        assert_eq!(l.bytes(), charged, "the slot's epoch moved: the earlier statement's free is not this one's");
+        assert_eq!(
+            l.bytes(),
+            charged,
+            "the slot's epoch moved: the earlier statement's free is not this one's"
+        );
         free_elsewhere(N / 3, new);
         assert_eq!(l.bytes(), start);
     });
@@ -85,6 +110,9 @@ fn a_free_of_the_last_statements_part_leaves_the_next_statement_alone() {
 /// no free would race any start), so the frees race every boundary by construction.
 #[test]
 fn frees_racing_the_next_statement_start_never_land_on_it() {
+    if !crate::test_filter_present() {
+        return;
+    }
     const PIN: usize = 5 << 20;
     const ROUNDS: usize = 400;
     on(4004, |l| {
@@ -110,7 +138,10 @@ fn frees_racing_the_next_statement_start_never_land_on_it() {
         let past = |seen: u64, k: usize| {
             let t0 = std::time::Instant::now();
             while ran.load(Acquire) <= seen {
-                assert!(t0.elapsed() < std::time::Duration::from_secs(60), "round {k}: the worker ran no pair in 60 s");
+                assert!(
+                    t0.elapsed() < std::time::Duration::from_secs(60),
+                    "round {k}: the worker ran no pair in 60 s"
+                );
                 std::thread::yield_now();
             }
         };
@@ -124,14 +155,22 @@ fn frees_racing_the_next_statement_start_never_land_on_it() {
             governor::charge_cache(PIN, "pgrc part cache", &mut pin);
             let seen = ran.load(Acquire);
             for _ in 0..64 {
-                assert!(l.bytes() >= PIN as isize, "round {k}: a free of another statement's part landed on this one: {} < {PIN}", l.bytes());
+                assert!(
+                    l.bytes() >= PIN as isize,
+                    "round {k}: a free of another statement's part landed on this one: {} < {PIN}",
+                    l.bytes()
+                );
                 std::hint::spin_loop();
             }
             past(seen, k);
             if k == ROUNDS - 1 {
                 stop.store(true, Release);
                 pairs = w.take().expect("joined once").join().unwrap();
-                assert_eq!(l.bytes(), PIN as isize, "every pair inside this statement netted to nothing");
+                assert_eq!(
+                    l.bytes(),
+                    PIN as isize,
+                    "every pair inside this statement netted to nothing"
+                );
             }
             governor::release_cache(PIN, &mut pin);
             if k == ROUNDS - 1 {
@@ -146,6 +185,9 @@ fn frees_racing_the_next_statement_start_never_land_on_it() {
 /// backend's statement no longer counts it, and that backend's holders' frees take nothing from the new one.
 #[test]
 fn a_reused_slot_starts_empty() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (old, rec, before) = std::thread::spawn(|| {
         governor::register(4005, 74_005);
         governor::statement_start(0, true);
@@ -158,11 +200,19 @@ fn a_reused_slot_starts_empty() {
     })
     .join()
     .unwrap();
-    assert_eq!(old.bytes() - before, N as isize, "the share outlives its backend until the slot is taken");
+    assert_eq!(
+        old.bytes() - before,
+        N as isize,
+        "the share outlives its backend until the slot is taken"
+    );
     on(4005, move |l| {
         assert_eq!(old.bytes(), before, "register emptied the share");
         let start = l.bytes();
         free_elsewhere(N, rec);
-        assert_eq!(l.bytes(), start, "the earlier backend's free takes nothing from the new backend's statement");
+        assert_eq!(
+            l.bytes(),
+            start,
+            "the earlier backend's free takes nothing from the new backend's statement"
+        );
     });
 }

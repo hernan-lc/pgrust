@@ -12,12 +12,10 @@ use logical::{
 use mcx::{Mcx, MemoryContext};
 use reorderbuffer::{ReorderBuffer, ReorderBufferChange, ReorderBufferChangeData, TxnId};
 use types_core::{
-    InvalidOid, Oid, RepOriginId, TransactionId, XLogRecPtr, BITOID, BOOLOID, FLOAT4OID,
-    FLOAT8OID, INT2OID, INT4OID, INT8OID, NUMERICOID, OIDOID, VARBITOID,
+    InvalidOid, Oid, RepOriginId, TransactionId, XLogRecPtr, BITOID, BOOLOID, FLOAT4OID, FLOAT8OID,
+    INT2OID, INT4OID, INT8OID, NUMERICOID, OIDOID, VARBITOID,
 };
-use types_error::{
-    ErrorLocation, PgResult, ERRCODE_INVALID_PARAMETER_VALUE, ERROR,
-};
+use types_error::{ErrorLocation, PgResult, ERRCODE_INVALID_PARAMETER_VALUE, ERROR};
 use types_fmgr::{FmgrInfo, FunctionCallInfoBaseData as Fcinfo};
 use types_rel::RelationData;
 use types_tuple::{varatt, HeapTupleData, TupleDescData};
@@ -126,9 +124,7 @@ fn pg_decode_startup(opc: &mut OutputPluginContext, _is_init: bool) -> PgResult<
         let value_str = value.as_deref();
         match name.as_str() {
             "include-xids" => parse_bool_option(name, value_str, &mut data.include_xids)?,
-            "include-timestamp" => {
-                parse_bool_option(name, value_str, &mut data.include_timestamp)?
-            }
+            "include-timestamp" => parse_bool_option(name, value_str, &mut data.include_timestamp)?,
             "force-binary" => {
                 let mut force_binary = false;
                 if value_str.is_some() {
@@ -433,7 +429,7 @@ fn oid_output_function_call(mcx: Mcx<'_>, typoutput: Oid, val: Datum) -> PgResul
     let d = types_fmgr::function_call1_coll_in(&mut flinfo, InvalidOid, mcx, val)?;
     // SAFETY: output functions return a NUL-terminated cstring datum.
     let bytes = unsafe { core::ffi::CStr::from_ptr((d.as_usize() as *const u8).cast()) }.to_bytes();
-    ::mcx::std_vec_from_slice("test_decoding",bytes)
+    ::mcx::std_vec_from_slice("test_decoding", bytes)
 }
 
 fn varatt_is_external_ondisk(val: Datum) -> bool {
@@ -469,7 +465,9 @@ fn tuple_to_stringinfo(
         }
 
         s.push(' ');
-        s.push_bytes(&format_type::quote_identifier_bytes(attr.attname.name_str()));
+        s.push_bytes(&format_type::quote_identifier_bytes(
+            attr.attname.name_str(),
+        ));
 
         s.push('[');
         s.push_str(&format_type::format_type_be(typid)?);
@@ -484,7 +482,11 @@ fn tuple_to_stringinfo(
         } else if typisvarlena && varatt_is_external_ondisk(origval) {
             s.push_str("unchanged-toast-datum");
         } else if !typisvarlena {
-            print_literal(s, typid, &oid_output_function_call(mcx, typoutput, origval)?);
+            print_literal(
+                s,
+                typid,
+                &oid_output_function_call(mcx, typoutput, origval)?,
+            );
         } else {
             let p = origval.as_usize() as *const u8;
             // SAFETY: a live varlena readable through its full VARSIZE_ANY.
@@ -524,11 +526,9 @@ fn pg_decode_change(
     OutputPluginPrepareWrite(opc, true)?;
 
     opc.out.push_str("table ");
-    let nspname = lsyscache::get_namespace_name(
-        mcx,
-        lsyscache::get_rel_namespace(relation.rd_id)?,
-    )?
-    .expect("relation namespace exists");
+    let nspname =
+        lsyscache::get_namespace_name(mcx, lsyscache::get_rel_namespace(relation.rd_id)?)?
+            .expect("relation namespace exists");
     // class_form->relrewrite ? get_rel_name(class_form->relrewrite) :
     // NameStr(class_form->relname) (test_decoding.c:633-635): a change on the
     // transient rewrite heap is reported under the rewritten table's name.
@@ -540,11 +540,10 @@ fn pg_decode_change(
     } else {
         String::from_utf8_lossy(class_form.relname.name_str()).into_owned()
     };
-    opc.out
-        .push_str(&ruleutils::quote_qualified_identifier(
-            Some(nspname.as_str()),
-            &relname,
-        ));
+    opc.out.push_str(&ruleutils::quote_qualified_identifier(
+        Some(nspname.as_str()),
+        &relname,
+    ));
     opc.out.push(':');
 
     match &change.data {
@@ -614,11 +613,10 @@ fn pg_decode_truncate(
         let nspname = lsyscache::get_namespace_name(mcx, rel.rd_rel.relnamespace)?
             .expect("relation namespace exists");
         let relname = String::from_utf8_lossy(rel.rd_rel.relname.name_str()).into_owned();
-        opc.out
-            .push_str(&ruleutils::quote_qualified_identifier(
-                Some(nspname.as_str()),
-                &relname,
-            ));
+        opc.out.push_str(&ruleutils::quote_qualified_identifier(
+            Some(nspname.as_str()),
+            &relname,
+        ));
     }
 
     opc.out.push_str(": TRUNCATE:");
@@ -669,7 +667,11 @@ fn pg_decode_message(
     // test_decoding.c:775: the prefix ("%s") and the content
     // (appendBinaryStringInfo) are emitted byte-for-byte.
     OutputPluginPrepareWrite(opc, true)?;
-    let _ = write!(opc.out, "message: transactional: {} prefix: ", transactional as i32);
+    let _ = write!(
+        opc.out,
+        "message: transactional: {} prefix: ",
+        transactional as i32
+    );
     opc.out.push_bytes(prefix);
     let _ = write!(opc.out, ", sz: {} content:", message.len());
     opc.out.push_bytes(message);
@@ -816,11 +818,7 @@ fn pg_decode_stream_prepare(
             rb.txn(txn).xid
         );
     } else {
-        let _ = write!(
-            opc.out,
-            "preparing streamed transaction {}",
-            qgid
-        );
+        let _ = write!(opc.out, "preparing streamed transaction {}", qgid);
     }
     if data.include_timestamp {
         let ts = timestamptz_str(rb.txn(txn).xact_time)?;
@@ -850,7 +848,11 @@ fn pg_decode_stream_commit(
     }
     OutputPluginPrepareWrite(opc, true)?;
     if data.include_xids {
-        let _ = write!(opc.out, "committing streamed transaction TXN {}", rb.txn(txn).xid);
+        let _ = write!(
+            opc.out,
+            "committing streamed transaction TXN {}",
+            rb.txn(txn).xid
+        );
     } else {
         opc.out.push_str("committing streamed transaction");
     }
@@ -911,7 +913,11 @@ fn pg_decode_stream_message(
     }
 
     OutputPluginPrepareWrite(opc, true)?;
-    let _ = write!(opc.out, "streaming message: transactional: {} prefix: ", transactional as i32);
+    let _ = write!(
+        opc.out,
+        "streaming message: transactional: {} prefix: ",
+        transactional as i32
+    );
     opc.out.push_bytes(prefix);
     if transactional {
         // The message content is not output: it may already be gone.
@@ -956,13 +962,7 @@ fn lookup(function: &str) -> Option<types_fmgr::PGFunction> {
     }
 }
 
-pub fn init_seams() {
-    dfmgr::register_builtin_library(dfmgr::BuiltinLibraryEntry {
-        name: LIBRARY,
-        lookup,
-        pg_init: None,
-    });
-}
+dfmgr::builtin_library_seams!();
 
 #[cfg(test)]
 mod tests {
@@ -979,7 +979,10 @@ mod tests {
         adt_datetime::set_date_style(adt_datetime::USE_SQL_DATES);
         adt_datetime::set_date_order(adt_datetime::DATEORDER_DMY);
         let ts = adt_timestamp::timestamptz_in("2026-09-13 13:56:58.105229+00", -1, None).unwrap();
-        assert_eq!(timestamptz_str(ts).unwrap(), "2026-09-13 13:56:58.105229+00");
+        assert_eq!(
+            timestamptz_str(ts).unwrap(),
+            "2026-09-13 13:56:58.105229+00"
+        );
         adt_datetime::set_date_style(adt_datetime::USE_ISO_DATES);
     }
 

@@ -1,4 +1,6 @@
-use crate::common::{copy_special_str, log10_pow2, log10_pow5, pow5bits, DIGIT_TABLE, STRICTLY_SHORTEST};
+use crate::common::{
+    copy_special_str, log10_pow2, log10_pow5, pow5bits, DIGIT_TABLE, STRICTLY_SHORTEST,
+};
 
 const FLOAT_MANTISSA_BITS: u32 = 23;
 const FLOAT_EXPONENT_BITS: u32 = 8;
@@ -193,7 +195,11 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
         m2 = (1u32 << FLOAT_MANTISSA_BITS) | ieee_mantissa;
     }
 
-    let accept_bounds = if STRICTLY_SHORTEST { (m2 & 1) == 0 } else { false };
+    let accept_bounds = if STRICTLY_SHORTEST {
+        (m2 & 1) == 0
+    } else {
+        false
+    };
 
     let mv = 4 * m2;
     let mp = 4 * m2 + 2;
@@ -225,7 +231,7 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
         }
         if q <= 9 {
             // At most one of mp, mv, mm can be a multiple of 5.
-            if mv.is_multiple_of( 5) {
+            if mv.is_multiple_of(5) {
                 vr_is_trailing_zeros = multiple_of_power_of5(mv, q);
             } else if accept_bounds {
                 vm_is_trailing_zeros = multiple_of_power_of5(mm, q);
@@ -262,9 +268,9 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
     }
 
     let mut removed: u32 = 0;
-    let output: u32;
+    
 
-    if vm_is_trailing_zeros || vr_is_trailing_zeros {
+    let output: u32 = if vm_is_trailing_zeros || vr_is_trailing_zeros {
         // General case (~4.0%).
         while vp / 10 > vm / 10 {
             vm_is_trailing_zeros &= vm - (vm / 10) * 10 == 0;
@@ -276,7 +282,7 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
             removed += 1;
         }
         if vm_is_trailing_zeros {
-            while vm.is_multiple_of( 10) {
+            while vm.is_multiple_of(10) {
                 vr_is_trailing_zeros &= last_removed_digit == 0;
                 last_removed_digit = (vr % 10) as u8;
                 vr /= 10;
@@ -285,13 +291,13 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
                 removed += 1;
             }
         }
-        if vr_is_trailing_zeros && last_removed_digit == 5 && vr.is_multiple_of( 2) {
+        if vr_is_trailing_zeros && last_removed_digit == 5 && vr.is_multiple_of(2) {
             // Round even if the exact number is .....50..0.
             last_removed_digit = 4;
         }
-        output = vr
+        vr
             + ((vr == vm && (!accept_bounds || !vm_is_trailing_zeros)) || last_removed_digit >= 5)
-                as u32;
+                as u32
     } else {
         // Common case (~96.0%).
         while vp / 10 > vm / 10 {
@@ -301,8 +307,8 @@ fn f2d(ieee_mantissa: u32, ieee_exponent: u32) -> FloatingDecimal32 {
             vm /= 10;
             removed += 1;
         }
-        output = vr + (vr == vm || last_removed_digit >= 5) as u32;
-    }
+        vr + (vr == vm || last_removed_digit >= 5) as u32
+    };
 
     FloatingDecimal32 {
         exponent: e10 + removed as i32,
@@ -392,7 +398,7 @@ fn to_chars(v: FloatingDecimal32, sign: bool, result: &mut [u8]) -> i32 {
     }
 
     // Fixed-point thresholds chosen to match printf defaults.
-    if ( -4.. 6).contains(&exp) {
+    if (-4..6).contains(&exp) {
         return to_chars_f(v, olength, &mut result[index as usize..]) + sign as i32;
     }
 

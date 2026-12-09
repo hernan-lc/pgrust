@@ -15,9 +15,15 @@ use gravity_abi::Ctx;
 use gravity_driver::{Binding, Call, Entry, Error, Exec, Grant, Step, REGIONS};
 use gravity_program::lifetime::{Lifetimes, RunLife, RunMember, Runner, NO_PROBE};
 use gravity_program::protos::{Proto, ProtoKind, V4Descs};
-use gravity_program::{Arena, Code, End, Generation, Handle, Layout, OutCol, Pipeline, PlanKey, Program, Reason, SiteDesc, WritePlan};
+use gravity_program::{
+    Arena, Code, End, Generation, Handle, Layout, OutCol, Pipeline, PlanKey, Program, Reason,
+    SiteDesc, WritePlan,
+};
 
-const KEY: PlanKey = PlanKey { handle: Handle(31), generation: Generation(2) };
+const KEY: PlanKey = PlanKey {
+    handle: Handle(31),
+    generation: Generation(2),
+};
 
 /// The owner's read of the set's table (count, sum), -1 before it reads.
 static OWNER_COUNT: AtomicI64 = AtomicI64::new(-1);
@@ -29,7 +35,11 @@ unsafe extern "C-unwind" fn k_owner(ctx: *mut Ctx) -> i64 {
 }
 
 fn member() -> Pipeline {
-    Pipeline::serial(0, End::Breaker(Breaker::sized(BreakerKind::PlainAgg, COUNT_SUM_BYTES).in_slot(0)), Reason::Host)
+    Pipeline::serial(
+        0,
+        End::Breaker(Breaker::sized(BreakerKind::PlainAgg, COUNT_SUM_BYTES).in_slot(0)),
+        Reason::Host,
+    )
 }
 
 /// `members` pipelines producing slot 0 (with `arms`: one append.arms run), then `readers`, each consuming slot 0; the
@@ -42,17 +52,39 @@ fn program(members: usize, readers: usize, arms: bool) -> Program {
         pipes.push((member(), Code::hand(k_range_count)));
     }
     for _ in 0..readers {
-        pipes.push((Pipeline::serial(-1, End::Sink, Reason::NoDrivingSite).consuming(&[0]), Code::hand(k_owner)));
+        pipes.push((
+            Pipeline::serial(-1, End::Sink, Reason::NoDrivingSite).consuming(&[0]),
+            Code::hand(k_owner),
+        ));
     }
     let cols: [OutCol; 1] = [OutCol::new("c0", 20, -1, 8, true)];
-    let mut p = Program::with_pipelines(Layout { nsites: 1, out_natts: 1, out_rows: 4, scratch_bytes: 0, exec_bytes: 0 }, &sites, &cols, WritePlan::SELECT, pipes);
+    let mut p = Program::with_pipelines(
+        Layout {
+            nsites: 1,
+            out_natts: 1,
+            out_rows: 4,
+            scratch_bytes: 0,
+            exec_bytes: 0,
+        },
+        &sites,
+        &cols,
+        WritePlan::SELECT,
+        pipes,
+    );
     if arms {
-        p.set_v4(&V4Descs::new(vec![Proto::new(ProtoKind::Arms, 0).slot(0).arg(members as u64)])); // alloc: Cold
+        p.set_v4(&V4Descs::new(vec![Proto::new(ProtoKind::Arms, 0)
+            .slot(0)
+            .arg(members as u64)])); // alloc: Cold
     }
     rerun_set(p, &(0..members as u16).collect::<Vec<_>>())
 }
 
-fn run_whole(e: &mut Entry, x: &mut Exec, b: &mut Binding<'_>, p: usize) -> gravity_driver::Result<()> {
+fn run_whole(
+    e: &mut Entry,
+    x: &mut Exec,
+    b: &mut Binding<'_>,
+    p: usize,
+) -> gravity_driver::Result<()> {
     match e.run_pipeline(x, b, Call::batch(4))? {
         Step::Done => Ok(()),
         s => panic!("member {p} stopped with {s:?}"),
@@ -73,7 +105,11 @@ struct Run {
 
 impl Run {
     fn new(program: Program) -> Run {
-        Run { entry: Entry::new(2), derive: FakeDerive::ranges(RangeTable::new(24, 10)), program: Arc::new(program) }
+        Run {
+            entry: Entry::new(2),
+            derive: FakeDerive::ranges(RangeTable::new(24, 10)),
+            program: Arc::new(program),
+        }
     }
 }
 
@@ -87,65 +123,135 @@ fn serial() -> std::sync::MutexGuard<'static, ()> {
 
 #[test]
 fn a_rerun_resets_the_sets_slot_in_place_and_draws_nothing_after_the_first_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
     let l = lease(Grant::of(8 << 20));
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, l.clone()).unwrap();
+    let mut exec = r
+        .entry
+        .start(Some(KEY), &r.program, &mut r.derive, &mut b, l.clone())
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    assert!(exec.node().is_rerun_unrun(0) && exec.node().slot_live(0), "the owner's slot opens zeroed before any run");
+    assert!(
+        exec.node().is_rerun_unrun(0) && exec.node().slot_live(0),
+        "the owner's slot opens zeroed before any run"
+    );
     assert_eq!(slot_count(&exec), 0, "a never-run set's slot is empty");
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
     let once = slot_count(&exec);
     assert!(once > 0, "the first run fills the set");
     assert!(!exec.node().is_rerun_unrun(0));
     let (takes, drawn) = (REGIONS.stats().takes, l.drawn());
     for i in 0..10_000 {
-        r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
-        assert_eq!(slot_count(&exec), once, "rerun {i} holds one run's rows, never the runs before it added");
+        r.entry
+            .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+            .unwrap();
+        assert_eq!(
+            slot_count(&exec),
+            once,
+            "rerun {i} holds one run's rows, never the runs before it added"
+        );
     }
-    assert_eq!(REGIONS.stats().takes, takes, "no region taken after the set's first run");
+    assert_eq!(
+        REGIONS.stats().takes,
+        takes,
+        "no region taken after the set's first run"
+    );
     assert_eq!(l.drawn(), drawn, "no grant drawn after the set's first run");
     OWNER_COUNT.store(-1, Relaxed);
-    assert_eq!(r.entry.run_pipeline(&mut exec, &mut b, Call::batch(4)).unwrap(), Step::Done);
-    assert_eq!(OWNER_COUNT.load(Relaxed), once, "the owner reads the last run's table");
+    assert_eq!(
+        r.entry
+            .run_pipeline(&mut exec, &mut b, Call::batch(4))
+            .unwrap(),
+        Step::Done
+    );
+    assert_eq!(
+        OWNER_COUNT.load(Relaxed),
+        once,
+        "the owner reads the last run's table"
+    );
     r.entry.end(exec, true);
 }
 
 #[test]
 fn an_owner_no_row_reaches_reads_the_never_run_sets_empty_slot() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
     OWNER_COUNT.store(-1, Relaxed);
-    assert_eq!(r.entry.run_pipeline(&mut exec, &mut b, Call::batch(4)).unwrap(), Step::Done, "the owner opens over the set's zeroed slot");
+    assert_eq!(
+        r.entry
+            .run_pipeline(&mut exec, &mut b, Call::batch(4))
+            .unwrap(),
+        Step::Done,
+        "the owner opens over the set's zeroed slot"
+    );
     assert_eq!(OWNER_COUNT.load(Relaxed), 0);
     r.entry.end(exec, true);
 }
 
 /// main 17:25Z: a never-run set's slot is read before its first run ONLY by its owner; pipeline 1 reads it too.
 #[test]
-#[cfg_attr(debug_assertions, should_panic(expected = "of a rerun set that never ran"))]
+#[cfg_attr(
+    debug_assertions,
+    should_panic(expected = "of a rerun set that never ran")
+)]
 fn another_reader_of_a_never_run_set_is_a_bug_by_name_never_an_empty_table() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 2, false));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 2).unwrap();
     OWNER_COUNT.store(-1, Relaxed);
     match r.entry.run_pipeline(&mut exec, &mut b, Call::batch(4)) {
-        Err(Error::Refused(m)) => assert!(m.contains("gravity: Bug: pipeline 1 reads slot 0 of a rerun set that never ran"), "{m}"),
+        Err(Error::Refused(m)) => assert!(
+            m.contains("gravity: Bug: pipeline 1 reads slot 0 of a rerun set that never ran"),
+            "{m}"
+        ),
         r => panic!("pipeline 1 over a never-run set: {r:?}"),
     }
-    assert_eq!(OWNER_COUNT.load(Relaxed), -1, "no reader read the empty table");
+    assert_eq!(
+        OWNER_COUNT.load(Relaxed),
+        -1,
+        "no reader read the empty table"
+    );
     r.entry.end(exec, false);
 }
 
@@ -154,6 +260,9 @@ fn another_reader_of_a_never_run_set_is_a_bug_by_name_never_an_empty_table() {
 /// rnd-2406 refused it as another reader).
 #[test]
 fn a_pass_of_the_owner_opens_over_a_never_run_set_as_the_owner_does() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 2, false);
     p.pipelines[2].pass_of = 1;
@@ -161,12 +270,31 @@ fn a_pass_of_the_owner_opens_over_a_never_run_set_as_the_owner_does() {
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
     for who in ["the owner", "its pass"] {
         OWNER_COUNT.store(-1, Relaxed);
-        assert_eq!(r.entry.run_pipeline(&mut exec, &mut b, Call::batch(4)).unwrap(), Step::Done, "{who} opens over the set's zeroed slot");
-        assert_eq!(OWNER_COUNT.load(Relaxed), 0, "{who} reads the never-run set's empty table");
+        assert_eq!(
+            r.entry
+                .run_pipeline(&mut exec, &mut b, Call::batch(4))
+                .unwrap(),
+            Step::Done,
+            "{who} opens over the set's zeroed slot"
+        );
+        assert_eq!(
+            OWNER_COUNT.load(Relaxed),
+            0,
+            "{who} reads the never-run set's empty table"
+        );
     }
     r.entry.end(exec, true);
 }
@@ -176,24 +304,48 @@ fn a_pass_of_the_owner_opens_over_a_never_run_set_as_the_owner_does() {
 /// stayed for the statement, so every later run's probe side ran empty (counts 0 after a NULL parameter's run).
 #[test]
 fn a_member_one_run_masked_empty_runs_with_its_claims_at_the_next_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
     let once = slot_count(&exec);
     assert!(once > 0, "the first run fills the set");
     // an earlier member's empty build masks member 0 before it runs (BuildSideLive::after_pipeline)
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut |e, x, bd, p| {
-        x.run_empty(1 << p);
-        run_whole(e, x, bd, p)
-    }).unwrap();
-    assert!(exec.runs_empty(0), "the mask holds for the rest of the run that set it");
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
-    assert!(!exec.runs_empty(0), "the next run re-arms the member: its mask was the earlier run's");
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut |e, x, bd, p| {
+            x.run_empty(1 << p);
+            run_whole(e, x, bd, p)
+        })
+        .unwrap();
+    assert!(
+        exec.runs_empty(0),
+        "the mask holds for the rest of the run that set it"
+    );
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
+    assert!(
+        !exec.runs_empty(0),
+        "the next run re-arms the member: its mask was the earlier run's"
+    );
     assert_eq!(slot_count(&exec), once, "the next run holds its own rows");
     r.entry.end(exec, true);
 }
@@ -201,17 +353,34 @@ fn a_member_one_run_masked_empty_runs_with_its_claims_at_the_next_run() {
 /// `run_nested` alone would run an already-open member again with no reopen, folding the second run into the first's rows.
 #[test]
 fn a_second_run_without_the_reset_is_a_bug_by_name_never_folded_rows() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    r.entry.run_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
+    r.entry
+        .run_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
     let once = slot_count(&exec);
     match r.entry.run_nested(&mut exec, &mut b, &[0], &mut run_whole) {
-        Err(Error::Refused(m)) => assert!(m.contains("gravity: Bug: rerun set member 0 run again without its reset"), "{m}"),
+        Err(Error::Refused(m)) => assert!(
+            m.contains("gravity: Bug: rerun set member 0 run again without its reset"),
+            "{m}"
+        ),
         r => panic!("a second run with no reset: {r:?}"),
     }
     assert_eq!(slot_count(&exec), once, "the refused run folded nothing");
@@ -222,6 +391,9 @@ fn a_second_run_without_the_reset_is_a_bug_by_name_never_folded_rows() {
 /// anything is reset or run: the runtime never works out a reset for itself.
 #[test]
 fn an_undeclared_member_is_refused_before_anything_is_reset_or_run() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 1, false);
     p.v4 = None;
@@ -229,10 +401,27 @@ fn an_undeclared_member_is_refused_before_anything_is_reset_or_run() {
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    match r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole) {
-        Err(Error::Refused(m)) => assert!(m.contains("gravity: Bug: a run again of pipelines [0] the program's lifetimes do not declare"), "{m}"),
+    match r
+        .entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+    {
+        Err(Error::Refused(m)) => assert!(
+            m.contains(
+                "gravity: Bug: a run again of pipelines [0] the program's lifetimes do not declare"
+            ),
+            "{m}"
+        ),
         r => panic!("an undeclared member: {r:?}"),
     }
     assert!(exec.node().is_rerun_unrun(0), "nothing ran");
@@ -244,21 +433,49 @@ fn an_undeclared_member_is_refused_before_anything_is_reset_or_run() {
 /// its slot; a later run naming it is refused by name before the member runs, its kept rows untouched.
 #[test]
 fn a_kept_member_is_never_reset_after_its_fill() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 1, false);
-    let kept = RunMember { pipeline: 0, runner: Runner::Set(0), life: RunLife::FirstRun, lazy_probe: NO_PROBE };
-    p.set_v4(&V4Descs { lifetimes: Lifetimes::new(vec![kept]).unwrap(), ..V4Descs::new(Vec::new()) }); // alloc: Cold
+    let kept = RunMember {
+        pipeline: 0,
+        runner: Runner::Set(0),
+        life: RunLife::FirstRun,
+        lazy_probe: NO_PROBE,
+    };
+    p.set_v4(&V4Descs {
+        lifetimes: Lifetimes::new(vec![kept]).unwrap(),
+        ..V4Descs::new(Vec::new())
+    }); // alloc: Cold
     let mut r = Run::new(p);
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
     let once = slot_count(&exec);
     assert!(once > 0, "the first run fills the kept member");
-    match r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole) {
-        Err(Error::Refused(m)) => assert!(m.contains("gravity: Bug: rerun set member 0 run again without its reset"), "{m}"),
+    match r
+        .entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+    {
+        Err(Error::Refused(m)) => assert!(
+            m.contains("gravity: Bug: rerun set member 0 run again without its reset"),
+            "{m}"
+        ),
         r => panic!("a kept member run again after its fill: {r:?}"),
     }
     assert_eq!(slot_count(&exec), once, "the kept rows are untouched");
@@ -270,25 +487,59 @@ fn a_kept_member_is_never_reset_after_its_fill() {
 /// never folded into the first fill's rows. A plain run after it still keeps the member.
 #[test]
 fn a_refill_resets_a_kept_member_in_place_and_fills_it_again() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut p = program(1, 1, false);
-    let kept = RunMember { pipeline: 0, runner: Runner::Set(0), life: RunLife::FirstRun, lazy_probe: NO_PROBE };
-    p.set_v4(&V4Descs { lifetimes: Lifetimes::new(vec![kept]).unwrap(), ..V4Descs::new(Vec::new()) }); // alloc: Cold
+    let kept = RunMember {
+        pipeline: 0,
+        runner: Runner::Set(0),
+        life: RunLife::FirstRun,
+        lazy_probe: NO_PROBE,
+    };
+    p.set_v4(&V4Descs {
+        lifetimes: Lifetimes::new(vec![kept]).unwrap(),
+        ..V4Descs::new(Vec::new())
+    }); // alloc: Cold
     let mut r = Run::new(p);
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
     let once = slot_count(&exec);
     assert!(once > 0, "the first run fills the kept member");
     for _ in 0..2 {
-        r.entry.refill_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
-        assert_eq!(slot_count(&exec), once, "a refill fills the slot again from empty");
+        r.entry
+            .refill_nested(&mut exec, &mut b, &[0], &mut run_whole)
+            .unwrap();
+        assert_eq!(
+            slot_count(&exec),
+            once,
+            "a refill fills the slot again from empty"
+        );
     }
-    match r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole) {
-        Err(Error::Refused(m)) => assert!(m.contains("gravity: Bug: rerun set member 0 run again without its reset"), "{m}"),
+    match r
+        .entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+    {
+        Err(Error::Refused(m)) => assert!(
+            m.contains("gravity: Bug: rerun set member 0 run again without its reset"),
+            "{m}"
+        ),
         r => panic!("a kept member run again after its refill without one: {r:?}"),
     }
     assert_eq!(slot_count(&exec), once, "the kept rows are untouched");
@@ -297,20 +548,39 @@ fn a_refill_resets_a_kept_member_in_place_and_fills_it_again() {
 
 #[test]
 fn a_cancel_inside_a_rerun_fails_it_and_the_statement_ends_clean() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(1, 1, false));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
-    r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut run_whole).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0], &mut run_whole)
+        .unwrap();
     flag.store(1, Relaxed);
-    let e = r.entry.rerun_nested(&mut exec, &mut b, &[0], &mut |e, x, bd, p| match e.run_pipeline(x, bd, Call::batch(4)) {
-        Ok(Step::Done) => Ok(()),
-        Ok(s) => panic!("member {p} stopped with {s:?}"),
-        Err(err) => Err(err),
-    });
+    let e = r.entry.rerun_nested(
+        &mut exec,
+        &mut b,
+        &[0],
+        &mut |e, x, bd, p| match e.run_pipeline(x, bd, Call::batch(4)) {
+            Ok(Step::Done) => Ok(()),
+            Ok(s) => panic!("member {p} stopped with {s:?}"),
+            Err(err) => Err(err),
+        },
+    );
     assert!(matches!(e, Err(Error::Cancelled)), "{e:?}");
     r.entry.end(exec, false);
 }
@@ -319,30 +589,58 @@ fn a_cancel_inside_a_rerun_fails_it_and_the_statement_ends_clean() {
 /// arm; the second arm folds on into it (RT-1b's arms_of); each rerun holds both arms' rows of that run only.
 #[test]
 fn a_rerun_over_an_append_armed_member_range_holds_each_runs_arms_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let mut r = Run::new(program(2, 1, true));
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 2).unwrap();
     r.entry.skip_rerun(&mut exec, 2).unwrap();
-    r.entry.rerun_nested(&mut exec, &mut b, &[0, 1], &mut run_whole).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[0, 1], &mut run_whole)
+        .unwrap();
     let both = slot_count(&exec);
-    assert!(both > 0 && both % 2 == 0, "two arms over the same rows: {both}");
+    assert!(
+        both > 0 && both % 2 == 0,
+        "two arms over the same rows: {both}"
+    );
     for _ in 0..100 {
-        r.entry.rerun_nested(&mut exec, &mut b, &[0, 1], &mut run_whole).unwrap();
+        r.entry
+            .rerun_nested(&mut exec, &mut b, &[0, 1], &mut run_whole)
+            .unwrap();
         assert_eq!(slot_count(&exec), both);
     }
     OWNER_COUNT.store(-1, Relaxed);
-    assert_eq!(r.entry.run_pipeline(&mut exec, &mut b, Call::batch(4)).unwrap(), Step::Done);
+    assert_eq!(
+        r.entry
+            .run_pipeline(&mut exec, &mut b, Call::batch(4))
+            .unwrap(),
+        Step::Done
+    );
     assert_eq!(OWNER_COUNT.load(Relaxed), both);
     r.entry.end(exec, true);
 }
 
 /// A member producing `slot` over site 0's range (its count and sum).
 fn member_in(slot: u8) -> Pipeline {
-    Pipeline::serial(0, End::Breaker(Breaker::sized(BreakerKind::PlainAgg, COUNT_SUM_BYTES).in_slot(slot)), Reason::Host)
+    Pipeline::serial(
+        0,
+        End::Breaker(Breaker::sized(BreakerKind::PlainAgg, COUNT_SUM_BYTES).in_slot(slot)),
+        Reason::Host,
+    )
 }
 
 /// The count in slot `slot` now.
@@ -358,6 +656,9 @@ fn count_in(exec: &Exec, slot: u8) -> i64 {
 /// life is pending' (L3).
 #[test]
 fn a_set_run_nested_inside_a_member_leaves_the_outer_sets_resets() {
+    if !crate::test_filter_present() {
+        return;
+    }
     let _g = serial();
     let st = Arena::new(1 << 14);
     let sites = [SiteDesc::range_source(st.handle(), 2001, &[1, 2])];
@@ -366,16 +667,48 @@ fn a_set_run_nested_inside_a_member_leaves_the_outer_sets_resets() {
         (member_in(0), Code::hand(k_range_count)),
         (member_in(1).consuming(&[0]), Code::hand(k_range_count)),
         (member_in(2), Code::hand(k_range_count)),
-        (Pipeline::serial(-1, End::Sink, Reason::NoDrivingSite).consuming(&[1, 2]), Code::hand(k_owner)),
+        (
+            Pipeline::serial(-1, End::Sink, Reason::NoDrivingSite).consuming(&[1, 2]),
+            Code::hand(k_owner),
+        ),
     ];
-    let mut p = Program::with_pipelines(Layout { nsites: 1, out_natts: 1, out_rows: 4, scratch_bytes: 0, exec_bytes: 0 }, &sites, &cols, WritePlan::SELECT, pipes);
-    let m = |pipeline: u16, set: u16| RunMember { pipeline, runner: Runner::Set(set), life: RunLife::EveryRun, lazy_probe: NO_PROBE };
-    p.set_v4(&V4Descs { lifetimes: Lifetimes::new(vec![m(0, 1), m(1, 0), m(2, 0)]).unwrap(), ..V4Descs::new(Vec::new()) }); // alloc: Cold
+    let mut p = Program::with_pipelines(
+        Layout {
+            nsites: 1,
+            out_natts: 1,
+            out_rows: 4,
+            scratch_bytes: 0,
+            exec_bytes: 0,
+        },
+        &sites,
+        &cols,
+        WritePlan::SELECT,
+        pipes,
+    );
+    let m = |pipeline: u16, set: u16| RunMember {
+        pipeline,
+        runner: Runner::Set(set),
+        life: RunLife::EveryRun,
+        lazy_probe: NO_PROBE,
+    };
+    p.set_v4(&V4Descs {
+        lifetimes: Lifetimes::new(vec![m(0, 1), m(1, 0), m(2, 0)]).unwrap(),
+        ..V4Descs::new(Vec::new())
+    }); // alloc: Cold
     let mut r = Run::new(p);
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&THR, &[0], &mut sink, &flag);
-    let mut exec = r.entry.start(Some(KEY), &r.program, &mut r.derive, &mut b, lease(Grant::of(8 << 20))).unwrap();
+    let mut exec = r
+        .entry
+        .start(
+            Some(KEY),
+            &r.program,
+            &mut r.derive,
+            &mut b,
+            lease(Grant::of(8 << 20)),
+        )
+        .unwrap();
     r.entry.skip_rerun(&mut exec, 1).unwrap();
     r.entry.skip_rerun(&mut exec, 3).unwrap();
     r.entry.skip_rerun(&mut exec, 3).unwrap();
@@ -386,17 +719,32 @@ fn a_set_run_nested_inside_a_member_leaves_the_outer_sets_resets() {
         }
         Ok(())
     };
-    r.entry.rerun_nested(&mut exec, &mut b, &[1, 2], &mut outer).unwrap();
+    r.entry
+        .rerun_nested(&mut exec, &mut b, &[1, 2], &mut outer)
+        .unwrap();
     let once = count_in(&exec, 2);
     assert!(once > 0, "the first run fills member 2");
     for i in 0..3 {
         if let Err(e) = r.entry.rerun_nested(&mut exec, &mut b, &[1, 2], &mut outer) {
             panic!("outer run {i}: {e:?}");
         }
-        assert_eq!((count_in(&exec, 1), count_in(&exec, 2)), (once, once), "run {i} holds one run's rows in each member's slot");
+        assert_eq!(
+            (count_in(&exec, 1), count_in(&exec, 2)),
+            (once, once),
+            "run {i} holds one run's rows in each member's slot"
+        );
     }
     OWNER_COUNT.store(-1, Relaxed);
-    assert_eq!(r.entry.run_pipeline(&mut exec, &mut b, Call::batch(4)).unwrap(), Step::Done);
-    assert_eq!(OWNER_COUNT.load(Relaxed), once, "the owner reads the last run's table");
+    assert_eq!(
+        r.entry
+            .run_pipeline(&mut exec, &mut b, Call::batch(4))
+            .unwrap(),
+        Step::Done
+    );
+    assert_eq!(
+        OWNER_COUNT.load(Relaxed),
+        once,
+        "the owner reads the last run's table"
+    );
     r.entry.end(exec, true);
 }

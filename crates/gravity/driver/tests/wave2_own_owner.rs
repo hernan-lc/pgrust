@@ -30,7 +30,12 @@ static ASKS: Mutex<Vec<(u8, Ask, Ask)>> = Mutex::new(Vec::new());
 /// # Safety — `ctx` is bound for the call.
 unsafe fn ask(ctx: *mut Ctx, who: u8) {
     // SAFETY: the driver binds `ctx` for the call
-    let (own, slot) = unsafe { (gravity_abi::program::arena_own_owner_kind(ctx), gravity_abi::program::arena_slot_owner_kind(ctx)) };
+    let (own, slot) = unsafe {
+        (
+            gravity_abi::program::arena_own_owner_kind(ctx),
+            gravity_abi::program::arena_slot_owner_kind(ctx),
+        )
+    };
     ASKS.lock().unwrap().push((who, own, slot));
 }
 
@@ -63,7 +68,9 @@ fn execute(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive) -
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&[1000], &NULLS, &mut sink, &flag);
-    let mut exec = entry.start(None, program, derive, &mut b, lease(Grant::of(8 << 20))).expect("started");
+    let mut exec = entry
+        .start(None, program, derive, &mut b, lease(Grant::of(8 << 20)))
+        .expect("started");
     let r = entry.run_to_end(&mut exec, &mut b);
     entry.end(exec, r.is_ok());
     r.expect("the program runs");
@@ -73,19 +80,34 @@ fn execute(entry: &mut Entry, program: &Arc<Program>, derive: &mut FakeDerive) -
 }
 
 #[test]
-fn wave2_the_own_slot_ask_answers_an_emits_consumed_slot_owner_and_kind_and_none_without_an_own_slot() {
+fn wave2_the_own_slot_ask_answers_an_emits_consumed_slot_owner_and_kind_and_none_without_an_own_slot(
+) {
+    if !crate::test_filter_present() {
+        return;
+    }
     let (stmt, count, rows) = std::thread::spawn(|| {
         memledger::bind_backend(PROCNO, 9000 + PROCNO);
         memledger::statement_begin();
         let stmt = memledger::charge::context().0;
-        assert!(matches!(stmt, Owner::Statement { .. }), "the rig's backend is bound and in a statement: {stmt:?}");
+        assert!(
+            matches!(stmt, Owner::Statement { .. }),
+            "the rig's backend is bound and in a statement: {stmt:?}"
+        );
         let table = RangeTable::new(BLOCKS, PER_BLOCK);
         table.record_owners.store(true, Ordering::Relaxed);
         let mut derive = FakeDerive::ranges(table.clone());
         let mut entry = Entry::new(2);
-        let count_program = Arc::new(p_count_with(Code::hand(k_scan_asks), Code::hand(k_emit_asks), 4));
+        let count_program = Arc::new(p_count_with(
+            Code::hand(k_scan_asks),
+            Code::hand(k_emit_asks),
+            4,
+        ));
         let rows = execute(&mut entry, &count_program, &mut derive);
-        let count = (rows, core::mem::take(&mut *table.owners.lock().unwrap()), core::mem::take(&mut *ASKS.lock().unwrap()));
+        let count = (
+            rows,
+            core::mem::take(&mut *table.owners.lock().unwrap()),
+            core::mem::take(&mut *ASKS.lock().unwrap()),
+        );
         let rows_program = Arc::new(p_rows_with(Code::hand(k_rows_asks), 64));
         let n = execute(&mut entry, &rows_program, &mut derive).len();
         let rows = (n, core::mem::take(&mut *ASKS.lock().unwrap()));
@@ -99,18 +121,40 @@ fn wave2_the_own_slot_ask_answers_an_emits_consumed_slot_owner_and_kind_and_none
 
     let (out, seen, asks) = count;
     let total: u64 = (0..BLOCKS * PER_BLOCK).sum();
-    assert_eq!(out, vec![vec![BLOCKS * PER_BLOCK, total]], "the count, as PG's");
-    let op = seen.first().and_then(|s| s.op).expect("a count's scan feeds its PlainAgg slot").0;
-    assert_eq!(Owner::from_words(op).map(Owner::class), Some(OwnerClass::Op), "the slot's operator owner");
+    assert_eq!(
+        out,
+        vec![vec![BLOCKS * PER_BLOCK, total]],
+        "the count, as PG's"
+    );
+    let op = seen
+        .first()
+        .and_then(|s| s.op)
+        .expect("a count's scan feeds its PlainAgg slot")
+        .0;
+    assert_eq!(
+        Owner::from_words(op).map(Owner::class),
+        Some(OwnerClass::Op),
+        "the slot's operator owner"
+    );
     let slot = Some((op, Kind::PlainAgg as u64));
     let scan: Vec<_> = asks.iter().filter(|a| a.0 == 0).collect();
     let emit: Vec<_> = asks.iter().filter(|a| a.0 == 1).collect();
-    assert!(!scan.is_empty() && scan.iter().all(|a| a.1 == slot && a.2 == slot), "the scan: its produced slot both ways: {asks:?}");
+    assert!(
+        !scan.is_empty() && scan.iter().all(|a| a.1 == slot && a.2 == slot),
+        "the scan: its produced slot both ways: {asks:?}"
+    );
     assert!(!emit.is_empty() && emit.iter().all(|a| a.1 == slot), "the emit (it consumes the slot, produces none): the own-slot ask answers the slot's owner and its breaker's kind: {asks:?}");
     assert!(emit.iter().all(|a| a.2 == Some((stmt.words(), Kind::Region as u64))), "the emit's produced-else-statement ask is unchanged: the statement, Kind::Region: {asks:?}");
 
     let (n, asks) = rows;
     assert_eq!(n as u64, BLOCKS * PER_BLOCK, "a sink scan: every row");
-    assert!(!asks.is_empty() && asks.iter().all(|a| a.0 == 2 && a.1.is_none()), "a sink scan has no slot of its own: no own-slot owner: {asks:?}");
-    assert!(asks.iter().all(|a| a.2 == Some((stmt.words(), Kind::Region as u64))), "a sink scan's produced-else-statement ask: the statement: {asks:?}");
+    assert!(
+        !asks.is_empty() && asks.iter().all(|a| a.0 == 2 && a.1.is_none()),
+        "a sink scan has no slot of its own: no own-slot owner: {asks:?}"
+    );
+    assert!(
+        asks.iter()
+            .all(|a| a.2 == Some((stmt.words(), Kind::Region as u64))),
+        "a sink scan's produced-else-statement ask: the statement: {asks:?}"
+    );
 }

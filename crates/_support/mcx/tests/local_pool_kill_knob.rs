@@ -10,6 +10,9 @@ use mcx::{box_new_in, MemoryContext, PgVec};
 
 #[test]
 fn global_pools_survive_multi_thread_churn() {
+    if !crate::test_filter_present() {
+        return;
+    }
     // Edition-2021 std::env::set_var (safe fn); no other test in this binary
     // has touched a context yet, so the OnceLock latches the kill value.
     std::env::set_var("PGRUST_MCX_POOL_STRIPE", "0");

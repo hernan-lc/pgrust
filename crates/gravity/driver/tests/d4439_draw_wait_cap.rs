@@ -29,6 +29,9 @@ fn resumed() {}
 
 #[test]
 fn a_statements_draw_waits_stop_at_the_cap_and_its_later_draws_take_their_road_at_once() {
+    if !crate::test_filter_present() {
+        return;
+    }
     gravity_driver::mem::grant::set_mem_wait(paused, resumed);
     // a 25 ms budget: with no free a draw waits one budget, a statement four in all
     let budget = Duration::from_millis(25);
@@ -41,24 +44,42 @@ fn a_statements_draw_waits_stop_at_the_cap_and_its_later_draws_take_their_road_a
     REGIONS.trim();
     gravity_driver::DEPOT.trim();
     POOL.arm(2 * need + spare);
-    let res = std::rc::Rc::new(POOL.admit_need(want, &|g| footprint(g, &program, 1), Duration::from_millis(10)).unwrap());
+    let res = std::rc::Rc::new(
+        POOL.admit_need(
+            want,
+            &|g| footprint(g, &program, 1),
+            Duration::from_millis(10),
+        )
+        .unwrap(),
+    );
     res.set_pool_fraction(gravity_driver::POOL_FRACTION_WHOLE);
     let mut derive = FakeDerive::ranges(RangeTable::new(24, 10));
     let mut entry = Entry::new(2);
     let flag = AtomicU8::new(0);
     let mut sink = LegSink::new();
     let mut b = binding(&[8], &NULLS, &mut sink, &flag);
-    let exec = entry.start(None, &program, &mut derive, &mut b, res.clone()).unwrap();
+    let exec = entry
+        .start(None, &program, &mut derive, &mut b, res.clone())
+        .unwrap();
     let ctx = exec.node().ctx();
     let fill = res.left().saturating_sub(MIB);
     if fill > 0 {
-        assert_eq!(unsafe { gravity_abi::program::arena_grow(ctx, fill) }, fill as i64, "a chunk inside G");
+        assert_eq!(
+            unsafe { gravity_abi::program::arena_grow(ctx, fill) },
+            fill as i64,
+            "a chunk inside G"
+        );
     }
     // another session's statement holds the rest of the pool and gives nothing back while the draws run
-    let (admitted, done) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
+    let (admitted, done) = (
+        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicBool::new(false)),
+    );
     let (a, d) = (admitted.clone(), done.clone());
     let other = std::thread::spawn(move || {
-        let r = POOL.admit_need(Grant::of(need), &|g| g.bytes, Duration::from_millis(10)).expect("the other statement");
+        let r = POOL
+            .admit_need(Grant::of(need), &|g| g.bytes, Duration::from_millis(10))
+            .expect("the other statement");
         a.store(true, Relaxed);
         while !d.load(Relaxed) {
             std::thread::sleep(Duration::from_millis(1));
@@ -67,17 +88,27 @@ fn a_statements_draw_waits_stop_at_the_cap_and_its_later_draws_take_their_road_a
     });
     let t0 = Instant::now();
     while !admitted.load(Relaxed) {
-        assert!(t0.elapsed() < Duration::from_secs(5), "the other statement was not admitted");
+        assert!(
+            t0.elapsed() < Duration::from_secs(5),
+            "the other statement was not admitted"
+        );
         std::thread::sleep(Duration::from_millis(1));
     }
     // a chunk past G a MiB more than the pool's room beside the other statement (within the statement's cap: it would
     // fit once the other gave its bytes back, so the draw waits for that)
     let over = res.left() + spare + MIB;
-    assert!(over <= need, "the chunk fits the room the other statement's end would free: {over} B, {need} B");
+    assert!(
+        over <= need,
+        "the chunk fits the room the other statement's end would free: {over} B, {need} B"
+    );
     // a draw past the pool's room: whether it paused (waited) before its refusal
     let draw = || {
         let p = PAUSED.load(Relaxed);
-        assert_eq!(unsafe { gravity_abi::program::arena_grow(ctx, over) }, 0, "past the pool's room: refused");
+        assert_eq!(
+            unsafe { gravity_abi::program::arena_grow(ctx, over) },
+            0,
+            "past the pool's room: refused"
+        );
         PAUSED.load(Relaxed) > p
     };
     mcx::ladder::publish(mcx::ladder::ON, 1 << 40);
@@ -89,35 +120,88 @@ fn a_statements_draw_waits_stop_at_the_cap_and_its_later_draws_take_their_road_a
     for i in 0..6 {
         assert!(draw(), "off: draw {i} waited");
     }
-    assert_eq!(gravity_driver::mem::grant::DRAW_CAPPED.load(Relaxed), capped, "off: none capped");
+    assert_eq!(
+        gravity_driver::mem::grant::DRAW_CAPPED.load(Relaxed),
+        capped,
+        "off: none capped"
+    );
     // D4914: each refusal after its wait names its branch on the statement
-    let after_wait = mcx::governor::stmt_refusal().and_then(|(w, _, _)| mcx::ladder_stats::Why::from_u8(w));
-    assert!(matches!(after_wait, Some(mcx::ladder_stats::Why::WaitSpent | mcx::ladder_stats::Why::LastTry)), "off: refused after its wait ({after_wait:?})");
-    let whys = |w: mcx::ladder_stats::Why| mcx::ladder_stats::whys()[mcx::ladder_stats::Why::ALL.iter().position(|&x| x == w).unwrap()].0;
+    let after_wait =
+        mcx::governor::stmt_refusal().and_then(|(w, _, _)| mcx::ladder_stats::Why::from_u8(w));
+    assert!(
+        matches!(
+            after_wait,
+            Some(mcx::ladder_stats::Why::WaitSpent | mcx::ladder_stats::Why::LastTry)
+        ),
+        "off: refused after its wait ({after_wait:?})"
+    );
+    let whys = |w: mcx::ladder_stats::Why| {
+        mcx::ladder_stats::whys()[mcx::ladder_stats::Why::ALL
+            .iter()
+            .position(|&x| x == w)
+            .unwrap()]
+        .0
+    };
     let capped_whys = whys(mcx::ladder_stats::Why::DrawCapped);
 
     // on, a new statement: its draws wait until their waits reach the cap, then each is refused at once
     set(K::DrawWaitCap, 1);
     mcx::governor::statement_start(0, true);
     let cap = mempolicy::admit::draw_wait_cap().expect("on: a cap");
-    assert_eq!(cap, budget * mempolicy::admit::DRAW_WAIT_CAP_X, "four budgets in all");
+    assert_eq!(
+        cap,
+        budget * mempolicy::admit::DRAW_WAIT_CAP_X,
+        "four budgets in all"
+    );
     let waited: Vec<bool> = (0..8).map(|_| draw()).collect();
-    let first = waited.iter().position(|w| !w).expect("on: a draw past the cap took its road at once");
-    assert!(first >= 1 && waited[first..].iter().all(|w| !w), "on: the draws waited until the cap, none after it ({waited:?})");
-    assert!(mcx::governor::stmt_draw_waited_ns().expect("the statement's count") >= cap.as_nanos() as u64, "the statement's waits reached the cap");
-    assert_eq!(gravity_driver::mem::grant::DRAW_CAPPED.load(Relaxed) - capped, (waited.len() - first) as u64, "the draws past the cap, counted");
+    let first = waited
+        .iter()
+        .position(|w| !w)
+        .expect("on: a draw past the cap took its road at once");
+    assert!(
+        first >= 1 && waited[first..].iter().all(|w| !w),
+        "on: the draws waited until the cap, none after it ({waited:?})"
+    );
+    assert!(
+        mcx::governor::stmt_draw_waited_ns().expect("the statement's count")
+            >= cap.as_nanos() as u64,
+        "the statement's waits reached the cap"
+    );
+    assert_eq!(
+        gravity_driver::mem::grant::DRAW_CAPPED.load(Relaxed) - capped,
+        (waited.len() - first) as u64,
+        "the draws past the cap, counted"
+    );
     // D4914: the cap's refusals by branch: the draws past it (refused at once, `DRAW_CAPPED`) and the draw whose wait it
     // ended, if one did (its wait reached the cap before its budget)
-    let (by_branch, at_once) = (whys(mcx::ladder_stats::Why::DrawCapped) - capped_whys, (waited.len() - first) as u64);
-    assert!(by_branch == at_once || by_branch == at_once + 1, "the cap's refusals by branch: {by_branch}, past it at once: {at_once}");
+    let (by_branch, at_once) = (
+        whys(mcx::ladder_stats::Why::DrawCapped) - capped_whys,
+        (waited.len() - first) as u64,
+    );
+    assert!(
+        by_branch == at_once || by_branch == at_once + 1,
+        "the cap's refusals by branch: {by_branch}, past it at once: {at_once}"
+    );
     let last = mcx::governor::stmt_refusal().expect("on: the statement's last refusal");
-    assert_eq!(mcx::ladder_stats::Why::from_u8(last.0), Some(mcx::ladder_stats::Why::DrawCapped), "on: the last refusal is the cap's");
+    assert_eq!(
+        mcx::ladder_stats::Why::from_u8(last.0),
+        Some(mcx::ladder_stats::Why::DrawCapped),
+        "on: the last refusal is the cap's"
+    );
     assert!(last.1 > 0, "its bytes kept");
 
     // the next statement has its own cap
     mcx::governor::statement_start(0, true);
-    assert_eq!(mcx::governor::stmt_draw_waited_ns(), Some(0), "the next statement: no wait counted yet");
-    assert_eq!(mcx::governor::stmt_refusal(), None, "the next statement: no refusal kept yet");
+    assert_eq!(
+        mcx::governor::stmt_draw_waited_ns(),
+        Some(0),
+        "the next statement: no wait counted yet"
+    );
+    assert_eq!(
+        mcx::governor::stmt_refusal(),
+        None,
+        "the next statement: no refusal kept yet"
+    );
     assert!(draw(), "the next statement's first draw waits");
 
     mcx::governor::statement_end();

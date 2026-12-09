@@ -1,8 +1,70 @@
-//! Every kind (plan §3.1, §3.2): a capability, what is served. One row per kind of the M0 model's `KINDS` (the Python model
-//! is deleted in v5, PLAN-v5.md 2.5: this table is the source), in its order, with the face, the milestone that builds it and
-//! the file that implements it. Closed at M0: the list never changes after M0 (a new kind is a design revision). A kind no
-//! appended registry table provides refuses `NotBuilt { hook: face, variant, milestone }`.
-use crate::admit::refusal::Milestone;
+//! Extracted from `gravity_lowerv4::face::kinds` (240 LOC, depended on by
+//! graph/face; its only internal reference was Milestone, now defined
+//! below and re-exported by `admit::refusal` so paths are unchanged).
+
+/// The landing order of plan §5 (`tools/model.py` `MILESTONES`): a variant declared at `Mk` refuses until `Mk`'s registry
+/// line lands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Milestone {
+    M0,
+    M1,
+    M2,
+    M3,
+    M4,
+    M5,
+    M6,
+    M7,
+    M8,
+    M9,
+    M10,
+    M11,
+}
+
+impl Milestone {
+    pub const COUNT: usize = 12;
+    pub const ALL: [Milestone; Milestone::COUNT] = [
+        Milestone::M0,
+        Milestone::M1,
+        Milestone::M2,
+        Milestone::M3,
+        Milestone::M4,
+        Milestone::M5,
+        Milestone::M6,
+        Milestone::M7,
+        Milestone::M8,
+        Milestone::M9,
+        Milestone::M10,
+        Milestone::M11,
+    ];
+
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Milestone::M0 => "M0",
+            Milestone::M1 => "M1",
+            Milestone::M2 => "M2",
+            Milestone::M3 => "M3",
+            Milestone::M4 => "M4",
+            Milestone::M5 => "M5",
+            Milestone::M6 => "M6",
+            Milestone::M7 => "M7",
+            Milestone::M8 => "M8",
+            Milestone::M9 => "M9",
+            Milestone::M10 => "M10",
+            Milestone::M11 => "M11",
+        }
+    }
+
+    #[must_use]
+    pub fn from_name(s: &str) -> Option<Milestone> {
+        Milestone::ALL.into_iter().find(|m| m.name() == s)
+    }
+}
+
+// Every kind (plan §3.1, §3.2): a capability, what is served. One row per kind of the M0 model's `KINDS` (the Python model
+// is deleted in v5, PLAN-v5.md 2.5: this table is the source), in its order, with the face, the milestone that builds it and
+// the file that implements it. Closed at M0: the list never changes after M0 (a new kind is a design revision). A kind no
+// appended registry table provides refuses `NotBuilt { hook: face, variant, milestone }`.
 
 /// The hook families a kind belongs to (`model.py` KINDS' face column).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -25,6 +87,7 @@ pub enum Face {
 }
 
 impl Face {
+    #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
             Face::Source => "source",
@@ -178,14 +241,17 @@ kinds! {
 impl KindId {
     pub const COUNT: usize = KINDS.len();
 
+    #[must_use]
     pub const fn decl(self) -> &'static KindDecl {
         &KINDS[self as usize]
     }
 
+    #[must_use]
     pub const fn name(self) -> &'static str {
         self.decl().name
     }
 
+    #[must_use]
     pub fn from_name(s: &str) -> Option<KindId> {
         KINDS.iter().find(|d| d.name == s).map(|d| d.id)
     }
@@ -202,6 +268,7 @@ pub struct KindSet(pub u128);
 impl KindSet {
     pub const EMPTY: KindSet = KindSet(0);
 
+    #[must_use]
     pub const fn of(ks: &[KindId]) -> KindSet {
         let mut bits = 0u128;
         let mut i = 0;
@@ -212,10 +279,12 @@ impl KindSet {
         KindSet(bits)
     }
 
+    #[must_use]
     pub const fn has(self, k: KindId) -> bool {
         self.0 & (1u128 << k as u32) != 0
     }
 
+    #[must_use]
     pub const fn any(self, of: KindSet) -> bool {
         self.0 & of.0 != 0
     }
@@ -228,10 +297,12 @@ impl KindSet {
         KINDS.iter().map(|d| d.id).filter(move |k| self.has(*k))
     }
 
+    #[must_use]
     pub const fn len(self) -> u32 {
         self.0.count_ones()
     }
 
+    #[must_use]
     pub const fn is_empty(self) -> bool {
         self.0 == 0
     }

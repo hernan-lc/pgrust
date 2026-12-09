@@ -1,6 +1,6 @@
 [package]
 name = "commit_ts"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -36,7 +36,7 @@ miscinit_seams = { path = "../../../utils/init/miscinit_seams" }
 shmem_seams = { path = "../../../storage/ipc/shmem_seams" }
 
 [dev-dependencies]
-libc = "0.2"
+libc = { workspace = true }
 lmgr_proc = { path = "../../../storage/lmgr/lmgr_proc" }
 lmgr_proc_seams = { path = "../../../storage/lmgr/lmgr_proc_seams" }
 file_seams = { path = "../../../storage/file/file_seams" }

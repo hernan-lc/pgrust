@@ -1,6 +1,6 @@
 [package]
 name = "commands_analyze"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -87,13 +87,11 @@ init_small = { path = "../../utils/init/init_small" }
 
 [dev-dependencies]
 heapam = { path = "../../access/heap/heapam" }
-miscinit = { path = "../../utils/init/miscinit" }
 adt_bool = { path = "../../utils/adt/bool" }
 adt_float = { path = "../../utils/adt/float" }
 aclchk_seams = { path = "../../catalog/aclchk_seams" }
 aio_seams = { path = "../../storage/aio/aio_seams" }
 async_seams = { path = "../async_seams" }
-autovacuum_seams = { path = "../../postmaster/autovacuum_seams" }
 backend_progress_seams = { path = "../../utils/activity/backend_progress_seams" }
 backend_status_seams = { path = "../../utils/activity/backend_status_seams" }
 be_fsstubs_seams = { path = "../../libpq/be_fsstubs_seams" }
@@ -107,16 +105,12 @@ combocid_seams = { path = "../../utils/time/combocid_seams" }
 commit_ts_seams = { path = "../../access/transam/commit_ts_seams" }
 condition_variable_seams = { path = "../../storage/lmgr/condition_variable_seams" }
 controldata_utils = { path = "../../../common/controldata_utils" }
-dbcommands_seams = { path = "../../commands/dbcommands_seams" }
 deadlock_seams = { path = "../../storage/lmgr/deadlock_seams" }
-exectuples = { path = "../../executor/exectuples" }
 fd = { path = "../../storage/file/fd" }
 fmgr_core = { path = "../../utils/fmgr/fmgr_core" }
 freespace_seams = { path = "../../storage/freespace/freespace_seams" }
-guc = { path = "../../utils/misc/guc" }
 heapam_visibility = { path = "../../access/heap/heapam_visibility" }
 indexcmds_seams = { path = "../indexcmds_seams" }
-init_small = { path = "../../utils/init/init_small" }
 inval = { path = "../../utils/cache/inval" }
 ipc_seams = { path = "../../storage/ipc/ipc_seams" }
 latch_seams = { path = "../../storage/ipc/latch_seams" }
@@ -133,13 +127,11 @@ origin_seams = { path = "../../replication/origin_seams" }
 parallel_seams = { path = "../../access/transam/parallel_seams" }
 pg_enum_seams = { path = "../../catalog/pg_enum_seams" }
 pg_sema_seams = { path = "../../port/pg_sema_seams" }
-pgstat = { path = "../../utils/activity/pgstat" }
 pmsignal_seams = { path = "../../storage/ipc/pmsignal_seams" }
 predicate_seams = { path = "../../storage/lmgr/predicate_seams" }
 pruneheap_seams = { path = "../../access/heap/pruneheap_seams" }
 relation_seams = { path = "../../access/common/relation_seams" }
 resowner = { path = "../../utils/resowner/resowner" }
-rmgr = { path = "../../access/transam/rmgr" }
 s_lock_seams = { path = "../../storage/lmgr/s_lock_seams" }
 shmem = { path = "../../storage/ipc/shmem" }
 sinval_seams = { path = "../../storage/ipc/sinval_seams" }
@@ -150,14 +142,10 @@ subtrans = { path = "../../access/transam/subtrans" }
 sync_seams = { path = "../../storage/sync/sync_seams" }
 syncrep_seams = { path = "../../replication/syncrep_seams" }
 timeout_seams = { path = "../../utils/misc/timeout_seams" }
-timestamp_seams = { path = "../../utils/adt/timestamp_seams" }
 transam = { path = "../../access/transam/transam" }
 transam_xlog = { path = "../../access/transam/transam_xlog" }
-transam_xlog_seams = { path = "../../access/transam/transam_xlog_seams" }
 trigger_seams = { path = "../trigger_seams" }
 typcache_seams = { path = "../../utils/cache/typcache_seams" }
-types_snapshot = { path = "../../../_support/types/snapshot" }
-types_storage = { path = "../../../_support/types/types_storage" }
 varsup = { path = "../../access/transam/varsup" }
 waitevent_seams = { path = "../../utils/activity/waitevent_seams" }
 xloginsert = { path = "../../access/transam/xloginsert" }

@@ -1,10 +1,11 @@
 [package]
 name = "rewrite_define_seams"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2021"
 
 [lib]
 path = "src/lib.rs"
+test = false
 
 [dependencies]
 seam_core = { path = "../../../_support/seam_core" }

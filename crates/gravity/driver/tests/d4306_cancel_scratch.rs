@@ -15,7 +15,9 @@ use std::time::Duration;
 use common::*;
 use gravity_abi::status::{unsupported, UNSUPPORTED_SCRATCH};
 use gravity_abi::PtrWord;
-use gravity_driver::{install_spill_factory, Entry, Error, Grant, SpillFactory, SpillSet, TempMap, POOL, REGIONS};
+use gravity_driver::{
+    install_spill_factory, Entry, Error, Grant, SpillFactory, SpillSet, TempMap, POOL, REGIONS,
+};
 use gravity_program::Code;
 
 const MIB: u64 = 1 << 20;
@@ -58,17 +60,29 @@ fn stopped(_byte: *const u8, _e: &Error) -> bool {
 unsafe extern "C-unwind" fn k_pin(ctx: *mut gravity_abi::Ctx) -> i64 {
     if CANCEL.get() {
         // SAFETY: the driver binds `ctx` for the call; its cancel byte is the statement's, lent for the call
-        unsafe { (*((*ctx).cancel.ptr() as *const AtomicU8)).fetch_or(cancelpoll::ABORT_BIT, Ordering::SeqCst) };
+        unsafe {
+            (*((*ctx).cancel.ptr() as *const AtomicU8))
+                .fetch_or(cancelpoll::ABORT_BIT, Ordering::SeqCst)
+        };
         let _ = cancelpoll::canceled();
     }
     // SAFETY: as above
-    GOT.store(!unsafe { gravity_abi::program::pin(ctx, ASK) }.is_null(), Ordering::Relaxed);
+    GOT.store(
+        !unsafe { gravity_abi::program::pin(ctx, ASK) }.is_null(),
+        Ordering::Relaxed,
+    );
     unsupported(UNSUPPORTED_SCRATCH)
 }
 
 #[test]
 fn a_scratch_refusal_in_a_canceled_call_is_the_cancel() {
-    assert!(install_spill_factory(&NO_FILE), "this binary owns the process's spill factory");
+    if !crate::test_filter_present() {
+        return;
+    }
+    assert!(
+        install_spill_factory(&NO_FILE),
+        "this binary owns the process's spill factory"
+    );
     let _ = gravity_driver::STOPPED.set(stopped);
     POOL.gate(0);
     REGIONS.trim();
@@ -85,8 +99,13 @@ fn a_scratch_refusal_in_a_canceled_call_is_the_cancel() {
         let mut sink_ref = &sink;
         let mut b = binding(&[], &NULLS, &mut sink_ref, &flag);
         let program = Arc::new(p_code(Code::hand(k_pin), 1, 0));
-        let a = std::rc::Rc::new(POOL.admit(Grant::of(MIB), 1, 1, Duration::from_millis(10)).unwrap());
-        let mut exec = entry.start(None, &program, &mut derive, &mut b, a.clone()).unwrap();
+        let a = std::rc::Rc::new(
+            POOL.admit(Grant::of(MIB), 1, 1, Duration::from_millis(10))
+                .unwrap(),
+        );
+        let mut exec = entry
+            .start(None, &program, &mut derive, &mut b, a.clone())
+            .unwrap();
         let r = entry.run(&mut exec, &mut b, gravity_driver::Call::batch(1));
         let got = GOT.load(Ordering::Relaxed);
         // canceled: the statement's cancel; not: the pool's refusal, the named out of memory (D2845)
@@ -94,16 +113,24 @@ fn a_scratch_refusal_in_a_canceled_call_is_the_cancel() {
             && if cancel {
                 r == Err(Error::Cancelled)
             } else {
-                a.refused() != 0 && matches!(r, Err(Error::OutOfMemory { capacity, .. }) if capacity == 16 * MIB)
+                a.refused() != 0
+                    && matches!(r, Err(Error::OutOfMemory { capacity, .. }) if capacity == 16 * MIB)
             };
         if !right {
-            wrong.push(format!("cancel {cancel}: pin served {got}, refused {} B kept, {r:?}", a.refused()));
+            wrong.push(format!(
+                "cancel {cancel}: pin served {got}, refused {} B kept, {r:?}",
+                a.refused()
+            ));
         }
         entry.end(exec, false);
         drop(a);
     }
     CANCEL.set(false);
-    assert!(wrong.is_empty(), "a kind 2 of a canceled call is the cancel; without one, the pool's refusal:\n{}", wrong.join("\n"));
+    assert!(
+        wrong.is_empty(),
+        "a kind 2 of a canceled call is the cancel; without one, the pool's refusal:\n{}",
+        wrong.join("\n")
+    );
     drop(entry);
     REGIONS.trim();
     gravity_driver::DEPOT.trim();

@@ -1,6 +1,6 @@
 [package]
 name = "gravity_dict"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -11,9 +11,10 @@ path = "src/lib.rs"
 
 [dependencies]
 gravity_abi = { path = "../abi" }
-memchr = { version = "2", default-features = false }
+memchr = { workspace = true }
 
 [dev-dependencies]
+test_registry = { path = "../../_support/test_registry" }
 adt_like = { path = "../../backend/utils/adt/like" }
 adt_regexp = { path = "../../backend/utils/adt/regexp" }
 regex_core = { path = "../../backend/regex/regex_core" }

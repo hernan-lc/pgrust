@@ -1,6 +1,6 @@
 [package]
 name = "postmaster_startup"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -33,4 +33,3 @@ timestamp_seams = { path = "../../utils/adt/timestamp_seams" }
 transam_xlog = { path = "../../access/transam/transam_xlog" }
 xlogutils = { path = "../../access/transam/xlogutils" }
 xlogrecovery_seams = { path = "../../access/transam/xlogrecovery_seams" }
-libc = "0.2"

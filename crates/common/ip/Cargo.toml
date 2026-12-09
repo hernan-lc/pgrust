@@ -1,6 +1,6 @@
 [package]
 name = "ip"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -9,4 +9,4 @@ name = "ip"
 path = "src/lib.rs"
 
 [dependencies]
-libc = "0.2"
+libc = { workspace = true }

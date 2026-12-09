@@ -1,8 +1,9 @@
 [package]
 name = "mcx"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [lib]
 name = "mcx"
@@ -27,12 +28,44 @@ memledger = { path = "../memledger", optional = true }
 # The governor's refusals (fits_raw, the block-grain check) are the memory policy's (mempolicy::admit), in every build.
 mempolicy = { path = "../mempolicy" }
 types_error = { path = "../types/types_error" }
-libc = "0.2"
-allocator-api2 = { version = "0.2", default-features = false, features = ["alloc"] }
-hashbrown = { version = "0.14", default-features = false, features = ["allocator-api2", "ahash", "inline-more"] }
-rustc-hash = { version = "2", default-features = false }
+libc = { workspace = true }
+allocator-api2 = { workspace = true }
+hashbrown = { workspace = true, features = ["default-hasher"] }
+rustc-hash = { workspace = true }
 
 [dev-dependencies]
-mimalloc = "0.1"
+test_registry = { path = "../test_registry" }
+mimalloc = { workspace = true }
 # tests/pool_source.rs: the page pool as the block source; pool_global_source.rs: and PoolAlloc as the global allocator
 pagepool = { path = "../pagepool", features = ["global"] }
+
+# The integration tests (tests/*.rs). Files that can share one process are ordinary modules of mcx_suite
+# (tests/mcx_suite.rs). Files that need a fresh process but not their own crate root are also modules of
+# that same binary and are listed in its PROCESS_MODULES: an unfiltered cargo run executes only the coordinator for
+# them, which reruns every module in a child process selected by its t_<stem>:: filter. ct already invokes one module
+# filter per process, so ct behavior and result keys stay unchanged. Files needing their own crate root
+# (#[global_allocator] or current_exe) keep a [[test]] entry here named <stem>. autotests = false, and
+# tests/registered.rs fails until every file is in exactly one of those places.
+[[test]]
+name = "mcx_suite"
+path = "tests/mcx_suite.rs"
+
+[[test]]
+name = "d4029d_backstop_pick_allocates_nothing"
+path = "tests/d4029d_backstop_pick_allocates_nothing.rs"
+
+[[test]]
+name = "d4092_dump_top_holders"
+path = "tests/d4092_dump_top_holders.rs"
+
+[[test]]
+name = "oom_reserve"
+path = "tests/oom_reserve.rs"
+
+[[test]]
+name = "pool_global_source"
+path = "tests/pool_global_source.rs"
+
+[[test]]
+name = "pooled_bit"
+path = "tests/pooled_bit.rs"

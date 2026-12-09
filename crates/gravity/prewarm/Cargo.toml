@@ -1,6 +1,6 @@
 [package]
 name = "gravity_prewarm"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -8,11 +8,16 @@ publish.workspace = true
 name = "gravity_prewarm"
 path = "src/lib.rs"
 
+[features]
+default = ["native-code"]
+# Native code (gravity_backend's TPDE compiler): on by default; off, programs run in tier 0's interpreter.
+native-code = ["gravity_backend/native-code", "gravity_exec/native-code"]
+
 [dependencies]
 pgrc_am = { path = "../../backend/access/pgrcolumnar/pgrc_am" }
 gravity_hosts = { path = "../hosts" }
-gravity_backend = { path = "../backend" }
-gravity_exec = { path = "../exec" }
+gravity_backend = { path = "../backend", default-features = false }
+gravity_exec = { path = "../exec", default-features = false }
 bgworker = { path = "../../backend/postmaster/bgworker" }
 datum = { path = "../../_support/types/datum" }
 ipc = { path = "../../backend/storage/ipc/ipc" }
@@ -39,5 +44,5 @@ types_error = { path = "../../_support/types/types_error" }
 types_storage = { path = "../../_support/types/types_storage" }
 
 # pgsync's process_global! macro expands `#[cfg(not(loom))]` here.
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+[lints]
+workspace = true
