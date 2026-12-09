@@ -994,6 +994,13 @@ toml = "1.2.2"
 edition = "2021"
 publish = false
 
+# Centralized unexpected_cfgs: previously repeated per-crate in 61 manifests
+# as [lints.rust] subsets. The union below is the exact set those blocks
+# declared; per-crate scoping is given up (any crate may now use these cfgs
+# without a warning), which is the trade-off.
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)', 'cfg(pagepool_tsan)', 'cfg(pgrust_sim)', 'cfg(shuttle)', 'cfg(tpde_address_sanitizer)'] }
+
 [profile.dev]
 debug = "line-tables-only"
 split-debuginfo = "unpacked"

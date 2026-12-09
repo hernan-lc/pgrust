@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -46,5 +46,5 @@ libc = { workspace = true }
 [dev-dependencies]
 lmgr_proc_seams = { path = "../../storage/lmgr/lmgr_proc_seams" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

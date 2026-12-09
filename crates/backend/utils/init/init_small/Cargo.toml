@@ -1,6 +1,6 @@
 [package]
 name = "init_small"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -34,9 +34,8 @@ pagepool = { path = "../../../../_support/pagepool", features = ["global"] }
 
 # `pgrust_sim` (non-default cfg): P4 sim arms live behind it; empty/absent
 # in product builds (law 0.1).
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(pgrust_sim)', 'cfg(loom)'] }
-
+[lints]
+workspace = true
 [features]
 # P6 (main_main's `pagepool-global`): door 1's rounding from the layout (`oom::charge_usable_layout`), the cache class's
 # test (`set_cache_test`) and no reserve (PoolAlloc's claims pass the pool's cap, D4718). Off: unchanged.

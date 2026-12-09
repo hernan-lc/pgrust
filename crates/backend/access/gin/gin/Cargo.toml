@@ -64,5 +64,5 @@ elog_seams = { path = "../../../utils/error/elog_seams" }
 pglz = { path = "../../../../common/pglz" }
 lock_seams = { path = "../../../storage/lmgr/lock_seams" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(pgrust_sim)"] }
+[lints]
+workspace = true

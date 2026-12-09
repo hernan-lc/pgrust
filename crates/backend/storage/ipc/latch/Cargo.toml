@@ -1,6 +1,6 @@
 [package]
 name = "latch"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -8,9 +8,8 @@ publish.workspace = true
 name = "latch"
 path = "src/lib.rs"
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
-
+[lints]
+workspace = true
 [dependencies]
 # THE single lock library (permit-s1): statics ride pgsync::process_global!,
 # atomics/Mutex are pgsync types — the ONLY cfg site for world selection.

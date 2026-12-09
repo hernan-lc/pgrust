@@ -1,7 +1,7 @@
 # lowerv4 (docs/gravity/lowerv4/plan.md): every dependency is declared here at M0; a later one is a design revision.
 [package]
 name = "gravity_lowerv4"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 # tests/*.rs build and run as package gravity_lowerv4_it (crates/gravity/lowerv4_it, BD-3): cargo hands every dev-dependency

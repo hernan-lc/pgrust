@@ -1,6 +1,6 @@
 [package]
 name = "xlogrecovery"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -181,5 +181,5 @@ pg_sema = { path = "../../../port/pg_sema" }
 s_lock = { path = "../../../storage/lmgr/s_lock" }
 waiter = { path = "../../../storage/ipc/waiter" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
+[lints]
+workspace = true

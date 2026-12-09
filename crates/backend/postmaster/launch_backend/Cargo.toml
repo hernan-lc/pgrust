@@ -1,6 +1,6 @@
 [package]
 name = "launch_backend"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -10,9 +10,8 @@ path = "src/lib.rs"
 
 # PERMIT-S1: `pgrust_sim` selects the spawn-door scheduler registration; the
 # cfg comes from harness/CI RUSTFLAGS only (law §0.1 of sim-net-e2e).
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(pgrust_sim)'] }
-
+[lints]
+workspace = true
 [features]
 default = ["native-code"]
 # Native code (gravity_backend's TPDE compiler): on by default; off, programs run in tier 0's interpreter.

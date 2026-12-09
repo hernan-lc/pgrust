@@ -19,5 +19,5 @@ pgsync = { path = "../../pgsync" }
 types_core = { path = "../types_core" }
 types_error = { path = "../types_error" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
+[lints]
+workspace = true

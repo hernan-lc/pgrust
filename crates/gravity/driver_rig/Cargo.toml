@@ -3,7 +3,7 @@
 # `use gravity_driver_rig as common;` now; still one binary and one process per test file, the same names.
 [package]
 name = "gravity_driver_rig"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 

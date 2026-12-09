@@ -4,7 +4,7 @@
 # 51 integration-test binaries recompiled on every edit to gravity_exec or anything else seams_init depends on (BD-11).
 [package]
 name = "gravity_hosts_it"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 

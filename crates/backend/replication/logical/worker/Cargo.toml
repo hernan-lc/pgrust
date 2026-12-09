@@ -95,5 +95,5 @@ waiteventset_seams = { path = "../../../storage/ipc/waiteventset_seams" }
 adt_int = { path = "../../../utils/adt/int" }
 wchar = { path = "../../../../common/wchar" }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

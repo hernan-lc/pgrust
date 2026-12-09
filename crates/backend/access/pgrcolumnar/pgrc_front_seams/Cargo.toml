@@ -1,7 +1,7 @@
 # Seams, not a dependency: the companion catalog work sits above tableam, which calls pgrc_front.
 [package]
 name = "pgrc_front_seams"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 

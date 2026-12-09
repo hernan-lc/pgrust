@@ -1,6 +1,6 @@
 [package]
 name = "pgrc_write"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -94,5 +94,5 @@ wchar = { path = "../../../../common/wchar" }
 [target.'cfg(loom)'.dev-dependencies]
 loom = { workspace = true }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
+[lints]
+workspace = true

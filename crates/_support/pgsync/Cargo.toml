@@ -32,5 +32,5 @@ antithesis_sdk = { workspace = true, optional = true }
 # OFF by default; enabled transitively by main_main's `antithesis` feature.
 antithesis = ["dep:antithesis_sdk"]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
+[lints]
+workspace = true

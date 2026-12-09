@@ -1,6 +1,6 @@
 [package]
 name = "pgrc_marks"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -15,5 +15,5 @@ pgsync = { path = "../../../../_support/pgsync" }
 [target.'cfg(loom)'.dev-dependencies]
 loom = { workspace = true }
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+[lints]
+workspace = true

@@ -1,6 +1,6 @@
 [package]
 name = "pagepool"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 autotests = false
@@ -231,5 +231,5 @@ global = ["dep:mimalloc"]
 # P6: the C malloc / free override (implies `global`).
 c-override = ["global"]
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)", "cfg(shuttle)", "cfg(pagepool_tsan)"] }
+[lints]
+workspace = true

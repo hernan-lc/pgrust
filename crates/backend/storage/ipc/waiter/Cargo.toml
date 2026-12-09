@@ -1,6 +1,6 @@
 [package]
 name = "waiter"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -8,9 +8,8 @@ publish.workspace = true
 name = "waiter"
 path = "src/lib.rs"
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)", "cfg(pgrust_sim)"] }
-
+[lints]
+workspace = true
 [dependencies]
 # THE single lock library (permit-s1): mod sync is a facade over it.
 pgsync = { path = "../../../../_support/pgsync" }

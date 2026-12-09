@@ -1,6 +1,6 @@
 [package]
 name = "pg_cron"
-version = "0.0.0"
+version = "0.1.0"
 edition.workspace = true
 publish.workspace = true
 
@@ -8,9 +8,8 @@ publish.workspace = true
 name = "pg_cron"
 path = "src/lib.rs"
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
-
+[lints]
+workspace = true
 [dependencies]
 mcx = { path = "../../_support/mcx" }
 types_core = { path = "../../_support/types/types_core" }
