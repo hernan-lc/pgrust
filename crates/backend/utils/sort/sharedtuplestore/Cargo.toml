@@ -12,7 +12,6 @@ path = "src/lib.rs"
 elog = { path = "../../error/elog" }
 fd = { path = "../../../storage/file/fd" }
 init_small = { path = "../../init/init_small" }
-libc = { workspace = true }
 lwlock = { path = "../../../storage/lmgr/lwlock" }
 mcx = { path = "../../../../_support/mcx" }
 postgres_seams = { path = "../../../tcop/postgres_seams" }

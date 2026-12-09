@@ -22,7 +22,6 @@ init_small = { path = "../../utils/init/init_small" }
 interrupt = { path = "../interrupt" }
 ipc = { path = "../../storage/ipc/ipc" }
 latch = { path = "../../storage/ipc/latch" }
-libc = { workspace = true }
 libpq_pqsignal = { path = "../../libpq/libpq_pqsignal" }
 lmgr_proc = { path = "../../storage/lmgr/lmgr_proc" }
 lwlock = { path = "../../storage/lmgr/lwlock" }

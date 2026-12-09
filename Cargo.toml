@@ -997,7 +997,12 @@ publish = false
 [profile.dev]
 debug = "line-tables-only"
 split-debuginfo = "unpacked"
-incremental = false
+# Measured 2026 on Termux (cargo test -p mcx --lib --no-run, one touched file):
+# incremental 2.8s vs non-incremental 15.3s (5.5x) for a crate-local rebuild.
+# `cargo check` does not benefit (no codegen), so this only speeds the
+# build/test iteration loop; fresh-worktree CI pays a small cache-write cost
+# on its single build. Set CARGO_INCREMENTAL=0 to opt out.
+incremental = true
 
 # check.sh crate tests (land tier): dev + opt-level 1. Keeps debug_assertions/overflow checks (the
 # #[cfg(debug_assertions)] test seams) but the differential tests stop crawling at opt-level 0.

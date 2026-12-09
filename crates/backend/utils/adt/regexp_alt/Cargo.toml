@@ -5,7 +5,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-memchr = { workspace = true }
 gravity_dict = { path = "../../../../gravity/dict" }
 mcx = { path = "../../../../_support/mcx" }
 stringinfo = { path = "../../../../_support/types/stringinfo" }

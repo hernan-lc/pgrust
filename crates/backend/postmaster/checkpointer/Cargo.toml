@@ -52,7 +52,6 @@ syncrep_seams = { path = "../../replication/syncrep_seams" }
 transam_xlog = { path = "../../access/transam/transam_xlog" }
 waitevent_seams = { path = "../../utils/activity/waitevent_seams" }
 xlogrecovery_seams = { path = "../../access/transam/xlogrecovery_seams" }
-libc = { workspace = true }
 
 [dev-dependencies]
 shmem_seams = { path = "../../storage/ipc/shmem_seams" }
