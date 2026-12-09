@@ -51,8 +51,9 @@ fn leftmost_one_pos(w: bitmapword) -> i32 {
 }
 
 #[inline(always)]
+#[allow(clippy::manual_isolate_lowest_one)] // isolate_lowest_one is unstable in the pinned 1.96 std
 fn has_multiple_ones(w: bitmapword) -> bool {
-    w.isolate_lowest_one() != w
+    (w & w.wrapping_neg()) != w
 }
 
 // bitmapset.c:223/519/624/823/876/1040: elog(ERROR, "negative bitmapset

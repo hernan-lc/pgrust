@@ -872,11 +872,12 @@ impl Tracker {
         }
     }
 
+    #[allow(clippy::manual_isolate_lowest_one)] // isolate_lowest_one is unstable in the pinned 1.96 std
     fn fw_add(&mut self, i: u32, d: u64) {
         let mut i = i as usize;
         while i < self.fw.len() {
             self.fw[i] = self.fw[i].wrapping_add(d);
-            i += i.isolate_lowest_one();
+            i += i & i.wrapping_neg();
         }
     }
 
@@ -918,6 +919,7 @@ impl Tracker {
     }
 
     /// Renumbers the live keys' times from 1 and re-weighs them at the current door, in one linear pass.
+    #[allow(clippy::manual_isolate_lowest_one)] // isolate_lowest_one is unstable in the pinned 1.96 std
     fn rebuild(&mut self) {
         let mut j = 0;
         for t in 1..=self.now as usize {
@@ -941,7 +943,7 @@ impl Tracker {
         }
         let len = self.fw.len();
         for i in 1..len {
-            let p = i + i.isolate_lowest_one();
+            let p = i + (i & i.wrapping_neg());
             if p < len {
                 self.fw[p] = self.fw[p].wrapping_add(self.fw[i]);
             }
