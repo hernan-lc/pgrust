@@ -1606,13 +1606,14 @@ impl SpillTable {
                 .push(Some((Chain::default(), 0))); // alloc: Exec
         }
         let open = p + 1 == self.streams[slot as usize].merged.len();
-        let n =
-            match self.streams[slot as usize].merged.get(p) {
-                Some(Some((_, n))) if open => *n,
-                _ => return Err(Error::host(format!(
+        let n = match self.streams[slot as usize].merged.get(p) {
+            Some(Some((_, n))) if open => *n,
+            _ => {
+                return Err(Error::host(format!(
                     "gravity: spill: a run of merge pass {pass} of slot {slot}, not the open pass"
-                ))), // alloc: Cold
-            };
+                )))
+            } // alloc: Cold
+        };
         if n >= MAX_CHAIN_RUNS {
             return Err(Error::Unsupported(UNSUPPORTED_SPILL));
         }

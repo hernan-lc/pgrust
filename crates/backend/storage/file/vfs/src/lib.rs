@@ -50,7 +50,6 @@ fn errno_location() -> *mut libc::c_int {
     unsafe { pg_errno::errno_location() }
 }
 
-
 #[inline]
 pub fn get_errno() -> i32 {
     // SAFETY: reading the thread-local errno.

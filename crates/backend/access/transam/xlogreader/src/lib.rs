@@ -2376,7 +2376,6 @@ fn clear_errno() {
     pg_errno::set_errno(0);
 }
 
-
 // wait_event.h PG_WAIT_IO class, WalRead id (the waitevent crate's IO name
 // table). pgstat_report_wait_start/end are seams: uninstalled (unit tests,
 // frontend-style readers) means no reporting, as with a NULL MyProc in C.

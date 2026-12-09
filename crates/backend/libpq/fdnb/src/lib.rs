@@ -45,10 +45,6 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
-
 /// Zero-timeout readiness probe. On wasm32-wasip1, wasi-libc implements
 /// poll(2) over poll_oneoff.
 ///

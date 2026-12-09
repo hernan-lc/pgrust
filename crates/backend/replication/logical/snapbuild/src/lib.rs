@@ -148,7 +148,6 @@ fn clear_errno() {
     pg_errno::set_errno(0);
 }
 
-
 // SnapBuildSerialize's write (snapbuild.c:1653-1663): errno is cleared before
 // the single write(); a short write that leaves errno unset is ENOSPC.
 pub(crate) fn write_all_or_enospc(fd: i32, image: &[u8]) -> Result<(), i32> {

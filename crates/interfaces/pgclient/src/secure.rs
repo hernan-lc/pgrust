@@ -80,16 +80,10 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
 #[inline]
 fn set_errno(value: i32) {
     pg_errno::set_errno(value);
 }
-
-
-
 
 // cert_cb's bookkeeping (fe-secure-openssl.c): whether the server asked for
 // a client certificate and whether one was on hand to send.

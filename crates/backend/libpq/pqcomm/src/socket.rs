@@ -35,9 +35,6 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
 thread_local! {
     // WaitEventSet *FeBeWaitSet; never explicitly freed, as C (lives for the
     // backend). C reclaims it at process death; the thread model reclaims at

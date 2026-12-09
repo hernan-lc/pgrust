@@ -23,9 +23,7 @@ const PROCESS_MODULES: &[&str] = &[
     "session_guc_isolation",
     "worker_bind_publish",
 ];
-const STANDALONE: &[&str] = &[
-    "d4682_builtin_index_unbound",
-];
+const STANDALONE: &[&str] = &["d4682_builtin_index_unbound"];
 
 pub(crate) fn test_filter_present() -> bool {
     test_registry::test_filter_present("GUC_ISO_CHILD")
@@ -53,5 +51,8 @@ fn registered() {
     files.sort();
     let mut registered: Vec<_> = PROCESS_MODULES.iter().chain(STANDALONE).copied().collect();
     registered.sort();
-    assert_eq!(files, registered, "every tests/*.rs file must be registered");
+    assert_eq!(
+        files, registered,
+        "every tests/*.rs file must be registered"
+    );
 }

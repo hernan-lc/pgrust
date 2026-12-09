@@ -22,7 +22,10 @@ use gravity_decompose::ops::shared::agg::{GroupDecl, GroupForm};
 pub fn order_free(g: &GroupDecl<'_>) -> bool {
     use gravity_decompose::facts::order;
     use gravity_decompose::ops::shared::agg::FinalForm;
-    use gravity_decompose::ops::shared::agg_class::Class::{CountStar, CountAny, CountPair, SumI64, SumI128, SumNum, AvgI128, AvgNum, BoolAnd, BoolOr, BitI64, Min, Max};
+    use gravity_decompose::ops::shared::agg_class::Class::{
+        AvgI128, AvgNum, BitI64, BoolAnd, BoolOr, CountAny, CountPair, CountStar, Max, Min,
+        SumI128, SumI64, SumNum,
+    };
     use gravity_decompose::ops::shared::agg_class::{Ext, Mods};
     let exact = |c| {
         matches!(
@@ -74,7 +77,7 @@ pub fn order_free(g: &GroupDecl<'_>) -> bool {
 #[must_use]
 pub fn walk_free(g: &GroupDecl<'_>) -> bool {
     use gravity_decompose::ops::shared::agg::Register;
-    use gravity_decompose::ops::shared::agg_class::Class::{Min, Max};
+    use gravity_decompose::ops::shared::agg_class::Class::{Max, Min};
     use gravity_decompose::ops::shared::agg_class::Ext;
     let member = |d: &gravity_decompose::ops::shared::agg::AggDecl<'_>| match d.class {
         Min(Ext::Text | Ext::Bytes) | Max(Ext::Text | Ext::Bytes) => {
@@ -100,7 +103,10 @@ pub fn walk_free(g: &GroupDecl<'_>) -> bool {
 /// licence but rounds by its input order, and PostgreSQL's hashed Agg feeds each group its rows in the seq scan's order.
 #[must_use]
 pub fn bits_free(g: &GroupDecl<'_>) -> bool {
-    use gravity_decompose::ops::shared::agg_class::Class::{CountStar, CountAny, CountPair, SumI64, SumI128, SumNum, AvgI128, AvgNum, BoolAnd, BoolOr, BitI64, Min, Max};
+    use gravity_decompose::ops::shared::agg_class::Class::{
+        AvgI128, AvgNum, BitI64, BoolAnd, BoolOr, CountAny, CountPair, CountStar, Max, Min,
+        SumI128, SumI64, SumNum,
+    };
     g.aggs.iter().all(|d| {
         matches!(
             d.class,

@@ -36,9 +36,6 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
 fn would_block(e: i32) -> bool {
     e == libc::EWOULDBLOCK || e == libc::EAGAIN
 }

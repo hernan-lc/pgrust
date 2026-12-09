@@ -53,5 +53,8 @@ fn registered() {
     files.sort();
     let mut registered: Vec<_> = PROCESS_MODULES.to_vec();
     registered.sort();
-    assert_eq!(files, registered, "every tests/*.rs file must be registered");
+    assert_eq!(
+        files, registered,
+        "every tests/*.rs file must be registered"
+    );
 }

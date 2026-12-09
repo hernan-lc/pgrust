@@ -16,9 +16,6 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
 // replace_percent_placeholders (common/percentrepl.c), "p"-only instance;
 // homed here until common-percentrepl lands.
 fn replace_percent_placeholder(string: &str, guc_name: &str, prompt: &str) -> PgResult<String> {

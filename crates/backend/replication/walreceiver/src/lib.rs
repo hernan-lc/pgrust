@@ -726,7 +726,6 @@ fn errno_location() -> *mut libc::c_int {
     unsafe { pg_errno::errno_location() }
 }
 
-
 fn set_errno(value: i32) {
     // SAFETY: writes this thread's errno slot.
     unsafe { *errno_location() = value }

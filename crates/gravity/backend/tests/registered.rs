@@ -2,7 +2,7 @@
 //! test_registry; this file keeps only the crate-specific lists.
 
 use test_registry::{
-    GuardLocation, PACKAGE_TESTS, RegistryConfig, StandalonePolicy, assert_registered,
+    assert_registered, GuardLocation, RegistryConfig, StandalonePolicy, PACKAGE_TESTS,
 };
 
 const SUITE: &str = "gravity_backend_suite";

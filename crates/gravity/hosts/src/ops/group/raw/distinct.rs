@@ -344,7 +344,9 @@ impl AggArena {
                     (false, false) => {
                         let slot = &mut self.slots[k];
                         let Some(eq) = slot.aggs[i].eq.first_mut() else {
-                            return Err(shape("a DISTINCT aggregate without its equality function"));
+                            return Err(shape(
+                                "a DISTINCT aggregate without its equality function",
+                            ));
                         };
                         let mut fc = LocalFcinfo::<2>::fresh(coll);
                         fc.set_result_mcx(slot.tmp.mcx());

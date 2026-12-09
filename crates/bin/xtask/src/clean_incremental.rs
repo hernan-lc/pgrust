@@ -35,7 +35,10 @@ pub fn run(root: &Path, args: &[String]) -> Result<i32, String> {
         _ => root.join("target"),
     };
     if !target_dir.is_dir() {
-        println!("xtask clean-incremental: {} does not exist, nothing to do", target_dir.display());
+        println!(
+            "xtask clean-incremental: {} does not exist, nothing to do",
+            target_dir.display()
+        );
         return Ok(0);
     }
 
@@ -47,20 +50,41 @@ pub fn run(root: &Path, args: &[String]) -> Result<i32, String> {
     for dir in &dirs {
         let size = dir_size(dir);
         total += size;
-        println!("{}{}  {}", if dry_run { "would remove " } else { "removing " }, format_size(size), dir.display());
+        println!(
+            "{}{}  {}",
+            if dry_run {
+                "would remove "
+            } else {
+                "removing "
+            },
+            format_size(size),
+            dir.display()
+        );
     }
     if dirs.is_empty() {
-        println!("xtask clean-incremental: no incremental caches under {}", target_dir.display());
+        println!(
+            "xtask clean-incremental: no incremental caches under {}",
+            target_dir.display()
+        );
         return Ok(0);
     }
     if dry_run {
-        println!("xtask clean-incremental: {} in {} dir(s) (dry run)", format_size(total), dirs.len());
+        println!(
+            "xtask clean-incremental: {} in {} dir(s) (dry run)",
+            format_size(total),
+            dirs.len()
+        );
         return Ok(0);
     }
     for dir in &dirs {
-        fs::remove_dir_all(dir).map_err(|err| format!("could not remove {}: {err}", dir.display()))?;
+        fs::remove_dir_all(dir)
+            .map_err(|err| format!("could not remove {}: {err}", dir.display()))?;
     }
-    println!("xtask clean-incremental: freed {} from {} dir(s)", format_size(total), dirs.len());
+    println!(
+        "xtask clean-incremental: freed {} from {} dir(s)",
+        format_size(total),
+        dirs.len()
+    );
     Ok(0)
 }
 

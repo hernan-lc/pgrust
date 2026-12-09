@@ -125,9 +125,6 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
 impl Read for PortStream {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         let rem = self.raw_remaining();

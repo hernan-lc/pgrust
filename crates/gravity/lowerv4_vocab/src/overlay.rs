@@ -20,4 +20,3 @@ impl<'g, 'p> Overlay<'g, 'p> {
         self.streams.get(i)?.as_ref()
     }
 }
-
