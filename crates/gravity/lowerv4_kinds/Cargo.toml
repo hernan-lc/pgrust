@@ -1,0 +1,12 @@
+[package]
+name = "gravity_lowerv4_kinds"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "gravity_lowerv4_kinds"
+path = "src/lib.rs"
+
+[lints]
+workspace = true

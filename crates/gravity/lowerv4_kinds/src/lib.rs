@@ -1,8 +1,68 @@
-//! Every kind (plan §3.1, §3.2): a capability, what is served. One row per kind of the M0 model's `KINDS` (the Python model
-//! is deleted in v5, PLAN-v5.md 2.5: this table is the source), in its order, with the face, the milestone that builds it and
-//! the file that implements it. Closed at M0: the list never changes after M0 (a new kind is a design revision). A kind no
-//! appended registry table provides refuses `NotBuilt { hook: face, variant, milestone }`.
-use crate::admit::refusal::Milestone;
+//! Extracted from gravity_lowerv4::face::kinds (240 LOC, depended on by
+//! graph/face; its only internal reference was Milestone, now defined
+//! below and re-exported by admit::refusal so paths are unchanged).
+
+/// The landing order of plan §5 (`tools/model.py` `MILESTONES`): a variant declared at `Mk` refuses until `Mk`'s registry
+/// line lands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Milestone {
+    M0,
+    M1,
+    M2,
+    M3,
+    M4,
+    M5,
+    M6,
+    M7,
+    M8,
+    M9,
+    M10,
+    M11,
+}
+
+impl Milestone {
+    pub const COUNT: usize = 12;
+    pub const ALL: [Milestone; Milestone::COUNT] = [
+        Milestone::M0,
+        Milestone::M1,
+        Milestone::M2,
+        Milestone::M3,
+        Milestone::M4,
+        Milestone::M5,
+        Milestone::M6,
+        Milestone::M7,
+        Milestone::M8,
+        Milestone::M9,
+        Milestone::M10,
+        Milestone::M11,
+    ];
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Milestone::M0 => "M0",
+            Milestone::M1 => "M1",
+            Milestone::M2 => "M2",
+            Milestone::M3 => "M3",
+            Milestone::M4 => "M4",
+            Milestone::M5 => "M5",
+            Milestone::M6 => "M6",
+            Milestone::M7 => "M7",
+            Milestone::M8 => "M8",
+            Milestone::M9 => "M9",
+            Milestone::M10 => "M10",
+            Milestone::M11 => "M11",
+        }
+    }
+
+    pub fn from_name(s: &str) -> Option<Milestone> {
+        Milestone::ALL.into_iter().find(|m| m.name() == s)
+    }
+}
+
+// Every kind (plan §3.1, §3.2): a capability, what is served. One row per kind of the M0 model's `KINDS` (the Python model
+// is deleted in v5, PLAN-v5.md 2.5: this table is the source), in its order, with the face, the milestone that builds it and
+// the file that implements it. Closed at M0: the list never changes after M0 (a new kind is a design revision). A kind no
+// appended registry table provides refuses `NotBuilt { hook: face, variant, milestone }`.
 
 /// The hook families a kind belongs to (`model.py` KINDS' face column).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

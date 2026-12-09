@@ -8656,6 +8656,7 @@ dependencies = [
  "gravity_ir",
  "gravity_kernels",
  "gravity_lower",
+ "gravity_lowerv4_kinds",
  "gravity_lowerv4_memo",
  "gravity_program",
  "guc_seams",
@@ -8716,6 +8717,10 @@ dependencies = [
  "types_tuple",
  "xact_seams",
 ]
+
+[[package]]
+name = "gravity_lowerv4_kinds"
+version = "0.1.0"
 
 [[package]]
 name = "gravity_lowerv4_memo"

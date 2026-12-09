@@ -10,62 +10,7 @@ use pgsync::Mutex;
 use crate::face::kinds::KindId;
 use crate::face::strategy::Strategy;
 
-/// The landing order of plan §5 (`tools/model.py` `MILESTONES`): a variant declared at `Mk` refuses until `Mk`'s registry
-/// line lands.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Milestone {
-    M0,
-    M1,
-    M2,
-    M3,
-    M4,
-    M5,
-    M6,
-    M7,
-    M8,
-    M9,
-    M10,
-    M11,
-}
-
-impl Milestone {
-    pub const COUNT: usize = 12;
-    pub const ALL: [Milestone; Milestone::COUNT] = [
-        Milestone::M0,
-        Milestone::M1,
-        Milestone::M2,
-        Milestone::M3,
-        Milestone::M4,
-        Milestone::M5,
-        Milestone::M6,
-        Milestone::M7,
-        Milestone::M8,
-        Milestone::M9,
-        Milestone::M10,
-        Milestone::M11,
-    ];
-
-    pub const fn name(self) -> &'static str {
-        match self {
-            Milestone::M0 => "M0",
-            Milestone::M1 => "M1",
-            Milestone::M2 => "M2",
-            Milestone::M3 => "M3",
-            Milestone::M4 => "M4",
-            Milestone::M5 => "M5",
-            Milestone::M6 => "M6",
-            Milestone::M7 => "M7",
-            Milestone::M8 => "M8",
-            Milestone::M9 => "M9",
-            Milestone::M10 => "M10",
-            Milestone::M11 => "M11",
-        }
-    }
-
-    pub fn from_name(s: &str) -> Option<Milestone> {
-        Milestone::ALL.into_iter().find(|m| m.name() == s)
-    }
-}
+pub use gravity_lowerv4_kinds::Milestone;
 
 /// What a `NotBuilt` names: a kind of `face/kinds.rs` (Rep × accessor arms included) or a strategy (`face/strategy.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

@@ -5,7 +5,7 @@ pub(crate) mod cosplit;
 pub mod end;
 pub mod ext;
 pub mod fold;
-pub mod kinds;
+pub use gravity_lowerv4_kinds as kinds;
 pub(crate) mod partfill;
 pub(crate) mod partruns;
 pub mod policy;
