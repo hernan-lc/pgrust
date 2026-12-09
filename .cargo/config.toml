@@ -6,6 +6,10 @@
 # this and gets no trim; the tripwire is be_secure_openssl's src/openssl_trim.rs.
 [env]
 OPENSSL_SRC_PERL = { value = "scripts/openssl-src-perl.sh", relative = true }
+# Lets an opt-in `CARGO_BUILD_RUSTC_WRAPPER=sccache` build cache incremental
+# compilations instead of erroring out (cargo sets CARGO_INCREMENTAL for
+# rustc processes; sccache otherwise refuses). Inert without sccache.
+SCCACHE_ALLOW_INCREMENTAL = { value = "cache" }
 
 # CI-style commands skip `fuzzgen` (a ~123k-line test-case generator nothing else depends on), but still check every
 # target enabled for testing. Use the scoped/lib-only aliases for iteration; keep `lint`/`check-dev` for the

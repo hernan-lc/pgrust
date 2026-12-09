@@ -48,6 +48,13 @@ if [ "${PGRUST_PARALLEL_FRONTEND:-0}" = "1" ]; then
     fi
 fi
 
+# Optional: sccache (pkg install sccache). Measured on Termux: wall-clock
+# neutral (fresh builds are link-bound; incremental touch rebuilds slightly
+# slower through the cache), CPU roughly halved on fresh target dirs. Opt in
+# per shell with:  CARGO_BUILD_RUSTC_WRAPPER=sccache . scripts/termux-dev-env.sh
+# (.cargo/config.toml sets SCCACHE_ALLOW_INCREMENTAL=cache so the wrapper
+# accepts cargo's incremental rustc invocations.)
+
 # RE2 is optional in dev. Prefer installing it so regex behavior matches the
 # normal native build:
 #   pkg install libre2
