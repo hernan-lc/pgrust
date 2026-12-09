@@ -430,6 +430,7 @@ pub(crate) fn split_partial(at: usize, len: usize) {
 }
 
 #[cfg(not(target_os = "linux"))]
+#[allow(dead_code)] // its only callers are in the cfg(target_os = "linux") give_back_any
 pub(crate) fn split_partial(_at: usize, _len: usize) {}
 
 /// pagepool P3 (F1 / F2): /proc/self/pagemap, opened once by the age passes on a swap host (-2: not yet; -1: refused).

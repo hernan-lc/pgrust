@@ -698,6 +698,7 @@ impl RegionBuf {
     /// pagepool P3: `map_reserved` from the page pool: a span of the reservation's mapped length, its first `bytes` (whole
     /// pages; a warm lazy span's committed pages, a pool span whole) writable and on the context owner's `Door::Pool`
     /// charge, the rest committed in place as `commit` asks (`commit_to`). `None`: the pool refused.
+    #[allow(dead_code)] // only called from map_reserved, which is cfg(target_os = "linux")
     fn pool_reserved(bytes: usize, reserve: usize) -> Option<RegionBuf> {
         let total = mapped_len(reserve);
         let mut s = pagepool::span(total, POOL_HINT)?;
@@ -2440,6 +2441,7 @@ pub(crate) fn free_lazy(ptr: *mut u8, bytes: usize) {
 pub(crate) fn free_lazy(_ptr: *mut u8, _bytes: usize) {}
 
 /// The whole pages inside `[ptr, ptr + bytes)`, inward to 64 KiB: page-aligned under a 4 KiB or a 64 KiB kernel page.
+#[allow(dead_code)] // its callers are in cfg(target_os = "linux") fns
 fn inward(ptr: *const u8, bytes: usize) -> (usize, usize) {
     const PAGE: usize = 1 << 16;
     (

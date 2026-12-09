@@ -231,6 +231,7 @@ pub(crate) fn fill_one() -> bool {
     true
 }
 
+#[allow(dead_code)] // spawned by the linux spawn(); the non-linux spawn() returns false without it
 fn run() {
     let mut pinned = false;
     while !STOP.load(Acquire) {

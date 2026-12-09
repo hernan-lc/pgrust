@@ -53,6 +53,7 @@ struct Arena {
     base: AtomicUsize,
     /// mimalloc's id of the arena (null until `manage` hands it over); C4's purger owns the general ones by it
     id: AtomicPtr<c_void>,
+    #[allow(dead_code)] // written by mark() on linux configs only; dead on android (see cfg at the commit callback)
     committed: [AtomicU64; WORDS],
 }
 
@@ -67,11 +68,13 @@ static GENERAL: AtomicUsize = AtomicUsize::new(0);
 static CACHE_ARENA_ID: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
 static CACHE_HEAP: AtomicPtr<c_void> = AtomicPtr::new(core::ptr::null_mut());
 
+#[allow(dead_code)] // only referenced by mi_manage_memory's caller (linux configs)
 type CommitFn = unsafe extern "C" fn(bool, *mut c_void, usize, *mut bool, *mut c_void) -> bool;
 
 #[cfg(not(target_family = "wasm"))]
 unsafe extern "C" {
     // mimalloc v3.3.2 (mimalloc.h:402, arena.c:1663)
+    #[allow(dead_code)] // its caller (manage's commit callback) is cfg(all(linux, not(wasm)))
     fn mi_manage_memory(
         start: *mut c_void,
         size: usize,
@@ -287,6 +290,7 @@ unsafe extern "C" fn commit(
 static FRESH: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
 
 /// Set (or clear) the committed bits of slices `[s0, s1)`; (bits that changed, bits in the range).
+#[allow(dead_code)] // only called from the linux commit callback and tests
 fn mark(a: &Arena, s0: usize, s1: usize, set: bool) -> (usize, usize) {
     let s1 = s1.min(SLICES);
     if s0 >= s1 {
