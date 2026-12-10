@@ -772,9 +772,10 @@ fn unix_path_of(fd: i32) -> Option<Vec<u8>> {
         .iter()
         .position(|&c| c == 0)
         .unwrap_or(su.sun_path.len());
-    let mut path = Vec::new();
+    let mut path: Vec<u8> = Vec::new();
     path.try_reserve(len).ok()?;
-    path.extend(su.sun_path[..len].iter().copied());
+    #[allow(clippy::unnecessary_cast)] // sun_path is [c_char] (i8 on glibc, u8 on android)
+    path.extend(su.sun_path[..len].iter().map(|&c| c as u8));
     if path.is_empty() || path[0] == b'@' {
         return None;
     }
