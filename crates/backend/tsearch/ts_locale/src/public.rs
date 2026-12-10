@@ -86,7 +86,8 @@ fn classify(
         ));
     }
     // SAFETY: pure wctype call.
-    Ok(::pg_locale::with_backend_ctype(|| unsafe { wide_class(wc[0]) }) != 0)
+    #[allow(clippy::unnecessary_cast)] // wchar_t is i32 on glibc, u32 on android; wide_class takes u32
+    Ok(::pg_locale::with_backend_ctype(|| unsafe { wide_class(wc[0] as u32) }) != 0)
 }
 
 pub fn t_isalpha(s: &[u8]) -> PgResult<bool> {
