@@ -176,7 +176,7 @@ jobs:
             sccache-${{ runner.os }}-1.96-
       - name: System dependencies (openssl-sys links system OpenSSL in default features)
         run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
-      - uses: taiki-e/install-action@next
+      - uses: taiki-e/install-action@v2
         with:
           tool: nextest
       # Per-crate matrix + nextest per-test time limits: one hanging test
@@ -212,7 +212,7 @@ jobs:
             sccache-${{ runner.os }}-1.96-
       - name: System dependencies (openssl-sys links system OpenSSL in default features)
         run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
-      - uses: taiki-e/install-action@next
+      - uses: taiki-e/install-action@v2
         with:
           tool: nextest
       - run: cargo nextest run -p gravity_lowerv4 --lib --locked --time-limit 300s
