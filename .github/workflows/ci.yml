@@ -16,13 +16,17 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
+# sccache is used by the build jobs (opt-in locally; always-on in CI where
+# every run starts with a cold target dir). .cargo/config.toml sets
+# SCCACHE_ALLOW_INCREMENTAL=cache so it accepts cargo's incremental
+# compilations. The cache dir itself is persisted via actions/cache below.
 jobs:
   xtask:
     name: xtask checks
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: clippy
@@ -34,68 +38,140 @@ jobs:
           cargo xtask check workspace-deps --enforce
           cargo xtask check test-registry
 
+  fmt:
+    name: cargo fmt --check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
   check-fast:
     name: check-fast (pinned 1.96)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      CARGO_BUILD_RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-check-fast
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/sccache
+          key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            sccache-${{ runner.os }}-1.96-
       - name: System dependencies (openssl-sys links system OpenSSL in default features)
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
       - run: cargo check-fast
 
   lint-fast:
     name: lint-fast (clippy -D warnings)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      CARGO_BUILD_RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-lint-fast
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/sccache
+          key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            sccache-${{ runner.os }}-1.96-
       - name: System dependencies (openssl-sys links system OpenSSL in default features)
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
       - run: cargo lint-fast
+
+  lint:
+    name: cargo lint (full, -D warnings)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_BUILD_RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci-lint
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/sccache
+          key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            sccache-${{ runner.os }}-1.96-
+      - name: System dependencies (openssl-sys links system OpenSSL in default features)
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
+      - run: cargo lint
 
   check-dev:
     name: check-dev (broad, all targets)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      CARGO_BUILD_RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-check-dev
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/sccache
+          key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            sccache-${{ runner.os }}-1.96-
       - name: System dependencies (openssl-sys links system OpenSSL in default features)
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
       - run: cargo check-dev
 
   tests:
     name: tests (core subset)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      CARGO_BUILD_RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.96.0
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-tests
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/sccache
+          key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            sccache-${{ runner.os }}-1.96-
       - name: System dependencies (openssl-sys links system OpenSSL in default features)
-        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
       # The full workspace suite (hundreds of process-isolated suites) is too
       # large for a PR gate; this subset covers the foundational crates and
       # every crate extracted during the audit refactors. Run the full suite
@@ -104,3 +180,28 @@ jobs:
           cargo test -p types_error -p types_error_ext -p gravity_lowerv4_kinds
           -p gravity_lowerv4_memo -p gravity_lowerv4_vocab -p adt_int -p datum
           -p mcx --lib --locked
+
+  tests-lowerv4:
+    name: tests (gravity_lowerv4 --lib)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_BUILD_RUSTC_WRAPPER: sccache
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci-tests-lowerv4
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.cache/sccache
+          key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            sccache-${{ runner.os }}-1.96-
+      - name: System dependencies (openssl-sys links system OpenSSL in default features)
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev sccache
+      - run: cargo test -p gravity_lowerv4 --lib --locked
