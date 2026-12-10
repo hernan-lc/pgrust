@@ -1,0 +1,6 @@
+# Per-test timeouts for cargo-nextest runs (CI tests jobs): a hung test is
+# terminated after the period instead of stalling the job until the
+# job-level timeout. Individual tests in this repo run in well under a
+# second; 120s is pure headroom for slow machines.
+[profile.default]
+slow-timeout = { period = "120s", terminate-after = 1 }
