@@ -1657,7 +1657,6 @@ fn ledger_admit_slow(l: &StmtMem, n: usize, context_name: &'static str, context_
     if l.due.load(Relaxed) && armed() && raise_ok() {
         serve_due(l);
     }
-    if l.fits(n) || !armed() {}
     #[cfg(any(feature = "std", test))]
     {
         if !raise_ok() {
