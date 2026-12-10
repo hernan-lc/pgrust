@@ -298,8 +298,7 @@ fn read_array_dimensions(
                 ),
             );
         }
-        let ub;
-        if s.get(*pos) == Some(&b':') {
+        let ub = if s.get(*pos) == Some(&b':') {
             lbound[ndim] = i;
             *pos += 1;
             let before2 = *pos;
@@ -310,11 +309,11 @@ fn read_array_dimensions(
             if *pos == before2 {
                 return soft(escontext, malformed(orig, "Missing array dimension value."));
             }
-            ub = u;
+            u
         } else {
             lbound[ndim] = 1;
-            ub = i;
-        }
+            i
+        };
         if s.get(*pos) != Some(&b']') {
             return soft(
                 escontext,

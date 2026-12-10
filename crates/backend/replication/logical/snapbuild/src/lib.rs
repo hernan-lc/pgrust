@@ -148,7 +148,6 @@ fn clear_errno() {
     pg_errno::set_errno(0);
 }
 
-
 // SnapBuildSerialize's write (snapbuild.c:1653-1663): errno is cleared before
 // the single write(); a short write that leaves errno unset is ENOSPC.
 pub(crate) fn write_all_or_enospc(fd: i32, image: &[u8]) -> Result<(), i32> {
@@ -435,20 +434,19 @@ impl SnapBuild {
             xlrec.combocid,
         );
 
-        let cid: CommandId;
-        if xlrec.cmin != InvalidCommandId && xlrec.cmax != InvalidCommandId {
-            cid = xlrec.cmin.max(xlrec.cmax);
+        let cid: CommandId = if xlrec.cmin != InvalidCommandId && xlrec.cmax != InvalidCommandId {
+            xlrec.cmin.max(xlrec.cmax)
         } else if xlrec.cmax != InvalidCommandId {
-            cid = xlrec.cmax;
+            xlrec.cmax
         } else if xlrec.cmin != InvalidCommandId {
-            cid = xlrec.cmin;
+            xlrec.cmin
         } else {
             elog(
                 ERROR,
                 "xl_heap_new_cid record without a valid CommandId".to_string(),
             )?;
             unreachable!();
-        }
+        };
 
         rb.add_new_command_id(xid, lsn, cid + 1)
     }

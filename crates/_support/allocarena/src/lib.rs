@@ -53,7 +53,8 @@ struct Arena {
     base: AtomicUsize,
     /// mimalloc's id of the arena (null until `manage` hands it over); C4's purger owns the general ones by it
     id: AtomicPtr<c_void>,
-    #[allow(dead_code)] // written by mark() on linux configs only; dead on android (see cfg at the commit callback)
+    #[allow(dead_code)]
+    // written by mark() on linux configs only; dead on android (see cfg at the commit callback)
     committed: [AtomicU64; WORDS],
 }
 

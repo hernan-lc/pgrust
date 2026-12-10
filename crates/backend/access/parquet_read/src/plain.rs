@@ -59,7 +59,7 @@ pub(crate) fn plain_i96(
     }
     out.try_reserve(n)
         .map_err(|_| Box::new(PgError::error("out of memory decoding parquet values")))?; // alloc: Exec charged the cursor's dict charge or the batch keeper's charge (ColumnBatch::held_bytes)
-    for c in buf[*pos..*pos + need].chunks_exact(12) {
+    for c in buf[*pos..*pos + need].as_chunks::<12>().0 {
         let w = |i: usize| u32::from_le_bytes(c[i..i + 4].try_into().expect("4-byte slice"));
         out.push([w(0), w(4), w(8)]); // alloc: Exec charged the cursor's dict charge or the batch keeper's charge (ColumnBatch::held_bytes)
     }
@@ -90,12 +90,12 @@ pub(crate) fn invalid_utf8(column: &str) -> Box<PgError> {
 #[inline]
 pub(crate) fn utf8_ok(v: &[u8]) -> bool {
     let mut acc: u8 = 0;
-    let mut it = v.chunks_exact(8);
-    for c in it.by_ref() {
-        let w = u64::from_le_bytes(c.try_into().expect("exact chunk"));
+    let (it, rem) = v.as_chunks::<8>();
+    for c in it {
+        let w = u64::from_le_bytes(*c);
         acc |= ((w & 0x8080_8080_8080_8080) != 0) as u8;
     }
-    for &b in it.remainder() {
+    for &b in rem {
         acc |= b & 0x80;
     }
     if acc == 0 {

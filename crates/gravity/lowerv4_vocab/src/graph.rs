@@ -13,8 +13,8 @@ use gravity_decompose::Op;
 use gravity_program::{Cmd, End};
 use types_nodes::jointype::JoinType;
 
-use gravity_lowerv4_kinds::KindId;
 use crate::ends::breaker_of;
+use gravity_lowerv4_kinds::KindId;
 
 /// The end of a pipeline as the frame's end faces see it: decompose's `End`, or a row op when the pipeline writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -218,4 +218,3 @@ pub fn pipe_kind(kind: KindId, merged: bool, end: KindId) -> KindId {
         kind => kind,
     }
 }
-

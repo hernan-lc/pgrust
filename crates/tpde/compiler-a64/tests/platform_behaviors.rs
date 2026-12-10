@@ -829,8 +829,10 @@ fn variadic_prologues_save_all_argument_banks_and_patch_incoming_stack() {
                     None,
                 );
                 let words: Vec<_> = text
-                    .chunks_exact(4)
-                    .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|word| u32::from_le_bytes(*word))
                     .collect();
                 for first in [0u8, 2, 4, 6] {
                     assert!(words.contains(&de64_STPx(
@@ -867,8 +869,10 @@ fn tls_models_share_the_upstream_descriptor_sequence() {
     ] {
         let text = run(Scenario::Tls { model }, None);
         let words: Vec<_> = text
-            .chunks_exact(4)
-            .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|word| u32::from_le_bytes(*word))
             .collect();
         assert!(words.contains(&de64_MRS(GRegZr::new(1).unwrap(), 0xde82)));
         if let Some(expected) = &expected {

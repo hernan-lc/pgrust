@@ -76,7 +76,7 @@ impl<'mcx> TsParseEnv<'mcx> for MorphEnv<'mcx> {
         self.toks.clear();
         self.next = 0;
         let mut start = None;
-        for (i, &b) in buf.iter().chain([b' '].iter()).enumerate() {
+        for (i, &b) in buf.iter().chain(b" ".iter()).enumerate() {
             match (start, b == b' ') {
                 (None, false) => start = Some(i),
                 (Some(s), true) => {

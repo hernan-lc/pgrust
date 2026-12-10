@@ -1205,16 +1205,16 @@ fn exec_grant_attribute<'mcx>(
     nulls.resize(natts, false);
     replaces.resize(natts, false);
     let aidx = (ANUM_PG_ATTRIBUTE_ATTACL - 1) as usize;
-    let need_update;
+
     let acl_img;
-    if !new_acl.is_empty() {
+    let need_update = if !new_acl.is_empty() {
         acl_img = acl_image(mcx, &new_acl)?;
         values[aidx] = Datum::from_usize(acl_img.as_ptr() as usize);
-        need_update = true;
+        true
     } else {
         nulls[aidx] = true;
-        need_update = !isnull;
-    }
+        !isnull
+    };
     replaces[aidx] = true;
 
     if need_update {

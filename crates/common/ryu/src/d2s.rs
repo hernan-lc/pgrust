@@ -210,7 +210,7 @@ fn d2d(ieee_mantissa: u64, ieee_exponent: u32) -> FloatingDecimal64 {
 
     let mut removed: u32 = 0;
     let mut last_removed_digit: u8 = 0;
-    
+
     let mut vr = vr;
     #[allow(clippy::redundant_locals)]
     let mut vp = vp;
@@ -260,9 +260,8 @@ fn d2d(ieee_mantissa: u64, ieee_exponent: u32) -> FloatingDecimal64 {
             last_removed_digit = 4;
         }
 
-        vr
-            + ((vr == vm && (!accept_bounds || !vm_is_trailing_zeros)) || last_removed_digit >= 5)
-                as u64
+        vr + ((vr == vm && (!accept_bounds || !vm_is_trailing_zeros)) || last_removed_digit >= 5)
+            as u64
     } else {
         // Common case (~99.3%); remove two digits at a time when possible.
         let mut round_up = false;

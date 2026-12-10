@@ -777,7 +777,7 @@ fn index_sort_int4_key_then_tid_with_nulls() {
         oracle.push((key.map(|k| k as i64), (i / 100, (i % 100 + 1) as u16)));
     }
     // ASC NULLS LAST, then heap TID.
-    oracle.sort_by_key(|(k, t)| (k.map_or(i64::MAX, |v| v), *t));
+    oracle.sort_by_key(|(k, t)| (k.unwrap_or(i64::MAX), *t));
     ts.performsort().unwrap();
     let got = drain_index(&mut ts, &desc, 1);
     let got: Vec<(Option<i64>, (u32, u16))> = got.into_iter().map(|(k, t)| (k[0], t)).collect();

@@ -2543,8 +2543,7 @@ fn ATRewriteTable<'mcx>(
             types_scan::ScanDirection::ForwardScanDirection,
             &mut oldslot,
         )? {
-            let insertslot: &mut types_slot::SlotData<'mcx>;
-            if tab.rewrite > 0 {
+            let insertslot: &mut types_slot::SlotData<'mcx> = if tab.rewrite > 0 {
                 let ns = newslot.as_mut().expect("rewrite has newslot");
                 exectuples::slot_getallattrs(&mut oldslot);
                 exectuples::exec_clear_tuple(ns, mcx);
@@ -2602,10 +2601,10 @@ fn ATRewriteTable<'mcx>(
                     nsb.tts_values[*attnum as usize - 1] = r.value;
                     nsb.tts_isnull[*attnum as usize - 1] = r.isnull;
                 }
-                insertslot = ns;
+                ns
             } else {
-                insertslot = &mut oldslot;
-            }
+                &mut oldslot
+            };
 
             for &attn in notnull_attrs.iter() {
                 if exectuples::slot_attisnull(insertslot, attn as i32) {

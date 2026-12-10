@@ -407,7 +407,7 @@ pub fn uniq_params<'p>(
     };
     let sub = u.how.as_ref().map_err(|why| Refusal::shape(k, id, why))?;
     let fail = || Refusal::shape(k, id, UNIQ_APPLY);
-    let mcx = b.alloc.ok_or_else(&fail)?;
+    let mcx = b.alloc.ok_or_else(fail)?;
     uniq_apply(mcx, nl, sub, inner)
         .map_err(|_| fail())?
         .ok_or_else(fail)

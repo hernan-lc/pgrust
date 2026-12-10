@@ -380,6 +380,8 @@ fn stale_lockfile_from_dead_pid_is_replaced() {
 // out of the seam machinery. Release-effective — no debug_assert.
 // ---------------------------------------------------------------------------
 
+#[allow(unused_imports)]
+// ERRCODE_LOCK_FILE_EXISTS is only asserted in cfg(not(target_os = "android")) tests below
 use types_error::{PgError, SqlState, ERRCODE_LOCK_FILE_EXISTS};
 
 thread_local! {
@@ -393,6 +395,7 @@ fn record_emitted(error: &PgError, _output_to_server: &mut bool) {
 }
 
 #[derive(Debug)]
+#[allow(dead_code)] // sqlstate/exit are only read by the cfg(not(target_os = "android")) tests below
 struct Refusal {
     sqlstate: SqlState,
     message: String,

@@ -42,7 +42,6 @@ fn errno_location() -> *mut libc::c_int {
     unsafe { pg_errno::errno_location() }
 }
 
-
 pub fn last_errno() -> i32 {
     // SAFETY: reading the thread-local errno.
     unsafe { *errno_location() }

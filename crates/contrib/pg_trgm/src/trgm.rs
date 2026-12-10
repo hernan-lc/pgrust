@@ -774,7 +774,7 @@ mod tests {
     fn cmp_trgm_follows_char_signedness() {
         use core::cmp::Ordering;
         let hi: Trgm = [0xc6, 0xc3, 0xcf];
-        let lo: Trgm = [b' ', b' ', b'a'];
+        let lo: Trgm = *b"  a";
         assert_eq!(cmp_trgm_as(true, &hi, &lo), Ordering::Less);
         assert_eq!(cmp_trgm_as(false, &hi, &lo), Ordering::Greater);
         assert_eq!(cmp_trgm_as(false, &[0x12, 0xc4, 0x4a], &lo), Ordering::Less);

@@ -770,19 +770,16 @@ fn hash_xlog_move_page_contents(record: &mut XLogReaderState) -> PgResult<()> {
     let is_prim_bucket_same_wrt = xldata[2] != 0;
 
     let mut bucketbuf = InvalidBuffer;
-    let action;
-    let writebuf;
-    if is_prim_bucket_same_wrt {
+
+    let (action, writebuf) = if is_prim_bucket_same_wrt {
         let (a, w) = XLogReadBufferForRedoExtended(record, 1, ReadBufferMode::Normal, true)?;
-        action = a;
-        writebuf = w;
+        (a, w)
     } else {
         let (_, b) = XLogReadBufferForRedoExtended(record, 0, ReadBufferMode::Normal, true)?;
         bucketbuf = b;
         let (a, w) = XLogReadBufferForRedo(record, 1)?;
-        action = a;
-        writebuf = w;
-    }
+        (a, w)
+    };
 
     if action == BLK_NEEDS_REDO {
         let data = block_data(record, 1);
@@ -800,7 +797,7 @@ fn hash_xlog_move_page_contents(record: &mut XLogReaderState) -> PgResult<()> {
         if !ptr.is_empty() {
             let mut unused: Vec<OffsetNumber> =
                 ::mcx::std_vec_with_capacity("access", ptr.len() / 2)?;
-            for ch in ptr.chunks_exact(2) {
+            for ch in ptr.as_chunks::<2>().0 {
                 unused.push(u16::from_ne_bytes([ch[0], ch[1]]));
             }
             // SAFETY: redo pin+lock contract.
@@ -993,26 +990,23 @@ fn hash_xlog_delete(record: &mut XLogReaderState) -> PgResult<()> {
     let is_primary_bucket_page = xldata[1] != 0;
 
     let mut bucketbuf = InvalidBuffer;
-    let action;
-    let deletebuf;
-    if is_primary_bucket_page {
+
+    let (action, deletebuf) = if is_primary_bucket_page {
         let (a, d) = XLogReadBufferForRedoExtended(record, 1, ReadBufferMode::Normal, true)?;
-        action = a;
-        deletebuf = d;
+        (a, d)
     } else {
         let (_, b) = XLogReadBufferForRedoExtended(record, 0, ReadBufferMode::Normal, true)?;
         bucketbuf = b;
         let (a, d) = XLogReadBufferForRedo(record, 1)?;
-        action = a;
-        deletebuf = d;
-    }
+        (a, d)
+    };
 
     if action == BLK_NEEDS_REDO {
         let ptr = block_data(record, 1);
         if !ptr.is_empty() {
             let mut unused: Vec<OffsetNumber> =
                 ::mcx::std_vec_with_capacity("access", ptr.len() / 2)?;
-            for ch in ptr.chunks_exact(2) {
+            for ch in ptr.as_chunks::<2>().0 {
                 unused.push(u16::from_ne_bytes([ch[0], ch[1]]));
             }
             // SAFETY: redo pin+lock contract.
@@ -1095,7 +1089,7 @@ fn hash_xlog_vacuum_one_page(record: &mut XLogReaderState) -> PgResult<()> {
         let to_delete = &xldata[8..8 + ntuples as usize * 2];
         let mut unused: Vec<OffsetNumber> =
             ::mcx::std_vec_with_capacity("access", ntuples as usize)?;
-        for ch in to_delete.chunks_exact(2) {
+        for ch in to_delete.as_chunks::<2>().0 {
             unused.push(u16::from_ne_bytes([ch[0], ch[1]]));
         }
         // SAFETY: redo pin+cleanup-lock contract.

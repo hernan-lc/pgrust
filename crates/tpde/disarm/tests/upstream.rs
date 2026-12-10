@@ -37,10 +37,10 @@ fn every_generated_encoder_calls_the_real_runtime_and_matches_c() {
     let mut output = Vec::with_capacity(counts["cases"] * 4);
     let mut accepted = vec![0usize; counts["forms"]];
     let mut rejected = vec![0usize; counts["forms"]];
-    for record in input.chunks_exact(68) {
+    for record in input.as_chunks::<68>().0 {
         let id = u32::from_le_bytes(record[..4].try_into().unwrap()) as usize;
         let mut args = [0; 8];
-        for (arg, bytes) in args.iter_mut().zip(record[4..].chunks_exact(8)) {
+        for (arg, bytes) in args.iter_mut().zip(record[4..].as_chunks::<8>().0) {
             *arg = u64::from_le_bytes(bytes.try_into().unwrap());
         }
         let encoded = generated_dispatch::encode(id, &args);

@@ -112,7 +112,7 @@ fn eval_whens(
     cx: &mut Cx<'_, '_>,
 ) -> PgResult<NullableDatum> {
     let kids = &p.kids[n.whens.start as usize..n.whens.start as usize + n.whens.len as usize];
-    for pair in kids.chunks_exact(2) {
+    for pair in kids.as_chunks::<2>().0 {
         let c = eval(p, st, pair[0], cx)?;
         if !c.isnull && c.value.as_bool() {
             return eval(p, st, pair[1], cx);

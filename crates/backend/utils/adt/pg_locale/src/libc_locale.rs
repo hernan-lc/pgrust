@@ -117,7 +117,6 @@ unsafe fn errno_location() -> *mut c_int {
     pg_errno::errno_location()
 }
 
-
 fn set_errno(v: c_int) {
     // SAFETY: errno is thread-local per POSIX.
     unsafe { *errno_location() = v }

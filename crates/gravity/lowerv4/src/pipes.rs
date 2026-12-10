@@ -1,8 +1,8 @@
 //! Shim: Pipes itself lives in gravity_lowerv4_vocab::pipes; the site-numbering
 //! fns and spool/rerun re-exports below stay in gravity_lowerv4.
+use gravity_decompose::ops::shared::append::AppendDesc;
 use gravity_decompose::{Op, PipelineNode};
 use gravity_program::SiteDesc;
-use gravity_decompose::ops::shared::append::AppendDesc;
 
 use crate::face::kinds::Face;
 use crate::frame::px::Px;

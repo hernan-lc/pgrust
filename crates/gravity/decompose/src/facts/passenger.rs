@@ -194,7 +194,7 @@ pub fn equal_cols(
                         && relabels(k.value)
                             .as_param()
                             .filter(|p| p.paramkind == ParamKind::PARAM_EXEC)
-                            .and_then(&bound)
+                            .and_then(bound)
                             .is_some_and(|o| pair((u32::from(rti), k.attno), o, x, y))
                 };
                 eq(qual, x, y)

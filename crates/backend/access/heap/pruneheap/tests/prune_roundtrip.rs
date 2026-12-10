@@ -774,8 +774,10 @@ fn prune_dead_hot_chain_wal_and_page_parity() {
     assert_eq!((loc, fork, blk), (RLOC, ForkNumber::MAIN_FORKNUM, 0));
     let bd = reader.XLogRecGetBlockData(0).unwrap();
     let words: Vec<u16> = bd
-        .chunks_exact(2)
-        .map(|c| u16::from_ne_bytes(c.try_into().unwrap()))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_ne_bytes(*c))
         .collect();
     assert_eq!(words, vec![1, 1, 6, 2, 2, 4, 1, 5]);
     assert_eq!(reader.v.EndRecPtr, last_lsn);

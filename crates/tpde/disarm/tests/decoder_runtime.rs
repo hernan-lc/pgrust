@@ -92,7 +92,7 @@ fn every_decoder_pattern_and_raw_words_match_fields_and_full_c_text() {
     let mut op_kinds = [0usize; 256];
     let mut known = 0;
     let mut unknown = 0;
-    for (index, record) in input.chunks_exact(20).enumerate() {
+    for (index, record) in input.as_chunks::<20>().0.iter().enumerate() {
         let word = u32::from_le_bytes(record[..4].try_into().unwrap());
         let mut inst = Instruction {
             mnem: u16::MAX,

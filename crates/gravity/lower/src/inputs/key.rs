@@ -1970,7 +1970,7 @@ fn json_table_plan<'p>(h: &mut Fnv128, v: Visit<'_, 'p>, p: Option<Node<'p>>) {
 
 fn join<'p>(h: &mut Fnv128, v: Visit<'_, 'p>, d: &JoinDesc<'p>) {
     match d {
-        JoinDesc::Build { keys, decls: _, .. } => {
+        JoinDesc::Build { keys, .. } => {
             0u8.hash(h);
             nodes(h, v, keys);
         }

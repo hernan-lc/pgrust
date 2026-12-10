@@ -4004,10 +4004,9 @@ fn simple_result_expr(
             &result.plan
         } else if let Some(gather) = plan.as_variant::<Gather>() {
             &gather.plan
-        } else if let Some(material) = plan.as_variant::<Material>() {
-            &material.plan
         } else {
-            return None;
+            let material = plan.as_variant::<Material>()?;
+            &material.plan
         };
         if !base.initPlan.is_nil() || !base.qual.is_nil() {
             return None;
@@ -7570,12 +7569,10 @@ impl<'a> Estate<'a> {
         // No prefetch: the cursor is user-visible (WHERE CURRENT OF).
         let result = self.exec_for_query(label, var, &cursor, body, false);
 
-        let rc = match result {
-            Ok(rc) => {
-                spi::SPI_cursor_close(cursor)?;
-                rc
-            }
-            Err(e) => return Err(e),
+        let rc = {
+            let rc = result?;
+            spi::SPI_cursor_close(cursor)?;
+            rc
         };
         if curname.is_none() {
             self.set_var(curvar, Datum::null(), true, false);

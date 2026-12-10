@@ -143,10 +143,12 @@ pub fn standby_desc_invalidations_raw(
     }
     buf.append_str("; inval msgs:")?;
     for chunk in raw
-        .chunks_exact(SHARED_INVALIDATION_MESSAGE_SIZE)
+        .as_chunks::<SHARED_INVALIDATION_MESSAGE_SIZE>()
+        .0
+        .iter()
         .take(nmsgs)
     {
-        let arr: [u8; SHARED_INVALIDATION_MESSAGE_SIZE] = chunk.try_into().unwrap();
+        let arr: [u8; SHARED_INVALIDATION_MESSAGE_SIZE] = *chunk;
         match SharedInvalidationMessage::from_wire_bytes(arr) {
             Some(msg) => desc_one_invalidation(buf, &msg)?,
             None => appendf!(buf, " unrecognized id {}", arr[0] as i8)?,

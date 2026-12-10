@@ -22,11 +22,11 @@ use gravity_driver::mem::Leases;
 use mcx::{CollectIn, GrowIn, PgVec};
 
 pub use gravity_lowerv4_vocab::graph::{
-    EndKind, breaker_kind, emits_groups, group_kind, grouped, grouping,
-    join_kind, keyed, step_kind, write_kind,
+    breaker_kind, emits_groups, group_kind, grouped, grouping, join_kind, keyed, step_kind,
+    write_kind, EndKind,
 };
-pub(crate) use gravity_lowerv4_vocab::graph::{op_need, pipe_kind};
 pub use gravity_lowerv4_vocab::graph::{one_image_extremum, order_free, walk_free};
+pub(crate) use gravity_lowerv4_vocab::graph::{op_need, pipe_kind};
 
 /// The graph, the facts and the catalog one lowering reads; nothing here holds a Postgres resource.
 pub struct Gx<'g, 'p> {

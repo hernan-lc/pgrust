@@ -443,7 +443,12 @@ where
                 let destination = data
                     .get_mut(start as usize..start as usize + count * 4)
                     .ok_or_else(|| invalid("A64 prologue patch exceeds text"))?;
-                for (bytes, word) in destination.chunks_exact_mut(4).zip(&prologue[..count]) {
+                for (bytes, word) in destination
+                    .as_chunks_mut::<4>()
+                    .0
+                    .iter_mut()
+                    .zip(&prologue[..count])
+                {
                     // SAFETY: count advances only after each corresponding word is written.
                     let word = unsafe { word.assume_init() };
                     bytes.copy_from_slice(&word.to_le_bytes());

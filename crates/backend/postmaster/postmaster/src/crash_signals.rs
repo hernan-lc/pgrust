@@ -131,13 +131,13 @@ extern "C" fn crash_handler(sig: i32, info: *mut libc::siginfo_t, uctx: *mut lib
     // link register (aarch64), the rest are return addresses along the
     // frame-pointer chain — the instruction after each call.
     let mut frames = [0usize; MAX_FRAMES];
-    let n;
+
     w.put(b"pgrust: crash handler at 0x");
     w.hex(crash_handler as *const () as usize as u64);
     w.put(b", ");
     // SAFETY: uctx is kernel-provided and valid for SA_SIGINFO; layouts per
     // the platform's <sys/ucontext.h> (see CrashRegs).
-    match unsafe { CrashRegs::from_ucontext(uctx) } {
+    let n = match unsafe { CrashRegs::from_ucontext(uctx) } {
         Some(r) => {
             w.put(b"pc 0x");
             w.hex(r.pc as u64);
@@ -153,16 +153,16 @@ extern "C" fn crash_handler(sig: i32, info: *mut libc::siginfo_t, uctx: *mut lib
                 k = 2;
             }
             // SAFETY: fp walk with monotonic + alignment + span guards.
-            n = k + unsafe { walk_frames(r.fp, &mut frames[k..]) };
+            k + unsafe { walk_frames(r.fp, &mut frames[k..]) }
         }
         None => {
             w.put(b"no register context\n");
             // SAFETY: as above, from the handler's own frame (the chain
             // crosses the signal trampoline only where the platform links
             // it; a short dump beats none).
-            n = unsafe { walk_frames(current_fp(), &mut frames) };
+            unsafe { walk_frames(current_fp(), &mut frames) }
         }
-    }
+    };
     for (i, f) in frames[..n].iter().enumerate() {
         w.put(b"pgrust: frame ");
         w.dec(i as u64);

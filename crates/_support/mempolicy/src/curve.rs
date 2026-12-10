@@ -1508,6 +1508,7 @@ mod tests {
 
     /// Exact byte-LRU miss ratios: a reference misses at s iff the distinct bytes since its last use, plus its own,
     /// exceed s. Independent of the tracker: every reference, a plain Fenwick over all times.
+    #[allow(clippy::manual_isolate_lowest_one)] // isolate_lowest_one is unstable in the pinned 1.96 std
     fn exact(trace: &[(u64, u64)], grid: &[u64]) -> Vec<f64> {
         let n = trace.len();
         let mut fw = vec![0i64; n + 1];

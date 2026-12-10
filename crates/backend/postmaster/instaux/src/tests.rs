@@ -588,7 +588,7 @@ fn tls_exchange(
             .connect(TcpStream::connect(addr).unwrap())
             .map_err(|e| e.to_string())
             .and_then(|mut tls| {
-                let mut byte = [b'x'];
+                let mut byte = *b"x";
                 tls.write_all(&byte)
                     .and_then(|_| tls.read_exact(&mut byte))
                     .map_err(|e| e.to_string())?;

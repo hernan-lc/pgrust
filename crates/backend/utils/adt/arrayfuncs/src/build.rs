@@ -265,10 +265,8 @@ pub fn array_agg_deserialize_state<'mcx>(
     }
     if result.typbyval {
         let raw = ::pqformat::pq_getmsgbytes(&mut buf, n * 8)?;
-        for c in raw.chunks_exact(8) {
-            result
-                .dvalues
-                .push(Datum::from_u64(u64::from_ne_bytes(c.try_into().unwrap())));
+        for c in raw.as_chunks::<8>().0 {
+            result.dvalues.push(Datum::from_u64(u64::from_ne_bytes(*c)));
         }
     } else {
         let (proc, typioparam) =

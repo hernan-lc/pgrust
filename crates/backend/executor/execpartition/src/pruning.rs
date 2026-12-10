@@ -64,18 +64,15 @@ pub fn exec_do_initial_pruning<'mcx>(estate: &mut EStateData<'mcx>) -> PgResult<
         let mut all_leafpart_rtis = Bitmapset::empty();
         let mut prunestate =
             create_partition_prune_state(estate, pruneinfo, true, &mut all_leafpart_rtis)?;
-        let result;
-        let validsubplan_rtis;
-        if prunestate.do_initial_prune {
+
+        let (result, validsubplan_rtis) = if prunestate.do_initial_prune {
             let mut rtis = Bitmapset::empty();
             let valid =
                 exec_find_matching_subplans(&mut prunestate, estate, true, Some(&mut rtis))?;
-            result = Some(valid);
-            validsubplan_rtis = rtis;
+            (Some(valid), rtis)
         } else {
-            result = None;
-            validsubplan_rtis = all_leafpart_rtis;
-        }
+            (None, all_leafpart_rtis)
+        };
         estate
             .es_unpruned_relids
             .add_members(mcx, &validsubplan_rtis)?;

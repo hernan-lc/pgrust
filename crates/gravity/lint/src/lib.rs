@@ -219,7 +219,7 @@ pub fn code_only(text: &str) -> String {
             && raw_start(&b[i..]).is_some()
         {
             let (open, hashes) = raw_start(&b[i..]).unwrap();
-            let mut close = vec![b'"'];
+            let mut close = b"\"".to_vec();
             close.extend(std::iter::repeat_n(b'#', hashes));
             let body = i + open;
             let z = b[body..]

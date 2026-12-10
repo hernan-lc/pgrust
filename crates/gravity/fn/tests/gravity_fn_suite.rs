@@ -8,6 +8,10 @@
 //! supplies that filter, the same bodies execute directly in ct's one-process-per-module invocation. A file stays its
 //! own [[test]] in Cargo.toml only when even that cannot work (its own crate root, a feature-gated target, or a custom
 //! harness). tests/registered.rs checks that every test file is in exactly one of the places by these rules.
+// Per-module `mod common;` copies are the test_registry pattern (each module
+// carries its own copy of the shared helpers); clippy's duplicate-mod lint
+// would restructure the suite for no gain.
+#![allow(clippy::duplicate_mod)]
 #[path = "agg_final.rs"]
 mod t_agg_final;
 #[path = "d2311_int_sign.rs"]

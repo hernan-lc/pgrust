@@ -68,6 +68,7 @@ static SPAN: AtomicI32 = AtomicI32::new(0);
 /// What the blocks reservation was given at `reserve` (huge-page advice, core exclusion), which a release's fresh
 /// mapping must be given again.
 static BLOCKS_THP: AtomicBool = AtomicBool::new(false);
+#[allow(dead_code)] // stored only by the cfg(target_os = "linux") exclude_from_core; the release-side load is linux-gated too
 static BLOCKS_NODUMP: AtomicBool = AtomicBool::new(false);
 static ACTIVE_BUFFERS: AtomicI32 = AtomicI32::new(0);
 
@@ -580,7 +581,11 @@ unsafe fn mincore_raw(p: *mut u8, len: usize, vec: *mut u8) -> libc::c_int {
     unsafe { libc::mincore(p as *mut libc::c_void, len, vec) }
 }
 
-#[cfg(all(not(target_os = "linux"), not(target_os = "android"), not(target_family = "wasm")))]
+#[cfg(all(
+    not(target_os = "linux"),
+    not(target_os = "android"),
+    not(target_family = "wasm")
+))]
 unsafe fn mincore_raw(p: *mut u8, len: usize, vec: *mut u8) -> libc::c_int {
     // SAFETY: caller contract.
     unsafe { libc::mincore(p as *const libc::c_void, len, vec as *mut libc::c_char) }

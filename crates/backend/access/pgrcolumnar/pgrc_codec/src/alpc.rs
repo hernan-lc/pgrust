@@ -349,8 +349,8 @@ impl<'a> Cur<'a> {
     }
     fn words_into(&mut self, n: usize, buf: &mut [u64]) -> FormatResult<()> {
         let bytes = self.take(n * 8)?;
-        for (slot, ch) in buf[..n].iter_mut().zip(bytes.chunks_exact(8)) {
-            *slot = u64::from_le_bytes(ch.try_into().expect("len 8"));
+        for (slot, ch) in buf[..n].iter_mut().zip(bytes.as_chunks::<8>().0.iter()) {
+            *slot = u64::from_le_bytes(*ch);
         }
         Ok(())
     }
@@ -366,8 +366,8 @@ const SPARSE_ROWS: usize = 32;
 /// IXPERF F1: the exception positions are in the vector, as the patch
 /// functions require (the same typed refusal).
 fn check_exc_pos(pos_bytes: &[u8], len: usize, at: &'static str) -> FormatResult<()> {
-    for p in pos_bytes.chunks_exact(2) {
-        if u16::from_le_bytes(p.try_into().expect("len 2")) as usize >= len {
+    for p in pos_bytes.as_chunks::<2>().0 {
+        if u16::from_le_bytes(*p) as usize >= len {
             return Err(FormatError::Corrupt { at });
         }
     }
@@ -378,8 +378,10 @@ fn check_exc_pos(pos_bytes: &[u8], len: usize, at: &'static str) -> FormatResult
 /// applies them in order, so the last one stands).
 fn exc_index(pos_bytes: &[u8], i: usize) -> Option<usize> {
     pos_bytes
-        .chunks_exact(2)
-        .rposition(|p| u16::from_le_bytes(p.try_into().expect("len 2")) as usize == i)
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .rposition(|p| u16::from_le_bytes(*p) as usize == i)
 }
 
 /// Sink for decoded vectors: either dense (full decode) or gather
@@ -531,12 +533,17 @@ fn alp_transform_inplace(dst: &mut [u64], for_base: i64, fact: f64, frac: f64) {
 /// Patch classic-ALP exceptions (bit-exact raw images) into `dst`.
 #[inline]
 fn alp_patch(dst: &mut [u64], pos_bytes: &[u8], val_bytes: &[u8]) -> FormatResult<()> {
-    for (p, v) in pos_bytes.chunks_exact(2).zip(val_bytes.chunks_exact(8)) {
-        let pos = u16::from_le_bytes(p.try_into().expect("len 2")) as usize;
+    for (p, v) in pos_bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .zip(val_bytes.as_chunks::<8>().0.iter())
+    {
+        let pos = u16::from_le_bytes(*p) as usize;
         if pos >= dst.len() {
             return Err(FormatError::Corrupt { at: "alp exc pos" });
         }
-        dst[pos] = u64::from_le_bytes(v.try_into().expect("len 8"));
+        dst[pos] = u64::from_le_bytes(*v);
     }
     Ok(())
 }
@@ -573,12 +580,12 @@ fn walk_frame(frame: &[u8], expect_values: u32, sink: &mut Sink<'_>) -> FormatRe
                         })?;
                     } else if let Some(dst) = sink.dense_span(len)? {
                         // Dense: one flat widen straight into the output.
-                        for (o, ch) in dst.iter_mut().zip(span.chunks_exact(8)) {
-                            *o = u64::from_le_bytes(ch.try_into().expect("len 8"));
+                        for (o, ch) in dst.iter_mut().zip(span.as_chunks::<8>().0.iter()) {
+                            *o = u64::from_le_bytes(*ch);
                         }
                     } else {
-                        for (o, ch) in buf[..len].iter_mut().zip(span.chunks_exact(8)) {
-                            *o = u64::from_le_bytes(ch.try_into().expect("len 8"));
+                        for (o, ch) in buf[..len].iter_mut().zip(span.as_chunks::<8>().0.iter()) {
+                            *o = u64::from_le_bytes(*ch);
                         }
                         sink.vector(v0, len, &buf)?;
                     }
@@ -758,12 +765,17 @@ fn walk_frame(frame: &[u8], expect_values: u32, sink: &mut Sink<'_>) -> FormatRe
                     let pos_bytes = c.take(exc * 2)?;
                     let left_bytes = c.take(exc * 2)?;
                     let rd_patch = |dst: &mut [u64]| -> FormatResult<()> {
-                        for (p, l) in pos_bytes.chunks_exact(2).zip(left_bytes.chunks_exact(2)) {
-                            let pos = u16::from_le_bytes(p.try_into().expect("len 2")) as usize;
+                        for (p, l) in pos_bytes
+                            .as_chunks::<2>()
+                            .0
+                            .iter()
+                            .zip(left_bytes.as_chunks::<2>().0.iter())
+                        {
+                            let pos = u16::from_le_bytes(*p) as usize;
                             if pos >= dst.len() {
                                 return Err(FormatError::Corrupt { at: "rd exc pos" });
                             }
-                            let left = u16::from_le_bytes(l.try_into().expect("len 2")) as u64;
+                            let left = u16::from_le_bytes(*l) as u64;
                             let right = dst[pos] & right_mask;
                             dst[pos] = (left << right_bw) | right;
                         }
@@ -840,12 +852,17 @@ fn alp32_transform_inplace(dst: &mut [u64], for_base: i32, fact: f64, frac: f64)
 /// Patch f32 classic-ALP exceptions (bit-exact raw images) into `dst`.
 #[inline]
 fn alp32_patch(dst: &mut [u64], pos_bytes: &[u8], val_bytes: &[u8]) -> FormatResult<()> {
-    for (p, v) in pos_bytes.chunks_exact(2).zip(val_bytes.chunks_exact(4)) {
-        let pos = u16::from_le_bytes(p.try_into().expect("len 2")) as usize;
+    for (p, v) in pos_bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .zip(val_bytes.as_chunks::<4>().0.iter())
+    {
+        let pos = u16::from_le_bytes(*p) as usize;
         if pos >= dst.len() {
             return Err(FormatError::Corrupt { at: "alp exc pos" });
         }
-        dst[pos] = u32::from_le_bytes(v.try_into().expect("len 4")) as u64;
+        dst[pos] = u32::from_le_bytes(*v) as u64;
     }
     Ok(())
 }
@@ -884,12 +901,12 @@ fn walk_frame32(frame: &[u8], expect_values: u32, sink: &mut Sink<'_>) -> Format
                         })?;
                     } else if let Some(dst) = sink.dense_span(len)? {
                         // Dense: one flat u32 widen straight into the output.
-                        for (o, ch) in dst.iter_mut().zip(span.chunks_exact(4)) {
-                            *o = u32::from_le_bytes(ch.try_into().expect("len 4")) as u64;
+                        for (o, ch) in dst.iter_mut().zip(span.as_chunks::<4>().0.iter()) {
+                            *o = u32::from_le_bytes(*ch) as u64;
                         }
                     } else {
-                        for (o, ch) in buf[..len].iter_mut().zip(span.chunks_exact(4)) {
-                            *o = u32::from_le_bytes(ch.try_into().expect("len 4")) as u64;
+                        for (o, ch) in buf[..len].iter_mut().zip(span.as_chunks::<4>().0.iter()) {
+                            *o = u32::from_le_bytes(*ch) as u64;
                         }
                         sink.vector(v0, len, &buf)?;
                     }

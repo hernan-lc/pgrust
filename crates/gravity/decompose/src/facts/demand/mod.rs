@@ -432,11 +432,10 @@ pub fn parent_reads<'p>(b: &mut Builder<'p, '_>, plan: &'p Plan<'p>) -> Option<P
             .iter()
             .take(g.numCols.max(0) as usize)
             .for_each(|&c| keys.push(c));
-    } else if let Some(r) = parent.as_result() {
+    } else {
+        let r = parent.as_result()?;
         add(&mut exprs, &[&r.plan.targetlist, &r.plan.qual]);
         r.resconstantqual.into_iter().for_each(|n| exprs.push(n));
-    } else {
-        return None;
     }
     Some(ParentReads {
         parent,

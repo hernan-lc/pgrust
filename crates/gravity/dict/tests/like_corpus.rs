@@ -252,8 +252,7 @@ fn a_pattern_of_two_hundred_thousand_groups_answers_without_the_stack() {
     let mut buf = Buf::new(1 << 16);
     let mut r = buf.region();
     let text = vec![b'a'; 400_000];
-    let groups =
-        |g: &[u8], n: usize| -> Vec<u8> { g.repeat(n).into_iter().chain([b'%']).collect() };
+    let groups = |g: &[u8], n: usize| -> Vec<u8> { g.repeat(n).into_iter().chain(*b"%").collect() };
     let (deep, under) = (groups(b"%a", 200_000), groups(b"%a_", 200_000));
     let ilike = Matcher::new(&deep, Mode::ILike, &mut r).unwrap();
     assert_eq!(ilike.class(), Class::General);

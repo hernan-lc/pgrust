@@ -969,8 +969,7 @@ impl<'a, 'r, 's> DataBtree<'a, 'r, 's> {
         let verb = if append { "appended" } else { "inserted" };
         let to_go = all_len - curitem - maxitems;
         let blkno = bm::buffer_get_block_number::call(buf);
-        let place;
-        if !needsplit {
+        let place = if !needsplit {
             if relation_needs_wal(self.rel) && !self.is_build {
                 compute_leaf_recompress_wal_data(&mut leaf, new_items_all)?;
             }
@@ -986,7 +985,7 @@ impl<'a, 'r, 's> DataBtree<'a, 'r, 's> {
                     "dataBeginPlaceToPageLeaf",
                 ))?;
             self.ws = Some(leaf);
-            place = GinPlace::Insert;
+            GinPlace::Insert
         } else {
             // Balance the split 50/50 unless building; when appending aim for
             // a 75% full left page.
@@ -1034,8 +1033,8 @@ impl<'a, 'r, 's> DataBtree<'a, 'r, 's> {
                     if append { 697 } else { 701 },
                     "dataBeginPlaceToPageLeaf",
                 ))?;
-            place = GinPlace::Split(newlpage, newrpage);
-        }
+            GinPlace::Split(newlpage, newrpage)
+        };
 
         if let DataPayload::Leaf { curitem: c, .. } = &mut self.payload {
             *c += maxitems;

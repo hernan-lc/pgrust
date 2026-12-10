@@ -183,4 +183,3 @@ impl<'a, 'p> IntoIterator for &'a Pipes<'p> {
         self.0.iter()
     }
 }
-

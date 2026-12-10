@@ -228,8 +228,8 @@ impl Encode2Runtime for Runtime {
             return 0;
         }
         let vex3 = (base | idx) & 8 != 0 || opcode & 0xfc00 != 0x0400;
-        let length;
-        if vex3 {
+
+        let length = if vex3 {
             buf[0] = 0xc4;
             let mut byte1 = (opcode & VEX_MMM_MASK) >> VEX_MMM_SHIFT;
             if reg & 8 == 0 {
@@ -248,7 +248,7 @@ impl Encode2Runtime for Runtime {
             }
             byte2 |= (vvvv ^ 15) << 3;
             buf[2] = byte2 as u8;
-            length = 4;
+            4
         } else {
             buf[0] = 0xc5;
             let mut byte2 = opcode >> VEX_WPP_SHIFT & 3;
@@ -260,8 +260,8 @@ impl Encode2Runtime for Runtime {
             }
             byte2 |= (vvvv ^ 15) << 3;
             buf[1] = byte2 as u8;
-            length = 3;
-        }
+            3
+        };
         buf[length - 1] = (opcode >> 16) as u8;
         length
     }

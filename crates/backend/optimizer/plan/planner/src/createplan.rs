@@ -5226,8 +5226,7 @@ fn create_mergejoin_plan<'mcx>(
     );
     let mergeclauses = get_switched_clauses(run, &merge_rinfos, &outer_relids)?;
 
-    let outerpathkeys: mcx::PgVec<'mcx, types_pathnodes::PathKey>;
-    if !outersortkeys.is_empty() {
+    let outerpathkeys: mcx::PgVec<'mcx, types_pathnodes::PathKey> = if !outersortkeys.is_empty() {
         if crate::gucs::enable_incremental_sort() && outer_presorted_keys > 0 {
             let sort_plan = make_incrementalsort_from_pathkeys(
                 run,
@@ -5244,11 +5243,10 @@ fn create_mergejoin_plan<'mcx>(
             label_sort_with_costsize(run, sort_plan, -1.0);
             outer_plan = sort_plan;
         }
-        outerpathkeys = outersortkeys;
+        outersortkeys
     } else {
-        outerpathkeys =
-            crate::relnode::pgvec_clone_shallow(mcx, &run.root.path(outer_path).base().pathkeys);
-    }
+        crate::relnode::pgvec_clone_shallow(mcx, &run.root.path(outer_path).base().pathkeys)
+    };
 
     let innerpathkeys: mcx::PgVec<'mcx, types_pathnodes::PathKey>;
     if !innersortkeys.is_empty() {

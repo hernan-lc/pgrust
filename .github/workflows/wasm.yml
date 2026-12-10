@@ -1,0 +1,58 @@
+name: Wasm gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wasm/**"
+      - "crates/gravity/**"
+      - "crates/tpde/**"
+      - ".cargo/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+  pull_request:
+    paths:
+      - "wasm/**"
+      - "crates/gravity/**"
+      - "crates/tpde/**"
+      - ".cargo/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+  workflow_dispatch:
+  schedule:
+    # Weekly full run (Mondays 06:00 UTC) even when nothing touched the paths.
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: wasm-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  wasm:
+    name: wasm-build (nightly-2026-07-17, wasip1, check + link)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly-2026-07-17
+        with:
+          components: rust-src
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci-wasm
+      - name: System dependencies (host build scripts)
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev
+      # The script itself enforces the pinned nightly + wasm32-wasip1 target,
+      # builds std with panic=unwind + exception handling, checks the whole
+      # INCLUDE crate set from wasm/wasm-crate-ledger.md, and links the
+      # postgres binary with --features main_main/full.
+      - run: ./wasm/wasm-build.sh

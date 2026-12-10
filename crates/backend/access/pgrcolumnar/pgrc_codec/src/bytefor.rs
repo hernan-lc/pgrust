@@ -564,7 +564,7 @@ fn dec_narrow_width<const W: usize, T: NarrowInt>(
 pub(crate) fn widen_into<const W: usize, T>(src: &[u8], out: &mut [T], f: impl Fn(u64) -> T) {
     let n = out.len();
     if matches!(W, 1 | 2 | 4 | 8) {
-        for (o, c) in out.iter_mut().zip(src[..n * W].chunks_exact(W)) {
+        for (o, c) in out.iter_mut().zip(src[..n * W].as_chunks::<W>().0.iter()) {
             *o = f(read_le_w::<W>(c));
         }
         return;
@@ -579,16 +579,15 @@ pub(crate) fn widen_into<const W: usize, T>(src: &[u8], out: &mut [T], f: impl F
         0
     };
     let (head, tail) = out.split_at_mut(groups * G);
-    for (gi, oc) in head.chunks_exact_mut(G).enumerate() {
+    for (gi, oc) in head.as_chunks_mut::<G>().0.iter_mut().enumerate() {
         let g = &src[gi * G * W..gi * G * W + span];
-        let oc: &mut [T; G] = oc.try_into().expect("chunk of G");
         for j in 0..G {
             oc[j] = f(u64::from_le_bytes(g[j * W..j * W + 8].try_into().expect("len 8")) & mask);
         }
     }
     for (o, c) in tail
         .iter_mut()
-        .zip(src[groups * G * W..n * W].chunks_exact(W))
+        .zip(src[groups * G * W..n * W].as_chunks::<W>().0.iter())
     {
         *o = f(read_le_w::<W>(c));
     }

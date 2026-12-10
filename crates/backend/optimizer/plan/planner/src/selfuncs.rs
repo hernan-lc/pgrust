@@ -885,11 +885,10 @@ pub(crate) fn ineq_histogram_selectivity<'mcx>(
             }
         }
 
-        let histfrac;
-        if lobound <= 0 {
-            histfrac = 0.0;
+        let histfrac = if lobound <= 0 {
+            0.0
         } else if lobound >= nvalues {
-            histfrac = 1.0;
+            1.0
         } else {
             let i = lobound;
             let mut eq_selec = 0.0;
@@ -950,8 +949,8 @@ pub(crate) fn ineq_histogram_selectivity<'mcx>(
             if isgt == iseq {
                 frac -= eq_selec;
             }
-            histfrac = frac;
-        }
+            frac
+        };
 
         hist_selec = if isgt { 1.0 - histfrac } else { histfrac };
 

@@ -543,8 +543,8 @@ fn code_hash(p: &Program) -> u64 {
     // SAFETY: the mapping is live for `c`'s lifetime.
     let bytes = unsafe { range.bytes() };
     let mut h = 0xcbf2_9ce4_8422_2325u64;
-    for w in bytes.chunks_exact(4) {
-        let mut x = u32::from_le_bytes(w.try_into().unwrap());
+    for w in bytes.as_chunks::<4>().0 {
+        let mut x = u32::from_le_bytes(*w);
         if x >> 26 == 0b100101 {
             x &= 0xfc00_0000;
         }

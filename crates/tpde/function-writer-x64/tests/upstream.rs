@@ -375,7 +375,8 @@ fn run(script: &Script) -> (Vec<u8>, Vec<u8>, String) {
                     let table = writer.jump_table_count();
                     writer
                         .create_jump_table(a as u32, Reg::new(b), Reg::new(c), d != 0, |labels| {
-                            for (label, bytes) in labels.iter_mut().zip(op.data.chunks_exact(4)) {
+                            for (label, bytes) in labels.iter_mut().zip(op.data.as_chunks::<4>().0)
+                            {
                                 *label = Label(u32::from_le_bytes(bytes.try_into().unwrap()));
                             }
                         })

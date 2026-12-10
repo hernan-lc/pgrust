@@ -162,19 +162,17 @@ pub fn maxcolor(cm: &ColorMap) -> color {
 }
 
 pub fn newcolor<'mcx>(_mcx: Mcx<'mcx>, cm: &mut ColorMap) -> RegResult<color> {
-    let co: color;
-
-    if cm.free != 0 {
+    let co: color = if cm.free != 0 {
         debug_assert!(cm.free > 0);
         debug_assert!((cm.free as usize) < cm.cd.len());
         let f = cm.free as usize;
         debug_assert!(unusedcolor(&cm.cd[f]));
         debug_assert!(cm.cd[f].arcs.is_none());
         cm.free = cm.cd[f].sub;
-        co = f as color;
+        f as color
     } else if cm.max < cm.cd.len() - 1 {
         cm.max += 1;
-        co = cm.max as color;
+        cm.max as color
     } else {
         if cm.max == MAX_COLOR as usize {
             return Err(RegError(REG_ECOLORS)); // too many colors
@@ -190,8 +188,8 @@ pub fn newcolor<'mcx>(_mcx: Mcx<'mcx>, cm: &mut ColorMap) -> RegResult<color> {
             firstchr: CHR_MIN,
             flags: 0,
         });
-        co = cm.max as color;
-    }
+        cm.max as color
+    };
 
     let cd = &mut cm.cd[co as usize];
     cd.nschrs = 0;

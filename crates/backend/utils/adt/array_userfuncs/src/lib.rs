@@ -728,8 +728,8 @@ pub fn deserialize_array_build_state_arr<'m>(
 
 fn read_int_array(buf: &mut ::stringinfo::StringInfo<'_>, out: &mut [i32; MAXDIM]) -> PgResult<()> {
     let bytes = ::pqformat::pq_getmsgbytes(buf, MAXDIM * 4)?;
-    for (i, c) in bytes.chunks_exact(4).enumerate() {
-        out[i] = i32::from_ne_bytes(c.try_into().unwrap());
+    for (i, c) in bytes.as_chunks::<4>().0.iter().enumerate() {
+        out[i] = i32::from_ne_bytes(*c);
     }
     Ok(())
 }

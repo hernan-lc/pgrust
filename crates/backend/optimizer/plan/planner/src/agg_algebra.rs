@@ -1591,7 +1591,7 @@ fn cte_scan<'m>(q: &'m Query<'m>, rte: &RangeTblEntry<'_>) -> Option<(&'m Query<
         && cq.distinctClause.is_nil()
         && cq.limitCount.is_none()
         && cq.limitOffset.is_none();
-    Some((cq, one_item(cq)?)).filter(|_| keeps)
+    keeps.then_some((cq, one_item(cq)?))
 }
 
 /// The rows input `rti` of `q` feeds: a relation's (pg_class.reltuples; under inheritance the sum over its tables, a

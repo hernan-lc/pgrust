@@ -996,15 +996,17 @@ where
                 // The value is a fused constant zero: store the zero register.
                 let base = pp.load_to_reg()?;
                 let size = ty.bytes();
-                let (base, off) =
-                    if offset >= 0 && offset as u32 % size == 0 && (offset as u32 / size) < 4096 {
-                        (base, offset as u32)
-                    } else {
-                        let mut tmp = ScratchReg::new(machine);
-                        let t = tmp.alloc_gp()?;
-                        add_imm(machine, t, base, offset as i64)?;
-                        (t, 0)
-                    };
+                let (base, off) = if offset >= 0
+                    && (offset as u32).is_multiple_of(size)
+                    && (offset as u32 / size) < 4096
+                {
+                    (base, offset as u32)
+                } else {
+                    let mut tmp = ScratchReg::new(machine);
+                    let t = tmp.alloc_gp()?;
+                    add_imm(machine, t, base, offset as i64)?;
+                    (t, 0)
+                };
                 let a = raw::sp(base)?;
                 let w = match size {
                     1 => de64_STRBu(DA_ZR, a, off as u64),
@@ -1125,11 +1127,11 @@ where
                 } else {
                     let mut tmp = ScratchReg::new(m);
                     let t = tmp.alloc_gp()?;
-                    materialize_gp(m, t, scale as u64)?;
+                    materialize_gp(m, t, scale)?;
                     raw::emit(m, de64_MADDx(d, i, raw::zr(t)?, n))?;
                 }
                 if offset != 0 {
-                    add_imm(m, rd, rd, offset as i64)?;
+                    add_imm(m, rd, rd, offset)?;
                 }
                 Ok(())
             })?;
@@ -1173,7 +1175,7 @@ where
 /// Same rule as `gravity_interp::canon`: narrow ints sign-extended, Bool 0/1.
 fn gravity_interp_canon(ty: Type, bits: u64) -> u64 {
     match ty {
-        Type::Bool => (bits & 1) as u64,
+        Type::Bool => bits & 1,
         Type::I8 => bits as u8 as i8 as i64 as u64,
         Type::I16 => bits as u16 as i16 as i64 as u64,
         Type::I32 => bits as u32 as i32 as i64 as u64,
@@ -1944,17 +1946,6 @@ where
 // or a short fixed sequence per op; 16-byte values live in `q` registers
 // (`Parts { size: 16, bank: FP_BANK }`, spilled as `ldr q` / `str q`).
 // ---------------------------------------------------------------------------
-
-/// The element index of a `d`/`s`/`h`/`b` lane as the encoders take it
-/// (`immvidx`: the index, the size bit is the form's).
-fn lane_bytes(lane: Type) -> u32 {
-    match lane {
-        Type::I64 | Type::F64 => 8,
-        Type::I32 | Type::F32 => 4,
-        Type::I16 => 2,
-        _ => 1,
-    }
-}
 
 fn compile_vec_op<'m, 'p, M: TargetMachine<'m, A<'p>, 2>>(
     machine: &M,

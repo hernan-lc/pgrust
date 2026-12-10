@@ -278,7 +278,7 @@ fn scan_heap_frozen(path: &Path) -> (usize, usize) {
         path.display()
     );
     let (mut ntup, mut nfrozen) = (0usize, 0usize);
-    for page in data.chunks_exact(BLCKSZ) {
+    for page in data.as_chunks::<BLCKSZ>().0 {
         let pd_lower = u16::from_le_bytes([page[12], page[13]]) as usize;
         if pd_lower <= 24 {
             continue; // empty/new page

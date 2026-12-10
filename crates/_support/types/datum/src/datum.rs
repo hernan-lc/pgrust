@@ -33,6 +33,7 @@ impl Datum {
         Self(value as DatumWord)
     }
 
+    #[allow(clippy::unnecessary_cast)] // DatumWord is u64 on wasm32, usize elsewhere; the cast fits both
     pub const fn as_usize(self) -> usize {
         self.0 as usize
     }

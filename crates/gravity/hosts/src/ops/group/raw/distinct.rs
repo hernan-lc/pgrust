@@ -328,7 +328,7 @@ impl AggArena {
         let mut step =
             cancelpoll::step("fold_sorted: a DISTINCT aggregate's kept values sorted and folded");
         for c in chunks(s) {
-            for e in c.chunks_exact(2) {
+            for e in c.as_chunks::<2>().0 {
                 step.tick().map_err(|_| stopped())?;
                 sort.putdatum(Datum::from_u64(e[0]), e[1] != 0)?;
             }
@@ -344,7 +344,9 @@ impl AggArena {
                     (false, false) => {
                         let slot = &mut self.slots[k];
                         let Some(eq) = slot.aggs[i].eq.first_mut() else {
-                            return Err(shape("a DISTINCT aggregate without its equality function"));
+                            return Err(shape(
+                                "a DISTINCT aggregate without its equality function",
+                            ));
                         };
                         let mut fc = LocalFcinfo::<2>::fresh(coll);
                         fc.set_result_mcx(slot.tmp.mcx());
@@ -438,7 +440,7 @@ mod tests {
             assert!(chunks(sa).all(|c| c.len() <= DISTINCT_RUN_CHUNK_MAX_WORDS && c.len() % 2 == 0));
             assert!(chunks(sa).count() > 2);
             let kept: Vec<u64> = chunks(sa)
-                .flat_map(|c| c.chunks_exact(2).map(|e| e[0]))
+                .flat_map(|c| c.as_chunks::<2>().0.iter().map(|e| e[0]))
                 .collect();
             assert_eq!(kept, (0..rows as u64).collect::<Vec<_>>());
             let (at, _) = room(&node, &mut spill, 0, sb, 2, 2).unwrap();
@@ -453,7 +455,7 @@ mod tests {
                 }
             }
             let both: Vec<u64> = chunks(sb)
-                .flat_map(|c| c.chunks_exact(2).map(|e| e[0]))
+                .flat_map(|c| c.as_chunks::<2>().0.iter().map(|e| e[0]))
                 .collect();
             assert_eq!(both.len(), rows + 1);
             assert_eq!(both[0], u64::MAX);

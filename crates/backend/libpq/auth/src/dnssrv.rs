@@ -81,8 +81,8 @@ fn str2dn(s: &str) -> Result<Vec<Vec<Ava>>, ()> {
             while pos < n && b[pos] == b' ' {
                 pos += 1;
             }
-            let value: Option<String>;
-            if pos < n && b[pos] == b'#' {
+
+            let value: Option<String> = if pos < n && b[pos] == b'#' {
                 pos += 1;
                 let vs = pos;
                 while pos < n && hex_val(b[pos]).is_some() {
@@ -91,7 +91,7 @@ fn str2dn(s: &str) -> Result<Vec<Vec<Ava>>, ()> {
                 if pos == vs || (pos - vs) % 2 != 0 {
                     return Err(());
                 }
-                value = None;
+                None
             } else if pos < n && b[pos] == b'"' {
                 pos += 1;
                 let mut out: Vec<u8> = Vec::new();
@@ -125,7 +125,7 @@ fn str2dn(s: &str) -> Result<Vec<Vec<Ava>>, ()> {
                         }
                     }
                 }
-                value = Some(String::from_utf8_lossy(&out).into_owned());
+                Some(String::from_utf8_lossy(&out).into_owned())
             } else {
                 let mut out: Vec<u8> = Vec::new();
                 let mut trailing_spaces = 0usize;
@@ -161,8 +161,8 @@ fn str2dn(s: &str) -> Result<Vec<Vec<Ava>>, ()> {
                     }
                 }
                 out.truncate(out.len() - trailing_spaces);
-                value = Some(String::from_utf8_lossy(&out).into_owned());
-            }
+                Some(String::from_utf8_lossy(&out).into_owned())
+            };
             while pos < n && b[pos] == b' ' {
                 pos += 1;
             }

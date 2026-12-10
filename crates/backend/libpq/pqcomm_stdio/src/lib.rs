@@ -22,10 +22,6 @@ fn errno() -> i32 {
     pg_errno::errno()
 }
 
-
-
-
-
 /// `Ok(0)` is EOF, `Err(errno)` is the C `-1`.
 fn ssize_result(n: isize, e: i32) -> Result<usize, i32> {
     if n >= 0 {

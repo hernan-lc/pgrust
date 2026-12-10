@@ -14,7 +14,12 @@ unsafe extern "C" {
     #[cfg(any(target_os = "macos", target_os = "ios", target_os = "freebsd"))]
     #[link_name = "__error"]
     fn errno_location_raw() -> *mut c_int;
-    #[cfg(not(any(target_os = "android", target_os = "macos", target_os = "ios", target_os = "freebsd")))]
+    #[cfg(not(any(
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd"
+    )))]
     #[link_name = "__errno_location"]
     fn errno_location_raw() -> *mut c_int;
 }

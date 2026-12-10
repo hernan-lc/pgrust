@@ -155,18 +155,16 @@ fn find_str(data: &[u8], needle: &[u8]) -> Option<usize> {
     }
     let mut p = 0usize;
     while p < data.len() {
-        match data[p..].iter().position(|&b| b == needle[0]) {
-            None => return None,
-            Some(off) => {
-                p += off;
-                if p + needle.len() > data.len() {
-                    return None;
-                }
-                if data[p..p + needle.len()] == *needle {
-                    return Some(p);
-                }
-                p += 1;
+        {
+            let off = data[p..].iter().position(|&b| b == needle[0])?;
+            p += off;
+            if p + needle.len() > data.len() {
+                return None;
             }
+            if data[p..p + needle.len()] == *needle {
+                return Some(p);
+            }
+            p += 1;
         }
     }
     None

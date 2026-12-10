@@ -503,7 +503,7 @@ where
     let mut bytes = [0u8; 16];
     for (word, output) in data
         .iter()
-        .zip(bytes.chunks_exact_mut(8))
+        .zip(bytes.as_chunks_mut::<8>().0.iter_mut())
         .take(allocation_size as usize / 8)
     {
         output.copy_from_slice(&word.to_le_bytes());

@@ -1102,7 +1102,7 @@ fn pg_gb18030_verifystr(s: &[u8]) -> i32 {
 
 fn pg_utf8_verifychar(s: &[u8]) -> i32 {
     let b = s[0];
-    
+
     let l = if b & 0x80 == 0 {
         if b == 0 {
             return -1;

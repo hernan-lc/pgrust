@@ -901,10 +901,9 @@ fn depot_salt(reg: &gravity_hosts::ops::HostRegistry, db: u64, fetch: bool) -> O
     for i in 0..reg.len() {
         if let Some(r) = reg.granule_recipe(i) {
             mix_granule(&mut mix, r);
-        } else if let Some(r) = reg.fetch_recipe(i).filter(|_| fetch) {
-            mix_fetch(&mut mix, r);
         } else {
-            return None;
+            let r = reg.fetch_recipe(i).filter(|_| fetch)?;
+            mix_fetch(&mut mix, r);
         }
     }
     Some(h)

@@ -804,13 +804,12 @@ fn dict_fast_hash(b: &[u8]) -> u64 {
     const P1: u64 = 0xe703_7ed1_a0b4_28db;
     const P2: u64 = 0x8ebc_6af0_9c88_c6e3;
     let mut seed = P0 ^ (b.len() as u64).wrapping_mul(P2);
-    let mut chunks = b.chunks_exact(16);
-    for c in &mut chunks {
+    let (chunks, r) = b.as_chunks::<16>();
+    for c in chunks {
         let w0 = u64::from_le_bytes(c[..8].try_into().expect("8"));
         let w1 = u64::from_le_bytes(c[8..].try_into().expect("8"));
         seed = fold_mul(w0 ^ P1, w1 ^ seed);
     }
-    let r = chunks.remainder();
     let mut t = [0u8; 16];
     t[..r.len()].copy_from_slice(r);
     let w0 = u64::from_le_bytes(t[..8].try_into().expect("8"));

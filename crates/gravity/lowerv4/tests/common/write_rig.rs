@@ -181,6 +181,7 @@ impl Ty {
         })
     }
 
+    #[allow(dead_code)] // used by the lowerv4 suite build; unused in the lowerv4_it build of this shared file
     fn cmp(self, a: &Val, key: Datum) -> std::cmp::Ordering {
         match (self, a) {
             (Ty::Text, Val::T(img)) => img[4..].cmp(&payload(key).unwrap_or_default()[..]),

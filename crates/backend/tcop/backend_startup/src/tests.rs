@@ -268,7 +268,7 @@ fn ssl_negotiation_rejected_then_startup_proceeds() {
     feed(ssl_request);
     feed(packet(pg_protocol(3, 0), &[("user", "bob")]));
     assert_eq!(run_startup_packet().unwrap(), STATUS_OK);
-    assert_eq!(WIRE.with(|w| w.borrow().clone()), vec![b'N']);
+    assert_eq!(WIRE.with(|w| w.borrow().clone()), b"N".to_vec());
     init_small::globals::WithMyProcPort(|p| {
         assert_eq!(p.user_name.as_deref(), Some("bob"));
     });

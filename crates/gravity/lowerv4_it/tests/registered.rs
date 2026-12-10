@@ -3,8 +3,8 @@
 //! layout and its stricter standalone-target policy.
 
 use test_registry::{
-    GuardLocation, RegistryConfig, RegistryPaths, STANDARD_ROOT_ONLY, StandalonePolicy,
-    assert_registered,
+    assert_registered, GuardLocation, RegistryConfig, RegistryPaths, StandalonePolicy,
+    STANDARD_ROOT_ONLY,
 };
 
 const LOWERV4_PATHS: RegistryPaths = RegistryPaths {

@@ -98,8 +98,8 @@ fn coerce_fn_result_column<'mcx>(
         .as_target_entry()
         .expect("tlist holds TargetEntries");
     let pstate = parser_small1::make_parsestate(mcx, None);
-    let new_tle_expr: Node<'mcx>;
-    if tlist_is_modifiable && src_tle.ressortgroupref == 0 {
+
+    let new_tle_expr: Node<'mcx> = if tlist_is_modifiable && src_tle.ressortgroupref == 0 {
         let cast = coerce::coerce_to_target_type(
             mcx,
             &pstate,
@@ -118,7 +118,7 @@ fn coerce_fn_result_column<'mcx>(
             src_tle_node.with_mut::<TargetEntry, _>(|t| t.expr = cast);
         }
         let tle = src_tle_node.as_target_entry().expect("tag unchanged");
-        new_tle_expr = var_from_tle(mcx, tle)?;
+        var_from_tle(mcx, tle)?
     } else {
         let var = var_from_tle(mcx, src_tle)?;
         let cast = coerce::coerce_to_target_type(
@@ -137,8 +137,8 @@ fn coerce_fn_result_column<'mcx>(
         if !cast.ptr_eq(var) {
             *upper_tlist_nontrivial = true;
         }
-        new_tle_expr = cast;
-    }
+        cast
+    };
     let new_tle = Node::mk(
         mcx,
         TargetEntry {

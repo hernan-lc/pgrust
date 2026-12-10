@@ -129,7 +129,7 @@ fn a_lent_register_keeps_its_value() {
         r = b.int_bin(IntBinOp::Add, r, v);
     }
     b.ret(&[r]);
-    drop(b);
+    let _ = b; // end the builder borrow so pb.finish() can run
     let prog = pb.finish();
     gravity_ir::verify::verify(&prog).unwrap_or_else(|e| panic!("{e:?}"));
     gravity_ir::verify::verify_dominance(&prog).unwrap_or_else(|e| panic!("{e:?}"));

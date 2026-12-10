@@ -44,6 +44,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, Ordering::Relaxed};
 use pgsync::OnceLock;
 
 /// cpu_set_t width (CPU_SETSIZE): the hard upper bound on nameable cores.
+#[allow(dead_code)] // only referenced by the cfg(target_os = "linux") affinity fns
 const CPU_SET_WIDTH: usize = 1024;
 
 /// The affinity policy: the pool core set (ascending, deduped) plus the

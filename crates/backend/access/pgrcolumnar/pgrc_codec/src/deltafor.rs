@@ -275,7 +275,7 @@ fn dec_frame_prefix(
 
 fn dec_frame_width<const W: usize>(first: i64, body: &[u8], out: &mut [u64]) {
     let mut prev = first;
-    for (o, c) in out.iter_mut().zip(body.chunks_exact(W)) {
+    for (o, c) in out.iter_mut().zip(body.as_chunks::<W>().0.iter()) {
         let v = prev.wrapping_add(unzigzag(read_le_w::<W>(c)));
         *o = v as u64;
         prev = v;

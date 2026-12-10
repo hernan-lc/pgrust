@@ -187,7 +187,6 @@ fn errno_location() -> *mut libc::c_int {
     unsafe { pg_errno::errno_location() }
 }
 
-
 fn current_errno() -> i32 {
     unsafe { *errno_location() }
 }

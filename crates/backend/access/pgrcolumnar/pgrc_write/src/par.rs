@@ -2295,9 +2295,7 @@ impl ParEngine {
         c.part_start_chunk = c.cut_cursor;
         c.part_rows = 0;
         c.part_flat_bytes = 0;
-        for h in &mut c.part_heap_bytes {
-            *h = 0;
-        }
+        c.part_heap_bytes.fill(0);
         PartJob {
             seq,
             first_chunk,

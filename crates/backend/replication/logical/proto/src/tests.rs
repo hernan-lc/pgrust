@@ -119,7 +119,7 @@ fn tuple_read_side() {
     let mut r = Reader::new(&buf);
     let t = logicalrep_read_tuple(&mut r).unwrap();
     assert_eq!(t.ncols, 3);
-    assert_eq!(t.colstatus, vec![b't', b'n', b'b']);
+    assert_eq!(t.colstatus, b"tnb".to_vec());
     assert_eq!(t.colvalues[0].as_deref(), Some(b"42".as_slice()));
     assert_eq!(t.colvalues[1], None);
     assert_eq!(t.colvalues[2].as_deref(), Some([0u8, 0, 0, 7].as_slice()));

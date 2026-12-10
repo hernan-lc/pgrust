@@ -45,9 +45,9 @@ unsafe fn neon8(
     let (mut lo, mut hi, mut sh) = ([0u8; 16], [0u8; 16], [0i16; 16]);
     for j in 0..16 {
         (lo[j], hi[j], sh[j]) = (
-            (j * wu >> 3) as u8,
-            (j * wu >> 3) as u8 + 1,
-            -((j * wu & 7) as i16),
+            ((j * wu) >> 3) as u8,
+            ((j * wu) >> 3) as u8 + 1,
+            -(((j * wu) & 7) as i16),
         );
     }
     let (tlo, thi, s0, s1) = (
@@ -101,13 +101,13 @@ unsafe fn neon16(
     for j in 0..8 {
         for k in 0..3 {
             // bytes past the group's `wu` bytes are never part of a code (index 0xff reads 0)
-            ix[j / 4][j % 4 * 4 + k] = if (j * wu >> 3) + k < wu {
-                ((j * wu >> 3) + k) as u8
+            ix[j / 4][j % 4 * 4 + k] = if ((j * wu) >> 3) + k < wu {
+                (((j * wu) >> 3) + k) as u8
             } else {
                 0xff
             };
         }
-        sh[j] = -((j * wu & 7) as i32);
+        sh[j] = -(((j * wu) & 7) as i32);
     }
     let (t0, t1, s0, s1) = (
         vld1q_u8(ix[0].as_ptr()),

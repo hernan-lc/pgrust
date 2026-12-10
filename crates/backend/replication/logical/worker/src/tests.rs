@@ -289,7 +289,7 @@ fn origin_message_outside_remote_transaction_is_out_of_order() {
     let cx = mcx::MemoryContext::new("t");
     // SAFETY: `cx` outlives every use within this test.
     let mcx: mcx::Mcx<'static> = unsafe { std::mem::transmute(cx.mcx()) };
-    let mut buf = vec![b'O'];
+    let mut buf = b"O".to_vec();
     buf.extend_from_slice(&0x10u64.to_be_bytes());
     buf.extend_from_slice(b"pg_16390\0");
 
@@ -563,7 +563,7 @@ fn apply_error_context_attaches_to_a_propagating_apply_error() {
     let cx = mcx::MemoryContext::new("t");
     // SAFETY: `cx` outlives every use within this test.
     let mcx: mcx::Mcx<'static> = unsafe { std::mem::transmute(cx.mcx()) };
-    let mut buf = vec![b'O'];
+    let mut buf = b"O".to_vec();
     buf.extend_from_slice(&0x10u64.to_be_bytes());
     buf.extend_from_slice(b"pg_16390\0");
 

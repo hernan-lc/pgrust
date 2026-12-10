@@ -54,14 +54,13 @@ impl CodeIfMech for CodeIf {
                     return None;
                 }
                 col = col.or(Some(a));
-            } else if let Some(x) = a.as_const().filter(|x| x.consttype == c.casetype) {
+            } else {
+                let x = a.as_const().filter(|x| x.consttype == c.casetype)?;
                 if x.constisnull {
                     null = null.or(Some(a));
                 } else {
                     k = k.or(Some(a));
                 }
-            } else {
-                return None;
             }
         }
         let r = [e, col?, k.or(null)?];

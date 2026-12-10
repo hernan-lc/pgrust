@@ -132,21 +132,21 @@ pub fn header(tuple: &[u8], off: u16, tomb: bool) -> Hdr {
 fn classify(h: &mut Hdr, tomb: bool, cx: &Ctx<'_>) -> PgResult<Result<St, Unimageable>> {
     let txn = cx.txn;
     let frozen = h.infomask & HEAP_XMIN_FROZEN == HEAP_XMIN_FROZEN;
-    let xmin_settled;
-    if frozen {
-        xmin_settled = true;
+
+    let xmin_settled = if frozen {
+        true
     } else if h.infomask & HEAP_XMIN_INVALID != 0 || !TransactionIdIsValid(h.xmin) {
         return Ok(Ok(St::Dead));
     } else if h.infomask & HEAP_XMIN_COMMITTED != 0 {
-        xmin_settled = TransactionIdPrecedes(h.xmin, cx.horizon()?);
+        TransactionIdPrecedes(h.xmin, cx.horizon()?)
     } else if txn.is_current(h.xmin) || txn.in_progress(h.xmin)? {
-        xmin_settled = false;
+        false
     } else if txn.committed(h.xmin)? {
         h.infomask |= HEAP_XMIN_COMMITTED;
-        xmin_settled = TransactionIdPrecedes(h.xmin, cx.horizon()?);
+        TransactionIdPrecedes(h.xmin, cx.horizon()?)
     } else {
         return Ok(Ok(St::Dead));
-    }
+    };
     if !tomb {
         return Ok(Ok(if xmin_settled {
             St::Settled

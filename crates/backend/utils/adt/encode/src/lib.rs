@@ -286,8 +286,8 @@ fn b64_decode(src: &[u8], out: &mut PgVec<'_, u8>) -> PgResult<()> {
         if c == b' ' || c == b'\t' || c == b'\n' || c == b'\r' {
             continue;
         }
-        let b: i32;
-        if c == b'=' {
+
+        let b: i32 = if c == b'=' {
             if end == 0 {
                 if pos == 2 {
                     end = 1;
@@ -297,14 +297,14 @@ fn b64_decode(src: &[u8], out: &mut PgVec<'_, u8>) -> PgResult<()> {
                     return Err(b64_unexpected_eq());
                 }
             }
-            b = 0;
+            0
         } else {
             let bb = B64LOOKUP[c as usize] as i32;
             if bb < 0 {
                 return Err(b64_invalid_symbol(&src[i - 1..])?);
             }
-            b = bb;
-        }
+            bb
+        };
         buf = (buf << 6).wrapping_add(b as u32);
         pos += 1;
         if pos == 4 {

@@ -477,21 +477,17 @@ unsafe fn tally(t: *mut u32, sides: *mut u32, slots: usize, codes: &[u32]) -> bo
     if codes.iter().fold(0, |m, &x| m.max(x)) as usize >= slots {
         return false;
     }
-    let mut quads = codes.chunks_exact(4);
+    let (quads, rem) = codes.as_chunks::<4>();
     if !sides.is_null() {
         let (a, b, c) = (sides, sides.add(slots), sides.add(2 * slots));
-        for q in &mut quads {
+        for q in quads {
             *t.add(q[0] as usize) += 1;
             *a.add(q[1] as usize) += 1;
             *b.add(q[2] as usize) += 1;
             *c.add(q[3] as usize) += 1;
         }
     }
-    for &x in if sides.is_null() {
-        codes
-    } else {
-        quads.remainder()
-    } {
+    for &x in if sides.is_null() { codes } else { rem } {
         *t.add(x as usize) += 1;
     }
     true

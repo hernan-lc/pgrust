@@ -12,7 +12,10 @@ use std::os::unix::io::FromRawFd;
 use std::os::unix::process::ExitStatusExt;
 use std::process::{Command, Stdio};
 
-#[cfg_attr(target_os = "android", ignore = "this Android environment accepts writes to readerless pipes")]
+#[cfg_attr(
+    target_os = "android",
+    ignore = "this Android environment accepts writes to readerless pipes"
+)]
 #[test]
 fn closed_stdout_pipe_kills_psql_with_sigpipe() {
     let mut fds = [0i32; 2];

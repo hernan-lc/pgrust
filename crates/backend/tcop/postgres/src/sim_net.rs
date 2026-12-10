@@ -140,7 +140,7 @@ fn startup_message(user: &str, database: &str) -> Vec<u8> {
 }
 
 fn query_message(sql: &str) -> Vec<u8> {
-    let mut msg = vec![b'Q'];
+    let mut msg = b"Q".to_vec();
     msg.extend_from_slice(&be_i32(4 + sql.len() as i32 + 1));
     msg.extend_from_slice(sql.as_bytes());
     msg.push(0);
@@ -148,7 +148,7 @@ fn query_message(sql: &str) -> Vec<u8> {
 }
 
 fn terminate_message() -> Vec<u8> {
-    let mut msg = vec![b'X'];
+    let mut msg = b"X".to_vec();
     msg.extend_from_slice(&be_i32(4));
     msg
 }

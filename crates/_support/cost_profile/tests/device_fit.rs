@@ -73,7 +73,7 @@ fn device_reads_at_the_dev_seed() {
         let mut w = File::create(&path).unwrap();
         let mut chunk = vec![0u8; 1 << 20];
         for _ in 0..FILE_BYTES >> 20 {
-            for c in chunk.chunks_exact_mut(8) {
+            for c in chunk.as_chunks_mut::<8>().0.iter_mut() {
                 c.copy_from_slice(&xorshift(&mut s).to_le_bytes());
             }
             w.write_all(&chunk).unwrap();

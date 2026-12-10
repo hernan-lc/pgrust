@@ -1244,7 +1244,7 @@ pub fn integral_word(p: &[u8]) -> R<i64> {
         i32::from_le_bytes(img[2..6].try_into().expect("4 bytes")),
     );
     let mut v: i128 = 0;
-    for (k, d) in img[6..].chunks_exact(2).enumerate() {
+    for (k, d) in img[6..].as_chunks::<2>().0.iter().enumerate() {
         let d = u16::from_le_bytes([d[0], d[1]]) as i128;
         v = v * 10_000 + d;
         if v > i32::MAX as i128 + 1 || k > 8 {

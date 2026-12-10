@@ -243,7 +243,7 @@ fn begin_archive_frames_new_archive_with_path() {
     ::sink::bbsink_begin_archive(&mut sink, &mut state, "base.tar").unwrap();
 
     let ev = drain();
-    let mut body = vec![b'n'];
+    let mut body = b"n".to_vec();
     body.extend_from_slice(b"base.tar\0");
     body.extend_from_slice(b"/some/where\0");
     assert_eq!(ev, vec![Event::Msg(PQ_MSG_COPY_DATA, body)]);
@@ -268,7 +268,7 @@ fn begin_archive_null_path_sends_empty_string() {
     ::sink::bbsink_begin_archive(&mut sink, &mut state, "x").unwrap();
 
     let ev = drain();
-    let mut body = vec![b'n'];
+    let mut body = b"n".to_vec();
     body.extend_from_slice(b"x\0");
     body.extend_from_slice(b"\0");
     assert_eq!(ev, vec![Event::Msg(PQ_MSG_COPY_DATA, body)]);
@@ -314,7 +314,7 @@ fn archive_contents_not_to_client_sends_nothing_but_may_report() {
     ::sink::bbsink_archive_contents(&mut sink, &mut state, 1).unwrap();
 
     let ev = drain();
-    let mut prog = vec![b'p'];
+    let mut prog = b"p".to_vec();
     prog.extend_from_slice(&state.bytes_done.to_be_bytes());
     assert_eq!(ev, vec![Event::Msg(PQ_MSG_COPY_DATA, prog), Event::Flush]);
 }
@@ -354,7 +354,7 @@ fn archive_contents_reports_progress_after_nobegin_start_time() {
     drain();
 
     let progress = |bytes_done: u64| {
-        let mut prog = vec![b'p'];
+        let mut prog = b"p".to_vec();
         prog.extend_from_slice(&bytes_done.to_be_bytes());
         vec![Event::Msg(PQ_MSG_COPY_DATA, prog), Event::Flush]
     };
@@ -388,7 +388,7 @@ fn end_archive_forces_progress_report() {
     ::sink::bbsink_end_archive(&mut sink, &mut state).unwrap();
 
     let ev = drain();
-    let mut prog = vec![b'p'];
+    let mut prog = b"p".to_vec();
     prog.extend_from_slice(&12345u64.to_be_bytes());
     assert_eq!(ev, vec![Event::Msg(PQ_MSG_COPY_DATA, prog), Event::Flush]);
 }
@@ -402,7 +402,7 @@ fn begin_manifest_sends_m_marker() {
 
     ::sink::bbsink_begin_manifest(&mut sink, &mut state).unwrap();
 
-    assert_eq!(drain(), vec![Event::Msg(PQ_MSG_COPY_DATA, vec![b'm'])]);
+    assert_eq!(drain(), vec![Event::Msg(PQ_MSG_COPY_DATA, b"m".to_vec())]);
 }
 
 #[test]

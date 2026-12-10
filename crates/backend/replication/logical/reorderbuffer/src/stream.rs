@@ -73,8 +73,8 @@ impl ReorderBuffer {
         debug_assert!(self.txn(txn).is_toptxn());
 
         let command_id;
-        let snapshot_now;
-        if self.txn(txn).snapshot_now.is_none() {
+
+        let snapshot_now = if self.txn(txn).snapshot_now.is_none() {
             // First streaming run: base_snapshot may still sit on a subxact
             // (ReorderBufferCommitChild has not run for an in-progress txn),
             // so transfer like the commit path would.
@@ -96,7 +96,7 @@ impl ReorderBuffer {
             let base = self.txn(txn).base_snapshot.clone().expect("checked above");
             // The copy adds this transaction tree's xids to subxip so catalog
             // changes decoded so far stay visible.
-            snapshot_now = self.copy_snap(&base, txn, command_id);
+            self.copy_snap(&base, txn, command_id)
         } else {
             // Reuse the snapshot from the previous streaming run; re-copy so
             // subxacts that appeared since then are added to subxip.
@@ -108,8 +108,8 @@ impl ReorderBuffer {
                 .take()
                 .expect("checked above");
             debug_assert!(prev.copied);
-            snapshot_now = self.copy_snap(&prev, txn, command_id);
-        }
+            self.copy_snap(&prev, txn, command_id)
+        };
 
         // Remember these before processing: an error mid-stream must not
         // accumulate stats, and processing truncates the txn.

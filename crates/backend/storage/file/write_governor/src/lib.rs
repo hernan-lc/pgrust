@@ -229,10 +229,9 @@ fn limit_with(root: &std::path::Path, self_cgroup: &str) -> Option<u64> {
 
     let (base, rel, v2) = if let Some(rel) = v1_rel {
         (root.join("memory"), rel, false)
-    } else if let Some(rel) = v2_rel {
-        (root.to_path_buf(), rel, true)
     } else {
-        return None;
+        let rel = v2_rel?;
+        (root.to_path_buf(), rel, true)
     };
 
     let leaf = if rel.is_empty() {

@@ -110,7 +110,7 @@ fn mantissa_bound(pay: &[u8], s: i32, zop: ZoneOp) -> Option<i64> {
         ),
     };
     let (mut acc, mut frac) = (0i128, false);
-    for (i, c) in pay[at..].chunks_exact(2).enumerate() {
+    for (i, c) in pay[at..].as_chunks::<2>().0.iter().enumerate() {
         let (d, e) = (
             u16::from_ne_bytes([c[0], c[1]]) as i128,
             4 * (w - i as i32) + s,

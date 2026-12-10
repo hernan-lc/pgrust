@@ -368,12 +368,15 @@ pub fn dpow(arg1: f64, arg2: f64) -> PgResult<f64> {
 }
 
 pub fn dexp(arg1: f64) -> PgResult<f64> {
-    let result;
-    if arg1.is_nan() {
-        result = arg1;
+    let result = if arg1.is_nan() {
+        arg1
     } else if arg1.is_infinite() {
         // Per POSIX, exp(-Inf) is 0.
-        result = if arg1 > 0.0 { arg1 } else { 0.0 };
+        if arg1 > 0.0 {
+            arg1
+        } else {
+            0.0
+        }
     } else {
         let r = arg1.exp();
         if r.is_infinite() {
@@ -382,8 +385,8 @@ pub fn dexp(arg1: f64) -> PgResult<f64> {
         if r == 0.0 {
             return Err(float_underflow_error().into());
         }
-        result = r;
-    }
+        r
+    };
     Ok(result)
 }
 
@@ -865,19 +868,18 @@ pub fn derfc(arg1: f64) -> PgResult<f64> {
 }
 
 pub fn dgamma(arg1: f64) -> PgResult<f64> {
-    let result;
-    if arg1.is_nan() {
-        result = arg1;
+    let result = if arg1.is_nan() {
+        arg1
     } else if arg1.is_infinite() {
         if arg1 < 0.0 {
             // Per POSIX, tgamma(-Inf) is a domain error.
             return Err(float_overflow_error().into());
         }
-        result = arg1;
+        arg1
     } else {
         let (r, errno) = tgamma(arg1);
-        result = gamma_range_check(r, errno)?;
-    }
+        gamma_range_check(r, errno)?
+    };
     Ok(result)
 }
 

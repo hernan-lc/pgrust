@@ -1459,12 +1459,14 @@ impl Entry {
         }
         match exec.node.pull_phase(last) {
             1 => return Ok(Pulled::Done),
-            2 => return Err(Error::Refused(
-                format!(
+            2 => {
+                return Err(Error::Refused(
+                    format!(
                     "gravity: a pulled set (pipeline {last}) read again after its error (M8 RT-2f)"
                 )
-                .into(),
-            )), // alloc: Cold
+                    .into(),
+                ))
+            } // alloc: Cold
             _ => {}
         }
         // D2605: a data-modifying CTE's writer binds at its set's first pull (PG's fireBSTriggers at its ModifyTable's first

@@ -669,7 +669,6 @@ fn current_errno() -> i32 {
     pg_errno::errno()
 }
 
-
 pub fn wal_segment_open(
     state: &mut XLogReaderState,
     nextSegNo: XLogSegNo,

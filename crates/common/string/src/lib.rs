@@ -435,7 +435,6 @@ fn split_list_common(
 
     // At the top of the loop, we are at start of a new item.
     loop {
-        
         let item: String = if s[p] == b'"' {
             // Quoted name --- collapse quote-quote pairs.
             let mut buf: Vec<u8> = Vec::new();

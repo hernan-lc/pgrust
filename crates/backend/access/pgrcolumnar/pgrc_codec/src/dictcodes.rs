@@ -294,18 +294,18 @@ fn unpack_codes_raw(base: u32, width: u8, bits: &[u8], out: &mut [u32]) {
             }
         }
         16 => {
-            for (o, c) in out.iter_mut().zip(bits.chunks_exact(2)) {
-                *o = base + u16::from_le_bytes(c.try_into().expect("len 2")) as u32;
+            for (o, c) in out.iter_mut().zip(bits.as_chunks::<2>().0.iter()) {
+                *o = base + u16::from_le_bytes(*c) as u32;
             }
         }
         24 => {
-            for (o, c) in out.iter_mut().zip(bits.chunks_exact(3)) {
+            for (o, c) in out.iter_mut().zip(bits.as_chunks::<3>().0.iter()) {
                 *o = base + (c[0] as u32 | (c[1] as u32) << 8 | (c[2] as u32) << 16);
             }
         }
         32 => {
-            for (o, c) in out.iter_mut().zip(bits.chunks_exact(4)) {
-                *o = base + u32::from_le_bytes(c.try_into().expect("len 4"));
+            for (o, c) in out.iter_mut().zip(bits.as_chunks::<4>().0.iter()) {
+                *o = base + u32::from_le_bytes(*c);
             }
         }
         w => unpack_codes_bitwise(base, w, bits, out),

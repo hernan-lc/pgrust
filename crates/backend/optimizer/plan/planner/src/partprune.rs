@@ -1068,30 +1068,26 @@ fn match_clause_to_partition_key<'mcx>(
             let mut negator = InvalidOid;
             let mut is_opne_listp = false;
 
-            let expr;
-            if types_nodes::equal::equal(leftop, partkey) {
-                expr = rightop;
+            let expr = if types_nodes::equal::equal(leftop, partkey) {
+                rightop
             } else if types_nodes::equal::equal(rightop, partkey) {
                 opno = lsyscache::get_commutator(opno)?;
                 if opno == InvalidOid {
                     return Ok(PartClauseMatchStatus::Unsupported);
                 }
-                expr = leftop;
+                leftop
             } else {
                 return Ok(PartClauseMatchStatus::NoMatch);
-            }
+            };
 
             if !part_coll_matches_expr_coll(partcoll, opclause.inputcollid) {
                 return Ok(PartClauseMatchStatus::NoMatch);
             }
 
-            let op_strategy;
-            let op_righttype;
-            if lsyscache::op_in_opfamily(opno, partopfamily)? {
+            let (op_strategy, op_righttype) = if lsyscache::op_in_opfamily(opno, partopfamily)? {
                 let (strat, _lt, rt) =
                     lsyscache::get_op_opfamily_properties(opno, partopfamily, false)?;
-                op_strategy = strat as u16;
-                op_righttype = rt;
+                (strat as u16, rt)
             } else {
                 if ctx.strategy != PARTITION_STRATEGY_LIST {
                     return Ok(PartClauseMatchStatus::Unsupported);
@@ -1110,9 +1106,8 @@ fn match_clause_to_partition_key<'mcx>(
                     return Ok(PartClauseMatchStatus::NoMatch);
                 }
                 let (strat, rt) = strat_rt.unwrap();
-                op_strategy = strat;
-                op_righttype = rt;
-            }
+                (strat, rt)
+            };
 
             if !lsyscache::op_strict(opno)? {
                 return Ok(PartClauseMatchStatus::Unsupported);
@@ -1636,8 +1631,7 @@ fn make_partitionedrel_pruneinfo<'mcx>(
         relid_subpart_map[rti as usize] = i;
         i += 1;
 
-        let partprunequal: Vec<Node<'mcx>>;
-        if targetpart.is_none() {
+        let partprunequal: Vec<Node<'mcx>> = if targetpart.is_none() {
             targetpart = Some(subpart);
             // prunequal arrives phrased for parentrel; a UNION ALL or
             // partitionwise parent needs a translation down to the target
@@ -1657,7 +1651,7 @@ fn make_partitionedrel_pruneinfo<'mcx>(
                 }
                 prunequal_tr = translated;
             }
-            partprunequal = prunequal_tr.clone();
+            prunequal_tr.clone()
         } else {
             // adjust_appendrel_attrs_multilevel: translate from targetpart
             // down to subpart along the parent chain.
@@ -1680,8 +1674,8 @@ fn make_partitionedrel_pruneinfo<'mcx>(
                 }
                 quals = translated;
             }
-            partprunequal = quals;
-        }
+            quals
+        };
 
         let ctx = gen_partprune_steps(run, subpart, &partprunequal, PartClauseTarget::Initial)?;
         if ctx.contradictory {

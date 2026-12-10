@@ -231,7 +231,7 @@ fn run(ops: &[Op], architecture: Architecture) -> (Vec<u8>, Vec<u8>, Vec<(usize,
                         .alloc_jump_table(x as u32, Reg::new(y), Reg::new(z))
                         .unwrap();
                     jt.set_misc(t as u8);
-                    for (label, chunk) in jt.labels_mut().iter_mut().zip(data.chunks_exact(4)) {
+                    for (label, chunk) in jt.labels_mut().iter_mut().zip(data.as_chunks::<4>().0) {
                         *label = Label(u32::from_le_bytes(chunk.try_into().unwrap()));
                     }
                     table_state(&jt, jt.labels(), &mut expected);

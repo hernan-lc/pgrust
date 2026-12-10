@@ -1053,7 +1053,7 @@ mod tests {
             ],
             &[0, 0, 0, 1],
         );
-        let mut want = vec![b'D']; // alloc: Cold
+        let mut want = b"D".to_vec(); // alloc: Cold
         let body: Vec<u8> = [
             &0u16.to_be_bytes()[..0],
             &4u16.to_be_bytes(),

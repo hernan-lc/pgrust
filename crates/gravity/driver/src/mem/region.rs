@@ -1322,6 +1322,7 @@ impl RegionBuf {
 
     /// The tests' read of its charge's committed bytes (what its account holds for it, `Charge::committed`).
     #[cfg(test)]
+    #[allow(dead_code)] // only read by the cfg(target_os = "linux") p3 tests
     pub(crate) fn charge_committed(&self) -> u64 {
         self.charge.committed()
     }
@@ -3223,6 +3224,7 @@ fn frame_cell(node: &crate::node::Node, i: u16) -> Option<*mut u64> {
 
 #[cfg(test)]
 mod p3_tests {
+    #[allow(dead_code)] // only used by the cfg(target_os = "linux") tests below
     const MIB: usize = 1 << 20;
 
     /// P3 (born red): R2p's reach over the parked regions and what its trim notes as freed are the regions' account bytes

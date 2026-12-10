@@ -963,10 +963,7 @@ mod tests {
         let names_img =
             construct_array_image(mcx, &elems, TEXTOID, -1, false, b'i').expect("names array");
         // modes {i, o, b, t}: inputs are a (i) and b (b).
-        let modes: Vec<Datum> = [b'i', b'o', b'b', b't']
-            .iter()
-            .map(|&m| Datum::from_char(m as i8))
-            .collect();
+        let modes: Vec<Datum> = b"iobt".iter().map(|&m| Datum::from_char(m as i8)).collect();
         let modes_img =
             construct_array_image(mcx, &modes, CHAROID, 1, true, b'c').expect("modes array");
         let out = read_input_argnames(
@@ -1019,10 +1016,7 @@ mod tests {
             .collect();
         let names_img =
             construct_array_image(mcx, &elems, TEXTOID, -1, false, b'i').expect("names array");
-        let modes: Vec<Datum> = [b'i', b'v']
-            .iter()
-            .map(|&m| Datum::from_char(m as i8))
-            .collect();
+        let modes: Vec<Datum> = b"iv".iter().map(|&m| Datum::from_char(m as i8)).collect();
         let modes_img =
             construct_array_image(mcx, &modes, CHAROID, 1, true, b'c').expect("modes array");
         let out = read_input_argnames(

@@ -62,7 +62,7 @@ pub(crate) fn fc_connectby_text(
     let branch_delim = if show_branch {
         ::mcx::std_vec_from_slice("tablefunc", arg_bytes(fcinfo, 5)?)?
     } else {
-        vec![b'~']
+        b"~".to_vec()
     };
     let params = ConnectbyParams {
         relname: arg_str(fcinfo, 0)?.to_string(),
@@ -91,7 +91,7 @@ pub(crate) fn fc_connectby_text_serial(
     let branch_delim = if show_branch {
         ::mcx::std_vec_from_slice("tablefunc", arg_bytes(fcinfo, 6)?)?
     } else {
-        vec![b'~']
+        b"~".to_vec()
     };
     let params = ConnectbyParams {
         relname: arg_str(fcinfo, 0)?.to_string(),

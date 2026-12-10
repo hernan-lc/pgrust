@@ -939,9 +939,8 @@ impl<'mcx> XLogReaderState<'mcx> {
             }
 
             let len = XLOG_BLCKSZ as u32 - (rec_ptr % XLOG_BLCKSZ as u64) as u32;
-            let from_record_buf: bool;
 
-            if total_len > len {
+            let from_record_buf: bool = if total_len > len {
                 // Reassemble the record across pages into read_record_buf.
                 assembled = true;
                 debug_assert!(self.read_record_buf_size as usize >= XLOG_BLCKSZ * 2);
@@ -1128,7 +1127,7 @@ impl<'mcx> XLogReaderState<'mcx> {
                 self.NextRecPtr = target_page_ptr
                     + page_header_size as u64
                     + MAXALIGN(last_cont_rem_len as usize) as u64;
-                from_record_buf = true;
+                true
             } else {
                 // Record does not cross a page boundary.
                 read_off = self.ReadPageInternal(
@@ -1160,8 +1159,8 @@ impl<'mcx> XLogReaderState<'mcx> {
 
                 self.NextRecPtr = rec_ptr + MAXALIGN(total_len as usize) as u64;
                 self.DecodeRecPtr = rec_ptr;
-                from_record_buf = false;
-            }
+                false
+            };
 
             // Special processing if it's an XLOG SWITCH record.
             if record_hdr.xl_rmid == RM_XLOG_ID
@@ -2375,7 +2374,6 @@ fn current_errno() -> i32 {
 fn clear_errno() {
     pg_errno::set_errno(0);
 }
-
 
 // wait_event.h PG_WAIT_IO class, WalRead id (the waitevent crate's IO name
 // table). pgstat_report_wait_start/end are seams: uninstalled (unit tests,
