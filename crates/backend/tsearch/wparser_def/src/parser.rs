@@ -372,7 +372,8 @@ fn char2wchar_default(head: &[u8]) -> PgResult<Vec<u32>> {
     if n < out.len() {
         out[n] = 0;
     }
-    Ok(out.into_iter().collect())
+    #[allow(clippy::unnecessary_cast)] // wchar_t is i32 on glibc, u32 on android; the return type is Vec<u32>
+    Ok(out.into_iter().map(|c| c as u32).collect())
 }
 
 // Kept safe on purpose: C's tparser_init takes the text pointer and length the caller owns for the parse's lifetime.
