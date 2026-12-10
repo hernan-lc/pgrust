@@ -688,7 +688,12 @@ pub fn icu_validate_locale(loc_str: &str) -> PgResult<()> {
             .finish(crate::loc(1633, "icu_validate_locale"))?;
         return Ok(());
     }
-    let lang_bytes: Vec<u8> = lang.iter().take_while(|&&b| b != 0).copied().collect();
+    #[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android; the cast fits both
+    let lang_bytes: Vec<u8> = lang
+        .iter()
+        .take_while(|&&b| b != 0)
+        .map(|&b| b as u8)
+        .collect();
     let lang_str = String::from_utf8_lossy(&lang_bytes).into_owned();
     let mut found = lang_str.is_empty() || lang_str == "root" || lang_str == "und";
     if !found {
@@ -708,12 +713,12 @@ pub fn icu_validate_locale(loc_str: &str) -> PgResult<()> {
                 if ffi::U_FAILURE(st) || st == ffi::U_STRING_NOT_TERMINATED_WARNING {
                     continue;
                 }
-                if otherlang[..lang_bytes.len()]
+                #[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android
+                let other_prefix: Vec<u8> = otherlang[..lang_bytes.len()]
                     .iter()
-                    .copied()
-                    .eq(lang_bytes.iter().copied())
-                    && otherlang[lang_bytes.len()] == 0
-                {
+                    .map(|&c| c as u8)
+                    .collect();
+                if other_prefix == lang_bytes && otherlang[lang_bytes.len()] == 0 {
                     found = true;
                     break;
                 }

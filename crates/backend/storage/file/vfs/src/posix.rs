@@ -568,6 +568,7 @@ impl Vfs for PosixVfs {
 }
 
 #[inline]
+#[allow(clippy::useless_conversion)] // stat field widths vary by libc (nlink/dev/... are wider on glibc than android)
 fn file_info_from_stat(st: &libc::stat) -> FileInfo {
     #[cfg(not(target_family = "wasm"))]
     let (mtime_sec, mtime_nsec) = (st.st_mtime, st.st_mtime_nsec);

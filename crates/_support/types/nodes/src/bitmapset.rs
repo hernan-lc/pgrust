@@ -51,7 +51,7 @@ fn leftmost_one_pos(w: bitmapword) -> i32 {
 }
 
 #[inline(always)]
-#[allow(clippy::manual_isolate_lowest_one)] // isolate_lowest_one is unstable in the pinned 1.96 std
+#[allow(unknown_lints, clippy::manual_isolate_lowest_one)] // lint does not exist in clippy 1.96 (pinned) // isolate_lowest_one is unstable in the pinned 1.96 std
 fn has_multiple_ones(w: bitmapword) -> bool {
     (w & w.wrapping_neg()) != w
 }
