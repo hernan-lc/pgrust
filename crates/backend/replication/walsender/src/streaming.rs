@@ -777,7 +777,8 @@ pub(crate) fn WalSndWait(socket_events: u32, timeout: c_long, wait_event: u32) -
     };
     condition_variable::ConditionVariablePrepareToSleep(cv);
 
-    let events = pqcomm::pq_wait_event_set_wait_fe_be(timeout, wait_event)?;
+    #[allow(clippy::unnecessary_cast)] // c_long is i32 on wasm32, i64 on 64-bit; the callee takes i64
+    let events = pqcomm::pq_wait_event_set_wait_fe_be(timeout as i64, wait_event)?;
     if events & WL_POSTMASTER_DEATH != 0 {
         condition_variable::ConditionVariableCancelSleep();
         proc_exit(1);
