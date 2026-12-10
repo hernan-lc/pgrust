@@ -564,6 +564,7 @@ pub fn xmltotext_with_options(
     result
 }
 
+#[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android; the FFI signatures take c_char ptrs
 fn serialize_indented(
     parsed: &ParsedXml,
     data: &[u8],
@@ -609,7 +610,7 @@ fn serialize_indented(
         } else if !parsed.content_nodes.is_null() {
             // Non-singly-rooted XML: fake content-root container, newline
             // text node between non-text children (xml.c:757-816).
-            let root = (x.xmlNewNode)(core::ptr::null_mut(), c"content-root".as_ptr());
+            let root = (x.xmlNewNode)(core::ptr::null_mut(), c"content-root".as_ptr() as *const _);
             if root.is_null() || xml_err_occurred() {
                 (x.xmlSaveClose)(ctxt);
                 (x.xmlBufferFree)(buf);
@@ -621,7 +622,7 @@ fn serialize_indented(
             }
             (x.xmlAddChildList)(root, parsed.content_nodes);
 
-            let newline = (x.xmlNewDocText)(core::ptr::null_mut(), c"\n".as_ptr());
+            let newline = (x.xmlNewDocText)(core::ptr::null_mut(), c"\n".as_ptr() as *const _);
             if newline.is_null() || xml_err_occurred() {
                 (x.xmlSaveClose)(ctxt);
                 (x.xmlBufferFree)(buf);
@@ -1149,6 +1150,7 @@ pub fn xml_parse_doc(
 // `want_nodes`: libxml2 hands ownership of the CONTENT node list to a
 // non-NULL `lst` and xmlFreeDoc never reaches it (C passes NULL unless
 // parsed_nodes is wanted); only XMLSERIALIZE INDENT attaches it.
+#[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android; the FFI signatures take c_char ptrs
 pub fn xml_parse_doc_ext(
     data: &[u8],
     xmloption_arg: XmlOptionType,
@@ -1263,7 +1265,7 @@ pub fn xml_parse_doc_ext(
                 return Err(oom("could not allocate XML document").into());
             }
             let hdr = doc as *mut xmlDocHdr;
-            (*hdr).encoding = (x.xmlStrdup)(c"UTF-8".as_ptr());
+            (*hdr).encoding = (x.xmlStrdup)(c"UTF-8".as_ptr() as *const _);
             if (*hdr).encoding.is_null() || xml_err_occurred() {
                 (x.xmlFreeDoc)(doc);
                 return Err(oom("could not allocate XML document").into());
