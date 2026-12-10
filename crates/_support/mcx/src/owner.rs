@@ -80,7 +80,7 @@ impl Led {
     }
 
     /// A reset left at most one block (its keeper, `footprint` bytes): mapped only at the threshold. The blocks a reset
-    /// keeps never come from the block source (`heap::allocate_kept_for`) but an AllocSet's (`reset_blocks`).
+    /// keeps never come from the block source (`heap::allocate_kept_for`) but an `AllocSet`'s (`reset_blocks`).
     #[inline]
     pub(crate) fn reset_mapped(&self, footprint: usize) {
         self.reset_blocks(footprint, 0);

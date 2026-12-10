@@ -459,7 +459,7 @@ impl PgError {
 
     /// Appends to any existing context, newline-separated (C `errcontext()`);
     /// an error raised under elog's depth>2 recursion guard (which abandons
-    /// error_context_stack) takes none. errhidecontext only keeps CONTEXT
+    /// `error_context_stack`) takes none. errhidecontext only keeps CONTEXT
     /// out of the server log.
     pub fn with_context(mut self, context: impl Into<String>) -> Self {
         if !self.context_abandoned {

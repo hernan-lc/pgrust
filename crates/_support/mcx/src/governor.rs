@@ -46,7 +46,7 @@ const CANCEL_GEN_SHIFT: u32 = 8;
 /// C3: a percent with this bit was a projection cancel (`cancel_fair_victim`; the percent itself is under 0x80).
 const CANCEL_PROJECTED: usize = 0x80;
 
-/// Per-backend view for the watchdog's victim choice, indexed by ProcNumber;
+/// Per-backend view for the watchdog's victim choice, indexed by `ProcNumber`;
 /// `bytes` is refreshed on the governor's slow path, i.e. whenever the
 /// process is near or past its bar.
 pub struct Slot {
@@ -70,7 +70,7 @@ pub static SLOT_TABLE: [Slot; SLOTS] = [const {
     }
 }; SLOTS];
 
-/// Bind this thread to slot `procno` (a backend's ProcNumber) as `pid`.
+/// Bind this thread to slot `procno` (a backend's `ProcNumber`) as `pid`.
 pub fn register(procno: i32, pid: i32) {
     let Ok(i) = usize::try_from(procno) else {
         return;
@@ -123,7 +123,7 @@ pub fn take_condemned() -> usize {
     my_slot().map_or(0, |s| s.condemned.swap(0, Relaxed))
 }
 
-/// D3821: the memory watchdog's cancel of this backend's running statement, as its 53200, for ProcessInterrupts (the
+/// D3821: the memory watchdog's cancel of this backend's running statement, as its 53200, for `ProcessInterrupts` (the
 /// watchdog raised the backend's interrupt and its Gravity abort byte beside the condemnation). `None` when none is
 /// pending, or when the condemnation names a statement that already ended (its cancel word's generation moved): that one
 /// is dropped, never raised on the statement after it.
@@ -251,7 +251,7 @@ pub fn fits_raw(n: usize) -> bool {
 
 /// D3941: `fits_raw` for a statement's admission (its grant, not a draw past it). decide(Grow)'s spill-self refuses the
 /// draws PAST a grant; refusing the grant too left the statement in the admission queue for room no wait brings back
-/// (a grouping query under a 16 GiB limit sat to its 300 s statement_timeout with the pool free and memory flat).
+/// (a grouping query under a 16 GiB limit sat to its 300 s `statement_timeout` with the pool free and memory flat).
 pub fn fits_raw_admit(n: usize) -> bool {
     fits_raw_for(n, true)
 }
@@ -661,9 +661,9 @@ static SLEEP_PROBE: core::sync::atomic::AtomicPtr<()> =
 static INTERRUPT_PROBE: core::sync::atomic::AtomicPtr<()> =
     core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
 
-/// D4812 (2): a probe for "an interrupt is pending on this thread" (tcop's: InterruptPending, a query cancel or a die):
-/// the block gate stops waiting on it and takes the block, so the caller's next CHECK_FOR_INTERRUPTS answers a cancel or
-/// a statement_timeout at once, never after the gate's bound. None installed: never.
+/// D4812 (2): a probe for "an interrupt is pending on this thread" (tcop's: `InterruptPending`, a query cancel or a die):
+/// the block gate stops waiting on it and takes the block, so the caller's next `CHECK_FOR_INTERRUPTS` answers a cancel or
+/// a `statement_timeout` at once, never after the gate's bound. None installed: never.
 pub fn set_interrupt_probe(f: fn() -> bool) {
     INTERRUPT_PROBE.store(f as *mut (), Relaxed);
 }
@@ -680,7 +680,7 @@ fn interrupt_pending() -> bool {
 }
 
 /// D4812 (2): a probe for "this thread may sleep inside an allocation" (tcop's: no critical section and no interrupts held
-/// off; every LWLock acquire holds them, as in C). None installed: any thread not unwinding and not exempt (`raise_ok`).
+/// off; every `LWLock` acquire holds them, as in C). None installed: any thread not unwinding and not exempt (`raise_ok`).
 pub fn set_sleep_probe(f: fn() -> bool) {
     SLEEP_PROBE.store(f as *mut (), Relaxed);
 }
@@ -940,7 +940,7 @@ fn kib(bytes: u64) -> u64 {
 }
 
 /// `n` cache bytes faulted: into the process footprint, and onto the running statement's count, which a limit and the
-/// governor's decisions read (D3063 (2a)). With governor_cache_giveback on and a backend slot, the statement's part goes to
+/// governor's decisions read (D3063 (2a)). With `governor_cache_giveback` on and a backend slot, the statement's part goes to
 /// its slot's share and `rec` (the holder's) records it, so `release_cache` takes it back while that statement runs; a
 /// fault while no statement runs is the process footprint's only.
 pub fn charge_cache(n: usize, name: &'static str, rec: &mut CacheCharge) {
@@ -1148,7 +1148,7 @@ pub struct StmtMem {
     /// The owner backend's governor slot + 1 (0 = none), set at `statement_start`, for the watchdog to raise its interrupt.
     slot: AtomicUsize,
     cache: AtomicUsize,
-    /// C3: the charged bytes at which decide(Grow) is next due (`decide::tranche` past the last); isize::MAX: never.
+    /// C3: the charged bytes at which decide(Grow) is next due (`decide::tranche` past the last); `isize::MAX`: never.
     check_at: core::sync::atomic::AtomicIsize,
     /// C3: a charge crossed `check_at`; the next safe point of any of the statement's threads serves it (`serve_due`).
     due: core::sync::atomic::AtomicBool,
@@ -1657,9 +1657,7 @@ fn ledger_admit_slow(l: &StmtMem, n: usize, context_name: &'static str, context_
     if l.due.load(Relaxed) && armed() && raise_ok() {
         serve_due(l);
     }
-    if l.fits(n) || !armed() {
-        return;
-    }
+    if l.fits(n) || !armed() {}
     #[cfg(any(feature = "std", test))]
     {
         if !raise_ok() {
@@ -2187,7 +2185,7 @@ static HINT_EPISODES: AtomicU64 = AtomicU64::new(0);
 static HINT_EPISODE_SAMPLES: AtomicU64 = AtomicU64::new(0);
 static HINT_EPISODE_HINTS: AtomicU64 = AtomicU64::new(0);
 
-/// D4812: `try_hint_stale`'s figures (`pgrust_memory_ladder_stats()`'s cancel / sample_hint rows).
+/// D4812: `try_hint_stale`'s figures (`pgrust_memory_ladder_stats()`'s cancel / `sample_hint` rows).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SampleHintCounts {
     pub samples: u64,
@@ -2237,8 +2235,8 @@ fn note_pick(stale: bool, now: u64) {
     FULL_PASS_AGE_OLDEST_MS.fetch_max(age, Relaxed);
 }
 
-/// D4812: the cancel picks' residency figures (`pgrust_memory_ladder_stats()`'s cancel / stale_pick and
-/// full_pass_age_at_pick rows).
+/// D4812: the cancel picks' residency figures (`pgrust_memory_ladder_stats()`'s cancel / `stale_pick` and
+/// `full_pass_age_at_pick` rows).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PickCounts {
     pub picks: u64,
@@ -2324,7 +2322,7 @@ fn post_hints(hints: &Hints) -> u64 {
     n
 }
 
-/// D4092: one backend a watchdog tier crossing dumps (`try_top_holders`): its governor slot (its ProcNumber), pid and rank.
+/// D4092: one backend a watchdog tier crossing dumps (`try_top_holders`): its governor slot (its `ProcNumber`), pid and rank.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct TopHolder {
     pub slot: usize,
@@ -2582,7 +2580,7 @@ static DEC_RISE_SLOW: AtomicU64 = AtomicU64::new(0);
 const RISE_PRIOR: u64 = 1 << 63;
 static DEC_RUNNING: AtomicU64 = AtomicU64::new(0);
 /// D3934: decide's R, the backstop's governed resident at its last sample and the context footprint then
-/// (`publish_decide_resident`). The governor's own sample (`projected`) is 0 while pgrust.memory_governor_threshold is 0.
+/// (`publish_decide_resident`). The governor's own sample (`projected`) is 0 while `pgrust.memory_governor_threshold` is 0.
 static DEC_R: AtomicUsize = AtomicUsize::new(0);
 static DEC_R_FOOTPRINT: AtomicUsize = AtomicUsize::new(0);
 static REVOKE_ON: AtomicBool = AtomicBool::new(false);

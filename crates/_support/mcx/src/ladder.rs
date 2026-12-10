@@ -39,9 +39,9 @@ pub fn publish(mode: u8, line: u64) {
     LINE.store(line, Relaxed);
 }
 
-/// The cancel line: the watchdog's (the limit's pgrust.memory_cancel_threshold percent; 0 = no limit known), published
+/// The cancel line: the watchdog's (the limit's `pgrust.memory_cancel_threshold` percent; 0 = no limit known), published
 /// with the ladder's line every sample. Past it a thread that meets pressure purges inline even when the purge is the
-/// purger's (PGRUST_PURGE_PRESSURE_BG), to keep the kernel from killing the server.
+/// purger's (`PGRUST_PURGE_PRESSURE_BG`), to keep the kernel from killing the server.
 static CANCEL_LINE: AtomicU64 = AtomicU64::new(0);
 
 pub fn publish_cancel_line(cancel_line: u64) {
@@ -119,7 +119,7 @@ fn pressed_at(read: u64, line: u64) -> bool {
 }
 
 /// Section 8: bytes went back (one relaxed add; waiters re-try their take at their next pause and restart their budget).
-/// Ladder step 1.1 (`gate_now`): the add is SeqCst and the parked draws wake (`set_free_wake`), so a waiter that
+/// Ladder step 1.1 (`gate_now`): the add is `SeqCst` and the parked draws wake (`set_free_wake`), so a waiter that
 /// published its handle and then read the epoch either sees this move or is woken by it.
 #[inline]
 pub fn note_free() {
@@ -135,7 +135,7 @@ pub fn epoch() -> u64 {
     FREE_EPOCH.load(Relaxed)
 }
 
-/// Ladder step 1.1: the epoch as a parking waiter re-reads it after publishing its handle (SeqCst, `note_free`).
+/// Ladder step 1.1: the epoch as a parking waiter re-reads it after publishing its handle (`SeqCst`, `note_free`).
 pub fn epoch_seq() -> u64 {
     FREE_EPOCH.load(SeqCst)
 }
@@ -196,7 +196,7 @@ pub fn clear_narrow() {
 
 /// The actuators memruntime installs (it owns the cgroup read and the backstop's reclaim).
 pub struct Acts {
-    /// The ladder's read now (memory.current less inactive_file, a fresh pread); `None` when unreadable.
+    /// The ladder's read now (memory.current less `inactive_file`, a fresh pread); `None` when unreadable.
     pub read: fn() -> Option<u64>,
     /// R2a: the bytes the caches and depots could free now, and a reclaim of up to `n` bytes (the bytes freed).
     pub reclaimable: fn() -> u64,
@@ -292,7 +292,7 @@ pub fn unmap_landing() -> u64 {
 // `run_parked_job`) whoever climbs; without it the climbing thread trims, as R2a's depot step did (a large mapped region
 // goes to the reaper). The idle release never trims under the knob (`crate::idle_trim_now`).
 
-/// Whether the parked_trim_rung knob is on.
+/// Whether the `parked_trim_rung` knob is on.
 #[inline]
 pub fn parked_rung_on() -> bool {
     mempolicy::consts::get(mempolicy::consts::K::ParkedTrimRung) != 0
@@ -424,7 +424,7 @@ pub trait Rungs {
     fn revoke(&self, bytes: u64);
     /// R1: the allocators' retained pages back (`crate::give_back_caches`).
     fn alloc_return(&self);
-    /// P3, R2p: the parked regions' and slot sets' bytes it may trim (read only under the parked_trim_rung knob), and
+    /// P3, R2p: the parked regions' and slot sets' bytes it may trim (read only under the `parked_trim_rung` knob), and
     /// its trim of up to `bytes` (the bytes trimmed now; a job posted to the give-back service trims none now).
     fn parked(&self) -> u64 {
         0
@@ -471,7 +471,7 @@ pub fn counts() -> ([(u64, u64); crate::ladder_stats::RUNGS], u64) {
 }
 
 /// LADDER-DESIGN section 3: the gates whose asker climbs (each climb that ran a rung is counted per gate, so the
-/// ladder wiring witness, e2e memlead_ladder_wiring_witness, sees every gate climb on a real server).
+/// ladder wiring witness, e2e `memlead_ladder_wiring_witness`, sees every gate climb on a real server).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Gate {
@@ -842,7 +842,7 @@ pub fn block_hand_off() {
 /// reading `read`. It runs inside an allocation, so only the rungs that store or ask run here, in the asker's order:
 /// R3 (the `NARROW` flag), R4a (`revoke::request_own`: an ask; the spill runs at the operator's own safe point, never
 /// inside this allocation) and R4b (`revoke::try_request_revoke_within_shares` and `RELIEF_DUE_MS`, as a gate's climb).
-/// None of them allocates. Their one lock is the governor's registry (R4b's walks and its input), taken by try_lock,
+/// None of them allocates. Their one lock is the governor's registry (R4b's walks and its input), taken by `try_lock`,
 /// never waited on, and never held across an allocation: the walks read atomics into fixed arrays. R1, R2p and R2a are
 /// the ladder pass's: the pass is woken now (`memledger::arena::note_due`, its own wake), and none of them runs here.
 /// No read is taken (the asks land later, so none counts relief). Their lines (a settled ask's, a shadow decision's) go
@@ -965,7 +965,7 @@ impl core::fmt::Write for Line {
 
 /// R4b: others asked to spill `bytes` within their shares (ladder 1.3-1.4: under `fair_share` never a query within its
 /// share; the rung is no kill-avoidance), the asker's own statement never; `wait`: the registry waited on, else taken by
-/// try_lock (`Err(Busy)`, D4812 (2)). Ladder step 1.1: the asks are relief on its way for `revoke_wait_ms`
+/// `try_lock` (`Err(Busy)`, D4812 (2)). Ladder step 1.1: the asks are relief on its way for `revoke_wait_ms`
 /// (`relief_coming`). The bytes asked.
 fn revoke_within_shares(bytes: u64, wait: bool) -> Result<u64, crate::governor::Busy> {
     let i = crate::governor::decide_inputs();
@@ -1618,7 +1618,7 @@ static RAISE_HELD: [[AtomicU64; 3]; SIZED_N] =
 
 /// Ladder C1c, the gate before the caches: the samples past the drain with raises on, those a landing take held, those
 /// within the reclaim quiet (`cache_refill_quiet_ms` since the last reclaim), those the refault gate held, those quiet
-/// whose windows left under one step (room_low, claim_low, TOP), and the samples still draining (`to` > 0).
+/// whose windows left under one step (`room_low`, `claim_low`, TOP), and the samples still draining (`to` > 0).
 pub const GATE_SAMPLES: usize = 0;
 pub const GATE_LANDING: usize = 1;
 pub const GATE_UNQUIET: usize = 2;
@@ -1784,7 +1784,7 @@ fn raise_sized(mut room: u64, now: u64) -> u64 {
 }
 
 /// Ladder C1c, the refault gate (`cache_refault_gate`): the limiting cgroup's file refaults as last sampled (memory.stat
-/// workingset_refault_file, bytes, only growing; `u64::MAX` = no count: no cgroup limit), the start of the minute they
+/// `workingset_refault_file`, bytes, only growing; `u64::MAX` = no count: no cgroup limit), the start of the minute they
 /// are counted over and the count then, the bytes refaulted over the last whole minute, and the passes the gate held a
 /// raise in.
 static REFAULTS: AtomicU64 = AtomicU64::new(u64::MAX);
@@ -1987,8 +1987,8 @@ pub fn caches_stuck() -> u64 {
 }
 
 /// `ladder_reconcile` (`crate::reconcile::sample`): the ladder's own terms at the sample: the room and the window's
-/// low (`NONE` before a sample or a note), the maps since the sample (inline_on_draw's note_mapped writes them into the
-/// window; 0 with it off), the claims' low, the stuck cache bytes, R2p's jobs and shared_buffers' give-back on its way.
+/// low (`NONE` before a sample or a note), the maps since the sample (`inline_on_draw`'s `note_mapped` writes them into the
+/// window; 0 with it off), the claims' low, the stuck cache bytes, R2p's jobs and `shared_buffers`' give-back on its way.
 pub(crate) fn reconcile_terms() {
     use crate::reconcile::put;
     use mempolicy::reconcile::{Term, NONE};
@@ -2287,7 +2287,7 @@ pub fn refill_open() -> bool {
     open
 }
 
-/// L6 (plan section 8): shared_buffers above its configured size, after R2a and before any cancel, on the ladder thread's
+/// L6 (plan section 8): `shared_buffers` above its configured size, after R2a and before any cancel, on the ladder thread's
 /// passes only: bufmgr's give-back hooks (D4649; all 0 with `buf_giveback` off), its `landing` never room.
 pub struct Buffers {
     pub reclaimable: fn() -> u64,

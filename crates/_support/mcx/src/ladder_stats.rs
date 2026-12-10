@@ -1,6 +1,6 @@
 //! Lane ladderview (the broker session, 2026-10-15; reports/LADDER-REVIEW-20261015.md section 3 item 10): the memory
 //! ladder made readable in SQL. Read-only counters on the slow paths, and a ring of the last `RING` ladder episodes;
-//! gravity_hosts `membroker/view.rs` serves them as `pgrust_memory_ladder_stats()`, `pgrust_memory_ladder_episodes()`
+//! `gravity_hosts` `membroker/view.rs` serves them as `pgrust_memory_ladder_stats()`, `pgrust_memory_ladder_episodes()`
 //! and `pgrust_memory_revoke_stats()` (scripts/memory-broker-views.sql).
 //!
 //! Observe only: no decision reads anything here. Every note is a relaxed add on a path that already missed (a gate
@@ -8,7 +8,7 @@
 //! with `pgrust.memory_ladder` off too, so the default config's waits and refusals show.
 //!
 //! - Per site ([`Site`]: the gates of LADDER-DESIGN section 3, the D4403 small draw's wait and the allocator hook):
-//!   misses (waits + refusals with no wait), waits, wait ns (sum, max), refusals, LastTry ends.
+//!   misses (waits + refusals with no wait), waits, wait ns (sum, max), refusals, `LastTry` ends.
 //! - Per rung: the ns its runs took (`mcx::ladder::counts` keeps the runs and their measured relief).
 //! - Cancels by path: the watchdog's, the ladder's R6 and D4029's terminate (the projection rule's two are
 //!   `governor::decide_counts`).
@@ -36,9 +36,9 @@ pub enum Site {
     Scratch = 2,
     /// D4403: a small draw with no reservation whose buffer and big lane were both full (`small_draw_wait`).
     SmallDraw = 3,
-    /// The pgrcolumnar load gate (pgrc_write `ladder_step`).
+    /// The pgrcolumnar load gate (`pgrc_write` `ladder_step`).
     Load = 4,
-    /// The ANALYZE sample gate (pgrc_am `sample_window_dop`; its refusal is the serial road).
+    /// The ANALYZE sample gate (`pgrc_am` `sample_window_dop`; its refusal is the serial road).
     Sample = 5,
     /// The allocator hook's episode on the ladder thread (memruntime's sample past the line); its refusal is a victim
     /// canceled.

@@ -551,9 +551,9 @@ pub(crate) fn empty_growth_shelf() {
 }
 
 /// D3.4 idle passivation: free this thread's parked keeper blocks (context
-/// churn parks up to MAX_FREE_CONTEXTS × INIT_BLOCK_SIZE here — retained
+/// churn parks up to `MAX_FREE_CONTEXTS` × `INIT_BLOCK_SIZE` here — retained
 /// allocator memory an idle backend should not hold). Global-pool arm
-/// (PGRUST_MCX_POOL_STRIPE=0) drains the shared pool instead: coarser blast
+/// (`PGRUST_MCX_POOL_STRIPE=0`) drains the shared pool instead: coarser blast
 /// radius, but this is a passivation-only cold call.
 pub(crate) fn trim_recycled_blocks() {
     #[cfg(not(test))]

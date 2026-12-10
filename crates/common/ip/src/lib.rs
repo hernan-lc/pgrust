@@ -17,7 +17,8 @@ pub const NI_MAXSERV: usize = libc::NI_MAXSERV as usize;
 pub const NI_MAXSERV: usize = 32;
 
 #[cfg(not(target_family = "wasm"))]
-#[allow(clippy::unnecessary_cast)] // libc::NI_MAXHOST is u32 on glibc, usize on android/musl
+#[allow(clippy::unnecessary_cast)]
+// libc::NI_MAXHOST is u32 on glibc, usize on android/musl
 pub const NI_MAXHOST: usize = libc::NI_MAXHOST as usize;
 // wasm32: the wasi libc crate exposes no netdb surface; musl/wasi-libc value.
 #[cfg(target_family = "wasm")]
@@ -300,7 +301,8 @@ fn getnameinfo_unix(
         unsafe {
             ptr::copy_nonoverlapping(addr.addr.as_ptr(), ptr::from_mut(&mut sun).cast::<u8>(), n);
         }
-        #[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android; the cast fits both
+        #[allow(clippy::unnecessary_cast)]
+        // c_char is i8 on glibc, u8 on android; the cast fits both
         let path: Vec<u8> = sun.sun_path.iter().map(|&c| c as u8).collect();
         // Abstract socket (but could just be an empty string).
         let formatted = if path[0] == 0 && path.get(1).copied().unwrap_or(0) != 0 {
@@ -318,7 +320,8 @@ fn getnameinfo_unix(
 }
 
 #[cfg(not(target_family = "wasm"))]
-#[allow(clippy::useless_conversion)] // socklen_t is usize on some libcs (android) and u32 on others (glibc); the try_into fits both
+#[allow(clippy::useless_conversion)]
+// socklen_t is usize on some libcs (android) and u32 on others (glibc); the try_into fits both
 fn getnameinfo_system(
     addr: &SockAddr,
     node: Option<&mut String>,
@@ -412,7 +415,8 @@ fn copy_addrinfo(info: &libc::addrinfo) -> PgAddrInfo {
 
 #[cfg(not(target_family = "wasm"))]
 fn c_char_buf_to_string(buf: &[libc::c_char]) -> String {
-    #[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android; the cast fits both
+    #[allow(clippy::unnecessary_cast)]
+    // c_char is i8 on glibc, u8 on android; the cast fits both
     let bytes: Vec<u8> = buf.iter().map(|&c| c as u8).collect();
     cstr_bytes_to_string(&bytes)
 }

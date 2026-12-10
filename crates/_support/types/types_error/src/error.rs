@@ -425,16 +425,16 @@ pub const fn errcode_is_category(sqlstate: SqlState) -> bool {
     (sqlstate.0 & !((1 << 12) - 1)) == 0
 }
 
-/// elog PANIC's unwind payload — C abort()'s thread rendering: the unwind must
+/// elog PANIC's unwind payload — C `abort()`'s thread rendering: the unwind must
 /// end the whole backend thread (the postmaster's crash choreography consumes
 /// the death). Panic-to-error converters re-raise it, never map it to ERROR.
 pub struct PanicExitThread;
 
 /// D2962: "is this unwind payload a designed thread exit?" — the one test every catch asks before it turns a payload into
-/// an error, a refusal or a log line. A designed exit (PanicExitThread here; FATAL's ProcExitThread and the crash-injected
-/// KilledBySignal in ipc; the standing pool's PoolRetireRaw in parallel) is rethrown unchanged: the thread is dying and its
-/// exit path (proc_exit callbacks or the crash restart) owns the cleanup. The crates that define the other payloads register
-/// a test at startup (seams_init), so a crate that sees only types_error (Gravity) can still ask.
+/// an error, a refusal or a log line. A designed exit (`PanicExitThread` here; FATAL's `ProcExitThread` and the crash-injected
+/// `KilledBySignal` in ipc; the standing pool's `PoolRetireRaw` in parallel) is rethrown unchanged: the thread is dying and its
+/// exit path (`proc_exit` callbacks or the crash restart) owns the cleanup. The crates that define the other payloads register
+/// a test at startup (`seams_init`), so a crate that sees only `types_error` (Gravity) can still ask.
 pub struct ExitPayloadTest(pub fn(&(dyn core::any::Any + Send)) -> bool);
 
 const EXIT_TEST_SLOTS: usize = 4;
@@ -460,7 +460,7 @@ pub fn register_exit_payload_test(test: &'static ExitPayloadTest) {
     panic!("types_error: more than {EXIT_TEST_SLOTS} exit payload tests registered");
 }
 
-/// True when `payload` is a designed thread exit (see `ExitPayloadTest`): PanicExitThread, or any registered test's.
+/// True when `payload` is a designed thread exit (see `ExitPayloadTest`): `PanicExitThread`, or any registered test's.
 pub fn is_exit_payload(payload: &(dyn core::any::Any + Send)) -> bool {
     if payload.is::<PanicExitThread>() {
         return true;

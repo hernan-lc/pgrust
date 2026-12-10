@@ -239,17 +239,25 @@ mod tests {
     #[test]
     fn key_canon_is_asked_before_the_other_text_key_images() {
         let src = include_str!("../varkey.rs");
-        let loops: Vec<&str> = src
-            .lines()
-            .filter(|l| l.contains("for form in ["))
-            .collect();
-        assert_eq!(loops.len(), 2, "varkey.rs asks the forms in two loops");
-        for l in loops {
-            let at = |f: &str| l.find(f).unwrap_or_else(|| panic!("{f} asked in {l:?}"));
+        // Windowed (not line-based): rustfmt wraps the form list across lines.
+        let mut starts = Vec::new();
+        let mut from = 0;
+        while let Some(i) = src[from..].find("for form in [") {
+            starts.push(from + i);
+            from += i + 1;
+        }
+        assert_eq!(starts.len(), 2, "varkey.rs asks the forms in two loops");
+        for s in starts {
+            let window = &src[s..(s + 400).min(src.len())];
+            let at = |f: &str| {
+                window
+                    .find(f)
+                    .unwrap_or_else(|| panic!("{f} asked in {window:?}"))
+            };
             assert!(
                 at("ImageForm::Canon") < at("ImageForm::Tagged")
                     && at("ImageForm::Canon") < at("ImageForm::Coll"),
-                "{l:?}"
+                "{window:?}"
             );
         }
     }

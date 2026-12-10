@@ -38,7 +38,8 @@ mod tests {
         let short = [(4u8 << 1) | 1, b'a', b'b', b'c'];
         let off = unsafe { copy_image(&mut bytes, short.as_ptr(), -1) } as usize;
         assert_eq!((off, &bytes[off..]), (8, &short[..]));
-        #[allow(clippy::unnecessary_cast)] // c_char is i8 on glibc, u8 on android; copy_image takes *const u8
+        #[allow(clippy::unnecessary_cast)]
+        // c_char is i8 on glibc, u8 on android; copy_image takes *const u8
         let off = unsafe { copy_image(&mut bytes, c"name".as_ptr() as *const _, -2) } as usize;
         assert_eq!((off, &bytes[off..]), (16, &b"name\0"[..]));
         let fixed = 0x0102_0304_0506_0708u64.to_ne_bytes();

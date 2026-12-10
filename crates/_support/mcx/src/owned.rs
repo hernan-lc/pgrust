@@ -135,7 +135,7 @@ impl<B: Bind> McxOwned<B> {
     }
 
     /// In-place variant: `build` writes the state through the slot, so large
-    /// states (EStateData ~1.2KB) are constructed in the arena, never returned
+    /// states (`EStateData` ~1.2KB) are constructed in the arena, never returned
     /// by value through a `PgResult` (that shape cost a stack zero+copy per
     /// query — select1-gate attribution).
     pub fn try_new_in_place(
@@ -148,7 +148,7 @@ impl<B: Bind> McxOwned<B> {
         Self::try_new_in_place_boxed(alloc::boxed::Box::new(ctx), build)
     }
 
-    /// Recycled-context variant (C's context_freelists shape): the caller owns
+    /// Recycled-context variant (C's `context_freelists` shape): the caller owns
     /// a reset heap context (from [`Self::free_recycle`]) and hands it back.
     pub fn try_new_in_place_boxed(
         ctx: alloc::boxed::Box<MemoryContext>,
@@ -216,7 +216,7 @@ impl<B: Bind> McxOwned<B> {
 }
 
 impl<B: Bind> McxOwned<B> {
-    /// C's FreeExecutorState shape: one context delete, the state's drop glue
+    /// C's `FreeExecutorState` shape: one context delete, the state's drop glue
     /// never runs. `ForgetSafe` bounds the loss to arena bytes; census-exempt
     /// fields must have been released by the caller (Drop remains the abort
     /// path).
@@ -230,8 +230,8 @@ impl<B: Bind> McxOwned<B> {
         drop(unsafe { alloc::boxed::Box::from_raw(ctx.as_ptr()) });
     }
 
-    /// free_forget, but the reset heap context survives for reuse via
-    /// [`Self::try_new_in_place_boxed`] (C's context_freelists: the create +
+    /// `free_forget`, but the reset heap context survives for reuse via
+    /// [`Self::try_new_in_place_boxed`] (C's `context_freelists`: the create +
     /// destroy pair was ~4x C's freelist hit per query).
     pub fn free_recycle(self) -> alloc::boxed::Box<MemoryContext>
     where

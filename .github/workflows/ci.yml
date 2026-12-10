@@ -64,7 +64,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-check-fast
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.cache/sccache
           key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
@@ -89,7 +89,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-lint-fast
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.cache/sccache
           key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
@@ -114,7 +114,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-lint
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.cache/sccache
           key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
@@ -139,7 +139,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-check-dev
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.cache/sccache
           key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
@@ -164,7 +164,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-tests
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.cache/sccache
           key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
@@ -196,7 +196,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: ci-tests-lowerv4
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.cache/sccache
           key: sccache-${{ runner.os }}-1.96-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}

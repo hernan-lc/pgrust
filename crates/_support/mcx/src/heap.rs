@@ -1,6 +1,6 @@
 //! Requests of [`MMAP_THRESHOLD`] bytes or more get their own mapping, unmapped
 //! at free and resized with mremap, as glibc serves a C backend's big chunks
-//! (M_MMAP_THRESHOLD, dynamic ceiling 32 MB). The route depends on size alone.
+//! (`M_MMAP_THRESHOLD`, dynamic ceiling 32 MB). The route depends on size alone.
 
 use core::alloc::Layout;
 use core::ptr::NonNull;

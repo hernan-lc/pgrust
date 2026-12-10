@@ -57,7 +57,7 @@ macro_rules! forget_safe_nodrop {
 
 /// Struct impl with a compile-checked field census: the destructure is
 /// exhaustive (a new field breaks the build) and every field must be
-/// ForgetSafe.
+/// `ForgetSafe`.
 #[macro_export]
 macro_rules! forget_safe_struct {
     ($($ty:ident $(<$lt:lifetime>)? { $($f:ident),+ $(,)? $(; $($x:ident),+ $(,)?)? }),+ $(,)?) => {$(
@@ -72,7 +72,7 @@ macro_rules! forget_safe_struct {
     )+};
 }
 
-/// Enum form: exhaustive variant match, each payload checked ForgetSafe.
+/// Enum form: exhaustive variant match, each payload checked `ForgetSafe`.
 #[macro_export]
 macro_rules! forget_safe_enum {
     ($($ty:ident $(<$lt:lifetime>)? { $($v:ident $(($p:ident))?),+ $(,)? }),+ $(,)?) => {$(

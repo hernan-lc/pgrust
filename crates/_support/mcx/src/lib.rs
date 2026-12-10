@@ -345,9 +345,9 @@ impl<T> PoolMutex<T> {
 // PGRUST_MCX_BUMP_FAST: 0 = not read yet, 1 = on, 2 = off.
 static BUMP_FAST: core::sync::atomic::AtomicU8 = core::sync::atomic::AtomicU8::new(0);
 
-/// `PGRUST_MCX_BUMP_FAST` (default on; `0` = off): a Bump / BumpDrop / BumpForget context's allocation that fits its
-/// open window is served inline at the call site (Mcx::alloc_fast) instead of by the out-of-line allocate_slow. Read
-/// once per process (std and test builds; other no_std builds: on); each bump arena copies it at its creation, so the
+/// `PGRUST_MCX_BUMP_FAST` (default on; `0` = off): a Bump / `BumpDrop` / `BumpForget` context's allocation that fits its
+/// open window is served inline at the call site (`Mcx::alloc_fast`) instead of by the out-of-line `allocate_slow`. Read
+/// once per process (std and test builds; other `no_std` builds: on); each bump arena copies it at its creation, so the
 /// switch costs the inline path no instruction. Off = the old route.
 #[inline]
 pub(crate) fn bump_fast_on() -> bool {
@@ -1067,7 +1067,7 @@ pub fn register_thread_reuse_hook(f: fn()) {
     panic!("mcx: more than {THREAD_REUSE_HOOKS_MAX} thread-reuse hooks");
 }
 
-/// Runs every registered thread-reuse hook on this thread (launch_backend cpool, after the session teardown); first empties
+/// Runs every registered thread-reuse hook on this thread (`launch_backend` cpool, after the session teardown); first empties
 /// the thread's growth shelf (D4679: nothing the ended session parked reaches the next one).
 pub fn run_thread_reuse_hooks() {
     aset::empty_growth_shelf();
@@ -1255,7 +1255,7 @@ pub fn set_cache_give_back(f: fn()) {
     CACHE_GIVE_BACK.store(f as *mut (), core::sync::atomic::Ordering::Release);
 }
 
-/// REUSE (PGRUST_REUSE_BEFORE_RELEASE=1): a reclaim's freed images kept for the next allocation instead of returned: this
+/// REUSE (`PGRUST_REUSE_BEFORE_RELEASE=1)`: a reclaim's freed images kept for the next allocation instead of returned: this
 /// thread's cache-heap pages back to the cache arena with no purge (installed by the binary under the switch:
 /// `allocarena::collect_cache_local`) and every owner asked to collect at its idle park. False (nothing done) when the
 /// switch is off: the caller gives back as before.
@@ -1438,7 +1438,7 @@ pub fn cache_purge_owner(on: bool) {
     }
 }
 
-/// C4 (query_purge_bg): the general arenas' purge made the purger's alone, and their expired ranges purged now (both
+/// C4 (`query_purge_bg)`: the general arenas' purge made the purger's alone, and their expired ranges purged now (both
 /// installed by the binary: `allocarena::set_general_purge_owned` / `purge_general_expired`).
 static GENERAL_PURGE_OWNER: core::sync::atomic::AtomicPtr<()> =
     core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
@@ -1794,7 +1794,7 @@ pub fn pressure_only() -> bool {
 }
 
 /// Ladder pressure's purge (installed by the binary: `allocarena::purge_unused`): every free and committed run of
-/// every arena decommitted now. Its calls and bytes, `(calls, bytes)` (the accounts rows ladder_pressure_*).
+/// every arena decommitted now. Its calls and bytes, `(calls, bytes)` (the accounts rows `ladder_pressure`_*).
 static PRESSURE_PURGE: core::sync::atomic::AtomicPtr<()> =
     core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
 static PRESSURE_CALLS: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
@@ -1845,8 +1845,8 @@ pub fn idle_trim_pressure_only() -> bool {
 }
 
 /// Whether the idle release trims the parked regions and slot sets now: always with the switch off, only under ladder
-/// pressure with it on; never under PGRUST_PURGE_PRESSURE_BG (the purger trims them when pressure arrives) nor under the
-/// parked_trim_rung knob (P3: the ladder's R2p trims them under pressure, `ladder::trim_parked`). Counted.
+/// pressure with it on; never under `PGRUST_PURGE_PRESSURE_BG` (the purger trims them when pressure arrives) nor under the
+/// `parked_trim_rung` knob (P3: the ladder's R2p trims them under pressure, `ladder::trim_parked`). Counted.
 pub fn idle_trim_now() -> bool {
     let trim = !purge_bg()
         && !ladder::parked_rung_on()
@@ -1907,7 +1907,7 @@ pub fn purge_bg_counts() -> (u64, u64, u64) {
 }
 
 /// Purge timing (installed by the binary: `allocarena::set_purge_phase` / `allocarena::purge_times`): the session loop
-/// marks its thread inside a statement (1) or after its ReadyForQuery was sent (2), so each purge event's time lands on
+/// marks its thread inside a statement (1) or after its `ReadyForQuery` was sent (2), so each purge event's time lands on
 /// the client's latency or off it; an executor worker marks itself (3).
 static PURGE_PHASE: core::sync::atomic::AtomicPtr<()> =
     core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
@@ -1919,7 +1919,7 @@ pub fn set_purge_timing(phase: fn(u8), times: fn() -> [[u64; 4]; 5]) {
     PURGE_TIMES.store(times as *mut (), core::sync::atomic::Ordering::Release);
 }
 
-/// This thread's phase for the purge timing (1 = inside a statement, 2 = after its ReadyForQuery, 3 = an executor
+/// This thread's phase for the purge timing (1 = inside a statement, 2 = after its `ReadyForQuery`, 3 = an executor
 /// worker). A no-op with nothing installed.
 #[inline]
 pub fn purge_phase(phase: u8) {
@@ -2074,8 +2074,8 @@ impl MemoryContext {
         )
     }
 
-    /// `new` whose reset is wholesale like C's AllocSetReset (live chunks dropped, not reported as leaks): a per-row or
-    /// per-group context PostgreSQL resets with its values still in it (ReScanExprContext), observed like `new`.
+    /// `new` whose reset is wholesale like C's `AllocSetReset` (live chunks dropped, not reported as leaks): a per-row or
+    /// per-group context PostgreSQL resets with its values still in it (`ReScanExprContext`), observed like `new`.
     pub fn new_wholesale(name: &'static str) -> Self {
         let ctx = Self::new(name);
         ctx.acct.wholesale_reset.set(true);
@@ -2088,7 +2088,7 @@ impl MemoryContext {
         ctx
     }
 
-    /// `new_unobserved` whose reset is wholesale like C's AllocSetReset (live chunks dropped, not reported as leaks): a
+    /// `new_unobserved` whose reset is wholesale like C's `AllocSetReset` (live chunks dropped, not reported as leaks): a
     /// per-call context whose last result stays live until its next reset (Gravity's parallel hosted aggregate calls).
     pub fn new_unobserved_wholesale(name: &'static str) -> Self {
         let ctx = Self::new_unobserved(name);
@@ -2128,8 +2128,8 @@ impl MemoryContext {
         }
     }
 
-    /// LEDGER2 step 2: `set_owner` with the calling thread's session (a session-lifetime root: TopTransactionContext,
-    /// MessageContext, CacheMemoryContext, a `session_root`); nothing off a backend thread.
+    /// LEDGER2 step 2: `set_owner` with the calling thread's session (a session-lifetime root: `TopTransactionContext`,
+    /// `MessageContext`, `CacheMemoryContext`, a `session_root`); nothing off a backend thread.
     pub fn set_owner_session(&self) {
         #[cfg(feature = "std")]
         {
@@ -2140,8 +2140,8 @@ impl MemoryContext {
         }
     }
 
-    /// LEDGER2 step 2: `set_owner` with the calling backend's portal `token` (its PortalStart, `memledger::charge::
-    /// portal_begin`): the PortalContext's bytes are the portal's; nothing off a backend thread.
+    /// LEDGER2 step 2: `set_owner` with the calling backend's portal `token` (its `PortalStart`, `memledger::charge::
+    /// portal_begin`): the `PortalContext`'s bytes are the portal's; nothing off a backend thread.
     pub fn set_owner_portal(&self, token: u64) {
         #[cfg(feature = "std")]
         {
@@ -2172,9 +2172,9 @@ impl MemoryContext {
         )
     }
 
-    /// C's ALLOCSET_SMALL_SIZES child: 1 kB first block, 8 kB block cap. The
+    /// C's `ALLOCSET_SMALL_SIZES` child: 1 kB first block, 8 kB block cap. The
     /// first block is a parked small keeper when there is one (aset.c's
-    /// context_freelists[1]), else allocated at the first alloc.
+    /// `context_freelists`[1]), else allocated at the first alloc.
     pub fn new_child_small(&self, name: &'static str) -> MemoryContext {
         Self::with_backend(
             name,
@@ -2520,7 +2520,7 @@ impl MemoryContext {
         }
     }
 
-    /// Contract: set the limit before creating children (limited_path cache).
+    /// Contract: set the limit before creating children (`limited_path` cache).
     pub fn with_limit(self, limit: usize) -> Self {
         debug_assert!(
             self.acct
@@ -3275,7 +3275,7 @@ impl<'mcx> Mcx<'mcx> {
     }
 
     /// C `palloc(n)` for the per-row lanes: the bump window's inline fast path (one compare, one store), every other case
-    /// (a new block, an oversize chunk, a non-bump backend, `n` past MaxAllocSize) out of line. 8-byte aligned.
+    /// (a new block, an oversize chunk, a non-bump backend, `n` past `MaxAllocSize`) out of line. 8-byte aligned.
     #[inline(always)]
     pub fn alloc_bytes(self, n: usize) -> Result<NonNull<u8>, PgError> {
         #[cfg(debug_assertions)]
@@ -3901,7 +3901,7 @@ where
     value
 }
 
-/// stable extend_from_slice is a per-element loop, ~10x a bare memcpy.
+/// stable `extend_from_slice` is a per-element loop, ~10x a bare memcpy.
 #[inline]
 pub fn vec_append_bytes(v: &mut PgVec<'_, u8>, bytes: &[u8]) -> PgResult<()> {
     let n = bytes.len();
@@ -4064,7 +4064,7 @@ pub fn vec_from_elem_in<'mcx, T: Clone>(mcx: Mcx<'mcx>, value: T, n: usize) -> P
     v
 }
 
-/// Context must be live (else box_into_inner_leak).
+/// Context must be live (else `box_into_inner_leak`).
 #[inline]
 pub fn box_into_inner<'mcx, T>(b: PgBox<'mcx, T>) -> T {
     allocator_api2::boxed::Box::into_inner(b)
@@ -4128,7 +4128,7 @@ pub fn vec_borrow_in<'mcx, T>(_mcx: Mcx<'mcx>, v: PgVec<'mcx, T>) -> PgResult<&'
     Ok(allocator_api2::boxed::Box::leak(boxed))
 }
 
-/// D4561 step 2: a PgVec of exactly `n` slots, for an array `freeze` turns into a context slice. The slots past its `len`
+/// D4561 step 2: a `PgVec` of exactly `n` slots, for an array `freeze` turns into a context slice. The slots past its `len`
 /// stay allocated for the context's life, so the length is reserved exactly where it is known (memlead 2026-10-15).
 #[inline]
 pub fn pgvec_exact_in<'mcx, T>(mcx: Mcx<'mcx>, n: usize) -> PgResult<PgVec<'mcx, T>> {

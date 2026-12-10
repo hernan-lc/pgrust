@@ -1,6 +1,6 @@
 //! `std` collection idioms written into a context: the plan-time conversion table's right-hand side. No `!needs_drop`
 //! assert (an aset context frees each chunk as its value drops). Every lane here reserves fallibly: a context limit or a
-//! failed block raises palloc's ERROR (`raise`), never `handle_alloc_error`'s abort. allocator_api2's own growth
+//! failed block raises palloc's ERROR (`raise`), never `handle_alloc_error`'s abort. `allocator_api2`'s own growth
 //! (`PgVec::push` / `extend` / `with_capacity_in` / `resize`, `PgBox::new_in`) is that abort: use `GrowIn` and these.
 
 use core::fmt;

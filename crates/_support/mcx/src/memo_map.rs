@@ -1,6 +1,6 @@
 //! A lookup memo for a handful of keys: the first [`MEMO_INLINE`] entries live in an inline
 //! array scanned linearly (no allocation, no hashing), later ones move with them into an
-//! FxHashMap allocated in the context. Keys and values are `Copy`, so nothing needs dropping.
+//! `FxHashMap` allocated in the context. Keys and values are `Copy`, so nothing needs dropping.
 
 use core::hash::Hash;
 use core::mem::MaybeUninit;

@@ -2600,10 +2600,15 @@ mod tests {
     #[test]
     fn a2a_names_are_drain_spool_own() {
         let me = include_str!("spool_admit.rs");
+        // Whitespace-normalized: rustfmt may wrap the const decl across lines.
+        let flat = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+        let me = flat(me);
         #[allow(clippy::single_element_loop)]
         for (name, text) in [("A2END", A2END)] {
             assert!(
-                me.contains(&format!("pub(crate) const {name}: &str = \"{text}\";")),
+                me.contains(&flat(&format!(
+                    "pub(crate) const {name}: &str = \"{text}\";"
+                ))),
                 "{name}"
             );
         }

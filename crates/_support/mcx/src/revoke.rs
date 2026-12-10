@@ -9,8 +9,8 @@
 //!   ladder's (C3: `decide` on Grow / Tick / Pressure), which calls `request_revoke`.
 //! - The act: an ask stores the bytes and the next revoke generation on the victim's handle and sets `REVOKE_BIT` on its
 //!   interrupt byte. Nothing else: it never blocks and never touches the victim's memory. The victim's kernels load that
-//!   byte at every loop back-edge already, so a set byte reaches their poll (gravity_abi `ctx::poll`), which cuts the
-//!   region each participant fills (gravity_driver `mem::grow::revoke_home`); each claim's start checks the generation
+//!   byte at every loop back-edge already, so a set byte reaches their poll (`gravity_abi` `ctx::poll`), which cuts the
+//!   region each participant fills (`gravity_driver` `mem::grow::revoke_home`); each claim's start checks the generation
 //!   too. The region's next room ask is refused and its breaker takes its existing spill road.
 //!
 //! Steady state (no ask): the kernels' byte stays 0 and the claim's check is one TLS read and two relaxed loads.
@@ -27,7 +27,7 @@ use core::sync::atomic::{
 use crate::governor::{StmtMem, SLOTS};
 
 /// The interrupt byte's revoke bit, beside `ABORT_BIT` (1), `SERVICE_BIT` (2) and the poll-gap probe's `PROBE_BIT` (4,
-/// cancelpoll) (init_small::globals and gravity_abi `ctx` hold the same value; exec's glue asserts it).
+/// cancelpoll) (`init_small::globals` and `gravity_abi` `ctx` hold the same value; exec's glue asserts it).
 pub const REVOKE_BIT: u8 = 8;
 
 static ON: AtomicBool = AtomicBool::new(false);
@@ -41,7 +41,7 @@ pub fn enabled() -> bool {
     ON.load(Relaxed)
 }
 
-/// Each backend's Gravity interrupt byte (init_small `abort_pending_flag`, a leaked 'static), by governor slot.
+/// Each backend's Gravity interrupt byte (`init_small` `abort_pending_flag`, a leaked 'static), by governor slot.
 static BYTES: [AtomicPtr<AtomicU8>; SLOTS] =
     [const { AtomicPtr::new(core::ptr::null_mut()) }; SLOTS];
 
@@ -68,7 +68,7 @@ pub struct Handle {
     count: AtomicU32,
     /// It waits for memory itself (C3's bounded wait): never a victim.
     waiting: AtomicBool,
-    /// Ladder 1.3 (`fair_share`): its fair share at the ladder's last sample (0: none), its floor (its work_mem, set at
+    /// Ladder 1.3 (`fair_share`): its fair share at the ladder's last sample (0: none), its floor (its `work_mem`, set at
     /// its admission) and the generation of the ask whose cut was lifted (it came back within its share; 0: none).
     share: AtomicU64,
     floor: AtomicU64,
@@ -102,7 +102,7 @@ struct Sla {
 /// REVOKESLA: `Sla::by` for an ask the statement made of itself (`request_self`).
 const SELF_ASK: u32 = u32::MAX;
 
-/// REVOKESLA: the breaker an asked participant was filling (gravity_driver reads it off the table header of the region it
+/// REVOKESLA: the breaker an asked participant was filling (`gravity_driver` reads it off the table header of the region it
 /// cut, `mem::grow::revoke_home`). `Roadless`: a region with no spill road, whose cut changes nothing: it goes on growing,
 /// so it counts for no stop time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -243,7 +243,7 @@ pub fn request_revoke_within_shares(short: u64, share: u64, requester: Option<us
     request_revoke_as(short, share, requester, false, true).unwrap_or(0)
 }
 
-/// D4812 (2): `request_revoke_within_shares` with the registry taken by try_lock at both its walks (the block gate's R4b,
+/// D4812 (2): `request_revoke_within_shares` with the registry taken by `try_lock` at both its walks (the block gate's R4b,
 /// inside an allocation: it never waits on the registry, and the walks read atomics into fixed arrays, so the lock is
 /// never held across an allocation): `Err(Busy)` when it was held (no ask sent then, or none at the second walk).
 pub fn try_request_revoke_within_shares(
@@ -414,7 +414,7 @@ pub fn spillable_total() -> u64 {
     spillable_total_as(true).unwrap_or(0)
 }
 
-/// D4812 (2): `spillable_total` with the registry taken by try_lock (the block gate's R4b input): `Err(Busy)` when held.
+/// D4812 (2): `spillable_total` with the registry taken by `try_lock` (the block gate's R4b input): `Err(Busy)` when held.
 pub fn try_spillable_total() -> Result<u64, crate::governor::Busy> {
     spillable_total_as(false)
 }
@@ -480,7 +480,7 @@ pub fn request_own(bytes: u64) {
 }
 
 /// The last revoke generation of this thread's statement (a claim's: its leader's), 0 when none was asked: what a
-/// participant compares with the generation it last serviced (gravity_driver `mem::grow::revoke_home`).
+/// participant compares with the generation it last serviced (`gravity_driver` `mem::grow::revoke_home`).
 #[inline]
 pub fn generation() -> u32 {
     crate::governor::with_current(|l| l.revoke.gen.load(core::sync::atomic::Ordering::Acquire))
@@ -535,13 +535,13 @@ pub fn fair_on() -> bool {
     enabled() && fair_knob()
 }
 
-/// Ladder 1.3: this thread's statement's floor (its work_mem), never a fair share under it (its admission sets it).
+/// Ladder 1.3: this thread's statement's floor (its `work_mem`), never a fair share under it (its admission sets it).
 pub fn set_floor(bytes: u64) {
     let _ = crate::governor::with_current(|l| l.revoke.floor.store(bytes, Relaxed));
 }
 
 /// Ladder 1.4: the generation of this thread's statement's ask whose cut was lifted (0: none): a participant that cut its
-/// region for that ask lifts the cut (gravity_driver `mem::grow::revoke_home`).
+/// region for that ask lifts the cut (`gravity_driver` `mem::grow::revoke_home`).
 #[inline]
 pub fn lifted() -> u32 {
     crate::governor::with_current(|l| l.revoke.lifted.load(core::sync::atomic::Ordering::Acquire))
@@ -679,7 +679,7 @@ fn since_ask(h: &Handle, gen: u32, now: u64) -> Option<u32> {
     )
 }
 
-/// REVOKESLA: a participant of this thread's statement serviced ask `gen` (gravity_driver `mem::grow::revoke_home`): it
+/// REVOKESLA: a participant of this thread's statement serviced ask `gen` (`gravity_driver` `mem::grow::revoke_home`): it
 /// cut the region it fills, a breaker `op`; the statement stops growing there (but at a `Roadless` one).
 pub fn sla_cut(gen: u32, op: Op) {
     #[cfg(any(feature = "std", test))]
@@ -699,7 +699,7 @@ pub fn sla_cut(gen: u32, op: Op) {
     let _ = (gen, op);
 }
 
-/// REVOKESLA: a participant of this thread's statement gave `bytes` back to the kernel for ask `gen` (gravity_driver
+/// REVOKESLA: a participant of this thread's statement gave `bytes` back to the kernel for ask `gen` (`gravity_driver`
 /// `mem::grow::give_back_scattered`).
 pub fn sla_given(gen: u32, bytes: u64) {
     #[cfg(any(feature = "std", test))]
